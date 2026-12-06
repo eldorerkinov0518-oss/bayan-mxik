@@ -24,6 +24,10 @@ CATALOG_URL = "https://eldorerkinov0518-oss.github.io/bayan-mxik/catalog.json"
 # On the server the site's own catalog.json is deployed next to the bot, so it is read from disk.
 CATALOG_FILE = os.environ.get("CATALOG_FILE", "")
 CATALOG_TTL = 6 * 3600
+# Сайтда файлдан қўшилган штрих кодлар (Админ панели → «Каталог») умумий базада туради. Бот уларни фақат база
+# қоидаларида settings/catalog ҳаммага ўқишга очилган бўлса кўради; акс ҳолда бу қадам жимгина ўтказиб юборилади.
+CATALOG_EXTRA_URL = os.environ.get(
+    "CATALOG_EXTRA_URL", "https://bayan-chat-1b132-default-rtdb.europe-west1.firebasedatabase.app/settings/catalog.json")
 LANG = "uz"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -134,7 +138,15 @@ def catalog():
         with open(local, encoding="utf-8") as f:
             data = json.load(f)
     if data:
-        _cat.update(at=time.time(), by={strip0(r[0]): r for r in data["catalog"]}, accept=data.get("accept") or {})
+        by = {strip0(r[0]): r for r in data["catalog"]}
+        try:
+            extra = get_json(CATALOG_EXTRA_URL, timeout=10) if CATALOG_EXTRA_URL else None
+            for g, v in (extra or {}).items():
+                if g.isdigit() and len(g) == 13 and isinstance(v, dict) and v.get("p"):
+                    by[strip0(g)] = [g] + [str(v.get(k) or "") for k in ("n", "b", "d", "p")]
+        except Exception:
+            pass
+        _cat.update(at=time.time(), by=by, accept=data.get("accept") or {})
     return _cat
 
 
