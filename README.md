@@ -7,3 +7,10 @@
 
 `catalog.json` — Telegram бот учун каталог ва «тўғри деб қабул қилинган» фарқлар. `index.html` ўзгарганда янгиланади:
 `python3 make-catalog.py index.html catalog.json`
+
+## Каталогни файлдан янгилаш
+
+Админ панели → «Каталог»: GS1 Uzbekistan штрих кодлар рўйхати (PDF) ёки Excel шаблони (.xlsx, .xls) юкланади.
+Каталогда йўқ кодлар умумий базага (`settings/catalog`) ёзилади ва ҳар бир браузерда `CATALOG` рўйхатига қўшилади.
+PDF `vendor/pdfjs` (pdf.js 4.10.38, Apache-2.0), эски `.xls` файллар `vendor/xlsx.full.min.js` (SheetJS 0.18.5, Apache-2.0)
+ёрдамида ўқилади; иккаласи ҳам фақат файл юкланганда очилади.
