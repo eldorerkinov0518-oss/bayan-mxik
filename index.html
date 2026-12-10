@@ -1040,6 +1040,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .tbl td small { display: block; color: var(--muted); }
   .tbl .pkn { width: 1%; text-align: center; white-space: nowrap; }
   .tbl td.pkn span { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--b1); font: 800 13px var(--font), sans-serif; }
+  .tbl td.box span { background: #e3f7ee; color: #0b7a55; }
   .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
   .pill.yes { background: var(--okbg); color: var(--ok); } .pill.no { background: var(--badbg); color: var(--bad); }
   .pill.err { background: var(--warnbg); color: var(--warn); } .pill.wait { background: var(--soft); color: var(--muted); }
@@ -1555,11 +1556,11 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
       <button class="copy" id="txt" type="button">TXT</button>
     </div>
     <div class="prog" id="prog">Маҳсулотлар tasnif.soliq.uz’да текширилмоқда…</div>
-    <div class="tbl"><table><thead><tr><th>Штрих код</th><th>Маҳсулот</th><th class="pkn">№</th><th>Қадоқ</th><th>МХИК</th></tr></thead><tbody id="lt"></tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>Штрих код</th><th>Маҳсулот</th><th class="pkn">№</th><th>Қадоқ</th><th class="pkn" title="Битта оригинал қутидаги қадоқлар сони">Битта қутида</th><th>МХИК</th></tr></thead><tbody id="lt"></tbody></table></div>
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v09.12-1940</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v10.12-0900</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -2925,7 +2926,7 @@ function renderList() {
   updateSide();
   lt.innerHTML = rows.map(([g, name, brand, desc, pack]) => `<tr class="r" data-g="${g}">
     <td class="mono">${g}</td><td><b>${esc(name || brand)}</b><small>${esc(desc)}</small></td>
-    <td class="pkn">${(n => n ? `<span>№${n}</span>` : '')(packMatch(pack)?.[1])}</td><td><small style="color:var(--text)">${esc(pack)}</small></td><td id="s${g}">${pill(g)}</td></tr>`).join('');
+    <td class="pkn">${(n => n ? `<span>№${n}</span>` : '')(packMatch(pack)?.[1])}</td><td><small style="color:var(--text)">${esc(pack)}</small></td><td class="pkn box">${BOXCAP[g] ? `<span>${BOXCAP[g]}</span>` : '<small>—</small>'}</td><td id="s${g}">${pill(g)}</td></tr>`).join('');
 }
 // A full IKPU code that isn't in the checked results yet: ask tasnif which barcodes it has.
 let lookupSeq = 0;
