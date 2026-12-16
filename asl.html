@@ -45,15 +45,33 @@ tbody tr { cursor: pointer; } tbody tr:hover { background: #f7f9fd; }
 .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; white-space: nowrap; }
 .note { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-top: 14px; }
 .note.err { border-color: #dc2626; background: #fef2f2; }
-dialog { border: 0; border-radius: 16px; padding: 0; width: min(900px, calc(100vw - 32px)); max-height: calc(100vh - 40px); box-shadow: 0 20px 60px rgba(15,27,45,.35); color: var(--text); }
+dialog { border: 0; border-radius: 16px; padding: 0; width: min(900px, calc(100vw - 32px)); max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); box-shadow: 0 20px 60px rgba(15,27,45,.35); color: var(--text); }
+/* the window: its head stays, the body scrolls; it can fill the screen, and its edges can be dragged with the mouse */
+dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+#dlg.max { width: calc(100vw - 16px) !important; height: calc(100vh - 16px) !important; border-radius: 12px; }
+#dlg.msg { width: min(560px, calc(100vw - 32px)) !important; height: auto !important; }
+.rz { position: absolute; z-index: 6; } #dlg.max .rz, #dlg.msg .rz { display: none; } @media (pointer: coarse) { .rz { display: none; } }
+.rz[data-d=e], .rz[data-d=w] { top: 0; bottom: 0; width: 7px; cursor: ew-resize; } .rz[data-d=e] { right: 0; } .rz[data-d=w] { left: 0; }
+.rz[data-d=n], .rz[data-d=s] { left: 0; right: 0; height: 7px; cursor: ns-resize; } .rz[data-d=n] { top: 0; } .rz[data-d=s] { bottom: 0; }
+.rz[data-d=se], .rz[data-d=sw] { bottom: 0; width: 18px; height: 18px; z-index: 7; } .rz[data-d=se] { right: 0; cursor: nwse-resize; } .rz[data-d=sw] { left: 0; cursor: nesw-resize; }
+.rz[data-d=se]::after { content: ''; position: absolute; right: 4px; bottom: 4px; width: 9px; height: 9px; background: linear-gradient(135deg, transparent 0 45%, #94a3b8 45% 55%, transparent 55% 70%, #94a3b8 70% 80%, transparent 80%); }
+.rz:hover, .rz.on { background: rgba(37, 99, 235, .18); } .rz[data-d=se]:hover, .rz[data-d=sw]:hover { background: transparent; }
+.dx { display: flex; gap: 6px; flex: none; } .dx .btn { padding: 7px 11px; line-height: 1; display: grid; place-items: center; min-width: 38px; min-height: 34px; } .dx svg { display: block; }
+/* the photo viewer */
+#pv { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; border-radius: 0; background: rgba(9, 14, 26, .95); color: #fff; }
+.pvs { flex: 1; min-height: 0; overflow: hidden; display: grid; place-items: center; cursor: zoom-in; touch-action: none; user-select: none; }
+.pvs img { max-width: calc(100vw - 40px); max-height: calc(100vh - 96px); object-fit: contain; background: #fff; border-radius: 6px; user-select: none; -webkit-user-drag: none; transform-origin: center; }
+.pvb { flex: none; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 10px 12px 14px; flex-wrap: wrap; }
+.pvb button { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; border-radius: 10px; min-width: 40px; padding: 8px 12px; font: 700 14px var(--font); cursor: pointer; }
+.pvb button:hover { background: rgba(255,255,255,.22); } .pvb span { min-width: 54px; text-align: center; font: 600 13px var(--font); opacity: .9; } .pvb i { width: 14px; } .pvb small { flex-basis: 100%; text-align: center; opacity: .65; font-size: 12px; }
 dialog::backdrop { background: rgba(15,27,45,.45); }
-.dh { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 16px 20px 10px; position: sticky; top: 0; background: var(--card); border-bottom: 1px solid var(--line); }
-.db { padding: 6px 20px 20px; }
+.dh { flex: none; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 16px 20px 10px; background: var(--card); border-bottom: 1px solid var(--line); }
+.db { flex: 1; min-height: 0; overflow: auto; padding: 6px 20px 20px; container-type: inline-size; }
 .db h3 { font-size: 14px; margin: 16px 0 6px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
 .kv { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed #e8edf4; padding: 5px 0; }
-.kv span { color: var(--muted); } .kv b { text-align: right; overflow-wrap: anywhere; }
-.imgs { display: flex; gap: 8px; flex-wrap: wrap; } .imgs img { width: 110px; height: 84px; object-fit: contain; border-radius: 8px; background: #f3f6fb; border: 1px solid var(--line); }
+.kv span { color: var(--muted); flex: 1 1 0; min-width: 0; } .kv b { flex: 0 1 auto; max-width: 64%; text-align: right; overflow-wrap: break-word; }
+.imgs { display: flex; gap: 8px; flex-wrap: wrap; } .imgs img { width: 132px; height: 100px; cursor: zoom-in; object-fit: contain; border-radius: 8px; background: #f3f6fb; border: 1px solid var(--line); } .imgs img:hover { border-color: var(--b1); box-shadow: 0 0 0 2px rgba(37, 99, 235, .2); }
 #cq { flex: 1; min-width: 260px; border: 2px solid var(--b1); border-radius: 12px; padding: 10px 12px; font: 15px ui-monospace, Consolas, monospace; background: var(--card); color: var(--text); resize: vertical; }
 .cc { background: var(--card); border: 1px solid var(--line); border-left: 6px solid #94a3b8; border-radius: 12px; padding: 12px 16px; margin-top: 10px; }
 .cc.gr { border-left-color: #16a34a; } .cc.or { border-left-color: #ea580c; } .cc.rd { border-left-color: #dc2626; } .cc.bl { border-left-color: #2563eb; }
@@ -84,7 +102,7 @@ table.st tbody tr:not(.lk):hover { background: transparent; } table.st tbody tr:
 td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
 .tg { display: inline-block; border-radius: 7px; padding: 2px 9px; font-weight: 600; font-size: 12.5px; background: #eef2f7; color: #334155; }
 .tg-i { background: #e0e9ff; color: #1e3a8a; } .tg-u { background: #efe6ff; color: #5b21b6; } .tg-a { background: #d9f5f0; color: #0f5f57; } .tg-o { background: #fff0d1; color: #8a4b00; }
-.tw.cl { max-height: 380px; } .tw.cl tr.bx td, .tw.cl tr.bx:hover td { background: #e9e4fb; font-weight: 600; border-top: 2px solid #b9aee8; } .tw.cl td.in { padding-left: 26px; } .tw.cl td.e1 { max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tw.cl table.st th { position: sticky; top: 0; } .tw.cl td { padding: 4px 11px; }
+.tw.cl { max-height: max(380px, calc(var(--dh, 0px) - 250px)); } .tw.cl tr.bx td, .tw.cl tr.bx:hover td { background: #e9e4fb; font-weight: 600; border-top: 2px solid #b9aee8; } .tw.cl td.in { padding-left: 26px; } .tw.cl td.e1 { max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } @container (min-width: 1100px) { .tw.cl td.e1 { max-width: none; white-space: normal; overflow: visible; } } .tw.cl table.st th { position: sticky; top: 0; } .tw.cl td { padding: 4px 11px; }
 #tb td.pn { font-weight: 500; } #tb td.dt { font-weight: 400; }
 .mxc { font-weight: 600; letter-spacing: .2px; color: #14532d; } .mxc.inv { color: #1e3a8a; }
 .mxk { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 10px 14px; margin-top: 12px; } .mxk.no { background: #fff8ec; border-color: #fed7aa; } .mxk.bad { background: #fef2f2; border-color: #fecaca; }
@@ -148,7 +166,8 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
     <div class="mut" id="dFoot" style="margin-top:8px"></div>
   </section>
 </main>
-<dialog id="dlg"><div class="dh"><div id="dHead"></div><button type="button" class="btn" id="dClose">✕</button></div><div class="db" id="dBody"></div></dialog>
+<dialog id="dlg"><div class="dh"><div id="dHead"></div><span class="dx"><button type="button" class="btn" id="dMax"></button><button type="button" class="btn" id="dClose">✕</button></span></div><div class="db" id="dBody"></div><i class="rz" data-d="n"></i><i class="rz" data-d="e"></i><i class="rz" data-d="s"></i><i class="rz" data-d="w"></i><i class="rz" data-d="sw"></i><i class="rz" data-d="se"></i></dialog>
+<dialog id="pv"><div class="pvs" id="pvS"><img id="pvI" alt="" draggable="false"></div><div class="pvb"><button type="button" data-p="prev">‹</button><span id="pvN"></span><button type="button" data-p="next">›</button><i></i><button type="button" data-p="out">−</button><span id="pvZ"></span><button type="button" data-p="in">+</button><button type="button" data-p="fit"></button><i></i><button type="button" data-p="x">✕</button><small id="pvH"></small></div></dialog>
 
 <script>
 // Asl Belgisi page of the BAYAN MXIK site. The data is read by the company's server with the Asl Belgisi API key
@@ -279,6 +298,77 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
   // One product: everything Asl Belgisi keeps in its card.
   const dlg = $('dlg');
   $('dClose').addEventListener('click', () => dlg.close());
+  // The window fills the screen with its button or a double click on its head, and its edges are dragged with the mouse
+  // (it stays in the middle, so the edge follows the pointer). The size is remembered in this browser.
+  const DZ = 'bayan-asl-dlg', dz = (v => v && typeof v === 'object' ? v : {})(ls(DZ));
+  const dzSave = () => { try { localStorage.setItem(DZ, JSON.stringify(dz)); } catch {} };
+  const dzIcon = max => `<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${max ? '<path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4"/>' : '<path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/>'}</svg>`;
+  const dzApply = () => {
+    const max = !!dz.max, W = innerWidth - 16, Hh = innerHeight - 16, h = max ? Hh : dz.h ? Math.min(dz.h, Hh) : 0;
+    dlg.classList.toggle('max', max);
+    dlg.style.width = !max && dz.w ? Math.min(dz.w, W) + 'px' : '';
+    dlg.style.height = !max && h ? h + 'px' : '';
+    dlg.style.setProperty('--dh', h + 'px');
+    $('dMax').innerHTML = dzIcon(max);
+    $('dMax').title = max ? L('Ойнага қайтариш', 'Вернуть в окно', 'Back to a window') : L('Бутун экранга ёйиш', 'Развернуть на весь экран', 'Fill the screen');
+  };
+  const dzMax = () => { dz.max = !dz.max; dzSave(); dzApply(); };
+  $('dMax').addEventListener('click', dzMax);
+  dlg.querySelector('.dh').addEventListener('dblclick', e => { if (e.target.closest('button, a, input')) return; dzMax(); getSelection()?.removeAllRanges(); });
+  dlg.querySelectorAll('.rz').forEach(hd => {
+    hd.title = L('Сичқонча билан тортиб ўлчамни ўзгартиринг. Икки марта босилса, одатий ўлчамга қайтади.', 'Потяните мышью, чтобы изменить размер. Двойной щелчок возвращает обычный размер.', 'Drag with the mouse to resize. A double click brings the usual size back.');
+    hd.addEventListener('dblclick', () => { delete dz.w; delete dz.h; dzSave(); dzApply(); });
+    hd.addEventListener('pointerdown', e => {
+      if (dz.max || e.button) return;
+      e.preventDefault(); hd.setPointerCapture(e.pointerId); hd.classList.add('on');
+      const r = dlg.getBoundingClientRect(), d = hd.dataset.d, x0 = e.clientX, y0 = e.clientY;
+      const mv = ev => {
+        if (/[ew]/.test(d)) dz.w = Math.round(Math.max(460, Math.min(innerWidth - 16, r.width + 2 * (ev.clientX - x0) * (d.includes('w') ? -1 : 1))));
+        if (/[ns]/.test(d)) dz.h = Math.round(Math.max(300, Math.min(innerHeight - 16, r.height + 2 * (ev.clientY - y0) * (d.includes('n') ? -1 : 1))));
+        dzApply();
+      };
+      const up = () => { hd.classList.remove('on'); hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); dzSave(); };
+      hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+    });
+  });
+  addEventListener('resize', dzApply); dzApply();
+  dlg.addEventListener('close', () => dlg.classList.remove('msg'));
+
+  // Photos open large: the wheel or the buttons zoom at the pointer, a zoomed photo is dragged, a click zooms in or back.
+  const pv = $('pv'), pvI = $('pvI'), pvS = $('pvS');
+  let pvL = [], pvK = 0, pz = 1, px = 0, py = 0;
+  $('pvH').textContent = L('Сичқонча ғилдираги ёки + − билан яқинлаштиринг, яқинлаштирилган расмни сичқонча билан суринг. Esc — ёпиш.', 'Приближайте колесом мыши или кнопками + −, приближенное фото двигайте мышью. Esc — закрыть.', 'Zoom with the mouse wheel or + −, drag a zoomed photo with the mouse. Esc closes.');
+  pv.querySelector('[data-p=fit]').textContent = L('Тўлиқ', 'Целиком', 'Fit');
+  const pvT = () => {
+    if (pz <= 1.001) { pz = 1; px = py = 0; }
+    const mx = Math.max(0, (pvI.offsetWidth * pz - pvS.clientWidth) / 2 + 60), my = Math.max(0, (pvI.offsetHeight * pz - pvS.clientHeight) / 2 + 60);
+    if (pz > 1) { px = Math.max(-mx, Math.min(mx, px)); py = Math.max(-my, Math.min(my, py)); }
+    pvI.style.transform = `translate(${px}px, ${py}px) scale(${pz})`;
+    $('pvZ').textContent = Math.round(pz * 100) + '%'; pvS.style.cursor = pz > 1 ? 'grab' : 'zoom-in';
+  };
+  const pvZoom = (k, cx = 0, cy = 0) => { const n = Math.max(1, Math.min(8, pz * k)); px = cx - (cx - px) * n / pz; py = cy - (cy - py) * n / pz; pz = n; pvT(); };
+  const pvAt = e => { const r = pvS.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; };
+  const pvShow = k => { const n = pvL.length; if (!n) return; pvK = (k + n) % n; pvI.src = pvL[pvK]; pz = 1; px = py = 0; pvT();
+    $('pvN').textContent = `${pvK + 1} / ${n}`; pv.querySelectorAll('[data-p=prev], [data-p=next]').forEach(b => { b.hidden = n < 2; }); $('pvN').hidden = n < 2; };
+  pvS.addEventListener('wheel', e => { e.preventDefault(); pvZoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, ...pvAt(e)); }, { passive: false });
+  pvS.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    e.preventDefault(); pvS.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, y0 = e.clientY, sx = px, sy = py; let moved = false;
+    const mv = ev => { if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 4) moved = true; if (pz > 1 && moved) { px = sx + ev.clientX - x0; py = sy + ev.clientY - y0; pvS.style.cursor = 'grabbing'; pvT(); pvS.style.cursor = 'grabbing'; } };
+    const up = ev => { pvS.removeEventListener('pointermove', mv); pvS.removeEventListener('pointerup', up); pvS.removeEventListener('pointercancel', up);
+      if (!moved && ev.type === 'pointerup') { if (pz > 1) { pz = 1; pvT(); } else pvZoom(2.5, ...pvAt(ev)); } else pvT(); };
+    pvS.addEventListener('pointermove', mv); pvS.addEventListener('pointerup', up); pvS.addEventListener('pointercancel', up);
+  });
+  const pvDo = a => a === 'x' ? pv.close() : a === 'prev' ? pvShow(pvK - 1) : a === 'next' ? pvShow(pvK + 1) : a === 'in' ? pvZoom(1.4) : a === 'out' ? pvZoom(1 / 1.4) : a === 'fit' ? (pz = 1, pvT()) : 0;
+  pv.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) pvDo(b.dataset.p); });
+  pv.addEventListener('keydown', e => { const a = { ArrowLeft: 'prev', ArrowRight: 'next', '+': 'in', '=': 'in', '-': 'out', 0: 'fit' }[e.key]; if (a) { e.preventDefault(); pvDo(a); } });
+  addEventListener('resize', () => { if (pv.open) pvT(); });
+  $('dBody').addEventListener('click', e => {
+    const im = e.target.closest('.imgs img'); if (!im || !im.src) return;
+    const all = [...im.parentNode.querySelectorAll('img')].filter(x => !x.hidden && x.src);
+    pvL = all.map(x => x.src); pv.showModal(); pvShow(all.indexOf(im));
+  });
   $('dBody').addEventListener('click', async e => {
     const cp = e.target.closest('[data-cp]');
     if (cp) { try { await navigator.clipboard.writeText(cp.dataset.cp); const t = cp.textContent; cp.textContent = '✓ ' + L('Нусха олинди', 'Скопировано', 'Copied'); setTimeout(() => { cp.textContent = t; }, 1500); } catch {} return; }
@@ -777,7 +867,7 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
     catch { c.checked = !c.checked; }
     c.disabled = false;
   });
-  const alertBox = m => { $('dHead').innerHTML = ''; $('dBody').innerHTML = `<p>${esc(m)}</p>`; if (!dlg.open) dlg.showModal(); };
+  const alertBox = m => { $('dHead').innerHTML = ''; $('dBody').innerHTML = `<p>${esc(m)}</p>`; dlg.classList.add('msg'); if (!dlg.open) dlg.showModal(); };
 
   const load = async () => {
     const d = await api('products.json');
