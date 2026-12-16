@@ -65,53 +65,29 @@ dialog::backdrop { background: rgba(15,27,45,.45); }
 .cc .say { margin: 10px 0 0; padding: 9px 12px; background: #f3f6fc; border-radius: 10px; font-size: 13.5px; } .cc a { color: #1d4ed8; }
 th.r, td.r { text-align: right; white-space: nowrap; } table.st th { position: static; cursor: default; } table.st tbody tr { cursor: default; } table.st tbody tr.lk { cursor: pointer; }
 .db a { color: #1d4ed8; }
-/* ---- table look: three variants to choose from (body class tv-a / tv-b / tv-c) ---- */
+/* ---- table look: grid lines, dark header, striped compact rows, coloured document kinds ---- */
 @font-face { font-family: "Inter V"; src: url(vendor/fonts/inter-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2190-21FF, U+2212; }
 @font-face { font-family: "Inter V"; src: url(vendor/fonts/inter-cyrillic-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F; }
 @font-face { font-family: "Inter V"; src: url(vendor/fonts/inter-cyrillic.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Golos V"; src: url(vendor/fonts/golos-text-latin.woff2) format("woff2"); font-weight: 400 900; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2190-21FF, U+2212; }
-@font-face { font-family: "Golos V"; src: url(vendor/fonts/golos-text-cyrillic-ext.woff2) format("woff2"); font-weight: 400 900; font-display: swap; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F; }
-@font-face { font-family: "Golos V"; src: url(vendor/fonts/golos-text-cyrillic.woff2) format("woff2"); font-weight: 400 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Onest V"; src: url(vendor/fonts/onest-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2190-21FF, U+2212; }
-@font-face { font-family: "Onest V"; src: url(vendor/fonts/onest-cyrillic-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F; }
-@font-face { font-family: "Onest V"; src: url(vendor/fonts/onest-cyrillic.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+:root { --font: "Inter V", "Segoe UI", Roboto, system-ui, sans-serif; }
 td.r, td.nm, td.dt, .k b { font-variant-numeric: tabular-nums; }
 td.dt, td.nm, td.ty { white-space: nowrap; } td.dt small { color: var(--muted); font-size: inherit; }
 td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } td.wh b { font-weight: 600; } td.wh i { font-style: normal; color: var(--muted); }
 #sTb td.wh { width: 30%; } #sTb td.wh span, #sTb td.wh i { display: none; }
-/* A: full grid, dark header, striped rows (Inter) */
-.tv-a { --font: "Inter V", "Segoe UI", Roboto, system-ui, sans-serif; }
-.tv-a .tw { border: 1px solid #c5cfe0; border-radius: 10px; }
-.tv-a table { font-size: 13.5px; }
-.tv-a .tw > table th { background: #2a1670; color: #fff; font-weight: 600; font-size: 12.5px; padding: 11px 12px; border-right: 1px solid rgba(255,255,255,.2); }
-.tv-a .tw > table td { padding: 9px 12px; border-top: 1px solid #d7deea; border-right: 1px solid #d7deea; vertical-align: middle; }
-.tv-a .tw > table th:last-child, .tv-a .tw > table td:last-child { border-right: 0; }
-.tv-a tbody tr:nth-child(even) { background: #f4f6fb; } .tv-a tbody tr:hover { background: #e8edff; }
-/* B: two-line rows, light header, coloured type labels (Golos Text) */
-.tv-b { --font: "Golos V", "Segoe UI", Roboto, system-ui, sans-serif; }
-.tv-b .tw { border: 1px solid #d5dce8; border-radius: 14px; }
-.tv-b table { font-size: 13.5px; }
-.tv-b .tw > table th { background: #eef2f9; color: #1d2740; font-weight: 700; font-size: 12.5px; padding: 12px 14px; border-bottom: 2px solid #2a1670; border-right: 1px solid #dbe2ee; }
-.tv-b .tw > table td { padding: 10px 14px; border-top: 1px solid #e1e7f0; border-right: 1px solid #edf1f6; vertical-align: middle; }
-.tv-b .tw > table th:last-child, .tv-b .tw > table td:last-child { border-right: 0; }
-.tv-b tbody tr:hover { background: #f3f6ff; }
-.tv-b td.wh b, .tv-b td.wh span { display: block; overflow: hidden; text-overflow: ellipsis; } .tv-b td.wh span { color: var(--muted); font-size: 12.5px; } .tv-b td.wh i { display: none; }
-.tv-b #sTb td.wh span { display: block; }
-.tv-b td.dt span { font-weight: 600; } .tv-b #dTb td.dt span, .tv-b #dTb td.dt small { display: block; } .tv-b td.dt small { font-size: 12px; }
-.tv-b .tg { display: inline-block; border-radius: 8px; padding: 3px 10px; font-weight: 600; font-size: 12.5px; background: #eef2f7; color: #334155; }
-.tv-b .tg-i { background: #e0e9ff; color: #1e3a8a; } .tv-b .tg-u { background: #efe6ff; color: #5b21b6; } .tv-b .tg-a { background: #d9f5f0; color: #0f5f57; } .tv-b .tg-o { background: #fff0d1; color: #8a5300; }
-.tv-b td.r { font-weight: 600; }
-/* C: compact, spreadsheet-like grid (Onest) */
-.tv-c { --font: "Onest V", "Segoe UI", Roboto, system-ui, sans-serif; }
-.tv-c .tw { border: 1px solid #b9c3d3; border-radius: 6px; }
-.tv-c table { font-size: 13px; }
-.tv-c .tw > table th { background: #e6ebf3; color: #14203a; font-weight: 700; font-size: 12.5px; padding: 8px 10px; border-right: 1px solid #b9c3d3; border-bottom: 1px solid #b9c3d3; }
-.tv-c .tw > table td { padding: 6px 10px; border-top: 1px solid #cdd5e1; border-right: 1px solid #cdd5e1; vertical-align: middle; }
-.tv-c .tw > table th:last-child, .tv-c .tw > table td:last-child { border-right: 0; }
-.tv-c tbody tr:hover { background: #fff7d6; }
-.tv-c .tg::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: #94a3b8; }
-.tv-c .tg-i::before { background: #2563eb; } .tv-c .tg-u::before { background: #7c3aed; } .tv-c .tg-a::before { background: #0d9488; } .tv-c .tg-o::before { background: #d97706; }
-.tv-c td.r { font-weight: 600; } .tv-c .b { border-radius: 5px; }
+.tw { border: 1px solid #c5cfe0; border-radius: 10px; }
+.tw > table { font-size: 13.5px; }
+.tw > table th { background: #2a1670; color: #fff; font-weight: 600; font-size: 12.5px; padding: 10px 11px; border-right: 1px solid rgba(255,255,255,.2); }
+.tw > table td { padding: 7px 11px; border-top: 1px solid #d7deea; border-right: 1px solid #d7deea; vertical-align: middle; }
+.tw > table th:last-child, .tw > table td:last-child { border-right: 0; }
+.tw > table tbody tr:nth-child(even) { background: #f4f6fb; } .tw > table tbody tr:hover { background: #fff6d1; }
+table.st tbody tr:not(.lk):hover { background: transparent; } table.st tbody tr:not(.lk):nth-child(even):hover { background: #f4f6fb; }
+td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
+.tg { display: inline-block; border-radius: 7px; padding: 2px 9px; font-weight: 600; font-size: 12.5px; background: #eef2f7; color: #334155; }
+.tg-i { background: #e0e9ff; color: #1e3a8a; } .tg-u { background: #efe6ff; color: #5b21b6; } .tg-a { background: #d9f5f0; color: #0f5f57; } .tg-o { background: #fff0d1; color: #8a4b00; }
+#tb td.pn { font-weight: 500; } #tb td.dt { font-weight: 400; }
+.mxc { font-weight: 600; letter-spacing: .2px; color: #14532d; } .mxc.inv { color: #1e3a8a; }
+.mxk { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 10px 14px; margin-top: 12px; } .mxk.no { background: #fff8ec; border-color: #fed7aa; } .mxk.bad { background: #fef2f2; border-color: #fecaca; }
+.mxk .big { font: 700 19px ui-monospace, Consolas, monospace; letter-spacing: .6px; } .mxk .row { gap: 8px; } .mxk p { margin: 4px 0 0; font-size: 13px; }
 [hidden] { display: none !important; }
 @media (max-width: 900px) { .kp { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
 </style>
@@ -226,7 +202,7 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); });
 
   // ---- Products ----
-  let data = { products: [] }, cat = new Set(), mx = new Map(), filter = 'all', sort = ['updatedAt', -1], stat = {};
+  let data = { products: [] }, cat = new Set(), mx = new Map(), mxt = new Map(), mxi = {}, filter = 'all', sort = ['updatedAt', -1], stat = {};
   const daysTo = v => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : Math.ceil((d - Date.now()) / 864e5); };
   const isNew = p => p.status === 'PUBLISHED' && p.pack !== 'BOX' && /^\d{13}$/.test(g13(p.gtin)) && !cat.has(g13(p.gtin));
   const mxOf = p => mx.get(g13(p.gtin));   // 'yes' | 'no' | 'err' | undefined (not checked in this browser)
@@ -241,10 +217,26 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
   const nameOf = p => (UI === 'uz' ? p.uz || p.ru : p.ru || p.uz) || '';
   const ruCell = p => { const d = daysTo(p.ruTo); if (!p.ruTo) return p.ruForever ? L('муддатсиз', 'бессрочно', 'unlimited') : '';
     return esc(dmy(p.ruTo)) + (d < 0 ? ` <span class="b rd">${L('тугаган', 'истёк', 'expired')}</span>` : d < 90 ? ` <span class="b rd">${L(`${d} кун қолди`, `осталось ${d} дн.`, `${d} days left`)}</span>` : ''); };
-  const mxCell = p => { const s = mxOf(p); return s === 'yes' ? `<span class="b gr">${L('бор', 'есть', 'yes')}</span>` : s === 'no' ? `<span class="b or">${L('олинмаган', 'нет', 'none')}</span>` : `<span class="b gy">${L('текширилмаган', 'не проверен', 'not checked')}</span>`; };
-  const val = (p, k) => k === 'name' ? nameOf(p).toLowerCase() : k === 'mx' ? (mxOf(p) || '') : k === 'ruTo' || k === 'updatedAt' ? (p[k] ? +new Date(p[k]) || 0 : 0) : p[k] ?? '';
+  // The code itself: the Tasnif answer the main site saved in this browser, else the code in the company's own latest invoices (mxik.json from the server).
+  const mxInv = p => mxi[p.gtin] || mxi['0' + g13(p.gtin)] || null;
+  const mxTas = p => { if (mxOf(p) !== 'yes') return null; const a = mxt.get(g13(p.gtin)) || [], i = mxInv(p); return a.find(x => i && x.code === i.code) || a[0] || null; };
+  const mxCode = p => mxTas(p)?.code || mxInv(p)?.code || '';
+  const mxDiff = p => { const t = mxTas(p), i = mxInv(p); return !!(t && i && t.code !== i.code); };
+  const INV = L('ҲФ', 'СФ', 'inv.');
+  const mxCell = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p);
+    if (t) return `<span class="mono mxc" title="${esc(t.name || '')}">${esc(t.code)}</span>` + (mxDiff(p) ? ` <span class="b rd" title="${esc(L(`Ҳисоб-фактураларда бошқа код ёзилган: ${i.code}`, `В счетах-фактурах указан другой код: ${i.code}`, `The invoices carry another code: ${i.code}`))}">≠ ${INV}</span>` : '');
+    if (i) return `<span class="mono mxc inv">${esc(i.code)}</span> <span class="b ${s === 'no' ? 'or' : 'bl'}" title="${esc(L('Код корхона ҳисоб-фактураларидан олинди', 'Код взят из счетов-фактур компании', 'The code comes from the company’s invoices') + (s === 'no' ? L('; Тасниф’да бу штрих-кодга боғланмаган', '; в Тасниф не привязан к этому штрихкоду', '; Tasnif has no code for this barcode') : ''))}">${INV}</span>`;
+    return s === 'yes' ? `<span class="b gr">${L('бор', 'есть', 'yes')}</span>` : s === 'no' ? `<span class="b or">${L('олинмаган', 'нет', 'none')}</span>` : `<span class="b gy">${L('текширилмаган', 'не проверен', 'not checked')}</span>`; };
+  // The same for the product card: the code in large type with a copy button, where it came from, and a warning when the invoices carry another one.
+  const mxCard = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p), code = mxCode(p);
+    const inv = i ? L(`Ҳисоб-фактураларда: ${i.code} (охиргиси ${dmy(i.date)}, ${num(i.n)} та қатор)`, `В счетах-фактурах: ${i.code} (последний ${dmy(i.date)}, строк: ${num(i.n)})`, `In the invoices: ${i.code} (latest ${dmy(i.date)}, ${num(i.n)} lines)`) : '';
+    if (!code) return `<div class="mxk no"><b>${CODE}: ${s === 'no' ? L('олинмаган', 'не получен', 'none yet') : L('текширилмаган', 'не проверен', 'not checked')}</b><p class="mut">${s === 'no' ? L('Тасниф’да бу штрих-кодга код боғланмаган ва ҳисоб-фактураларда ҳам учрамади.', 'В Тасниф к этому штрихкоду код не привязан, в счетах-фактурах он тоже не встречался.', 'Tasnif has no code for this barcode and the invoices carry none either.') : L('Бу маҳсулот шу браузерда асосий сайтда текширилмаган ва ҳисоб-фактураларда учрамади. Пастдаги тугма орқали текширинг.', 'Этот товар не проверялся на основном сайте в этом браузере и не встречался в счетах-фактурах. Проверьте кнопкой ниже.', 'This product was not checked on the main site in this browser and the invoices carry no code. Use the button below.')}</p></div>`;
+    return `<div class="mxk${mxDiff(p) ? ' bad' : ''}"><div class="row"><span class="mut">${CODE}</span> <span class="big">${esc(code)}</span> <button type="button" class="btn s" data-cp="${esc(code)}">⧉ ${L('Нусха олиш', 'Копировать', 'Copy')}</button></div>`
+      + (t ? `<p>${esc(t.name || '')}</p><p class="mut">${L('Манба: Тасниф (асосий сайтдаги текширув).', 'Источник: Тасниф (проверка на основном сайте).', 'Source: Tasnif (the check on the main site).')} ${esc(inv)}</p>` + (mxDiff(p) ? `<p><b style="color:#b91c1c">⚠ ${L('Ҳисоб-фактураларда бошқа код ёзилган, текшириб кўринг.', 'В счетах-фактурах указан другой код, проверьте.', 'The invoices carry another code, please check.')}</b></p>` : '')
+        : `<p class="mut">${L('Манба: корхона ҳисоб-фактуралари.', 'Источник: счета-фактуры компании.', 'Source: the company’s invoices.')} ${esc(inv)}${i.other?.length ? ' ' + esc(L(`Аввал ишлатилган бошқа кодлар: ${i.other.join(', ')}.`, `Ранее использовались другие коды: ${i.other.join(', ')}.`, `Other codes used earlier: ${i.other.join(', ')}.`)) : ''}</p>` + (s === 'no' ? `<p><b style="color:#9a3412">⚠ ${L('Тасниф’да бу штрих-кодга код боғланмаган.', 'В Тасниф код к этому штрихкоду не привязан.', 'Tasnif has no code for this barcode.')}</b></p>` : '')) + '</div>'; };
+  const val = (p, k) => k === 'name' ? nameOf(p).toLowerCase() : k === 'mx' ? (mxCode(p) || ' ' + (mxOf(p) || '')) : k === 'ruTo' || k === 'updatedAt' ? (p[k] ? +new Date(p[k]) || 0 : 0) : p[k] ?? '';
   const rows = () => { const f = FILTERS.find(x => x[0] === filter)[2], q = $('q').value.trim().toLowerCase();
-    return data.products.filter(p => f(p) && (!q || [p.gtin, p.ru, p.uz, p.ruNo, p.atc].some(v => String(v || '').toLowerCase().includes(q))))
+    return data.products.filter(p => f(p) && (!q || [p.gtin, p.ru, p.uz, p.ruNo, p.atc, mxCode(p)].some(v => String(v || '').toLowerCase().includes(q))))
       .sort((a, b) => { const x = val(a, sort[0]), y = val(b, sort[0]); return (x < y ? -1 : x > y ? 1 : 0) * sort[1]; }); };
   const draw = () => {
     const P = data.products, n = k => P.filter(FILTERS.find(x => x[0] === k)[2]).length;
@@ -258,11 +250,11 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
     $('th').innerHTML = '<tr>' + COLS.map(([k, t]) => `<th data-k="${k}">${esc(t)}${sort[0] === k ? (sort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
     const R = rows();
     $('tb').innerHTML = R.slice(0, 1500).map(p => { const st = ST[p.status] || [p.status || '', 'gy'];
-      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${esc(p.gtin)}</td><td>${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}</td><td>${esc(p.ruNo || '')}</td><td>${ruCell(p)}</td><td>${p.status === 'PUBLISHED' ? mxCell(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td>${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
+      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${esc(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
       || `<tr><td colspan="${COLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
-    $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устуни шу браузерда асосий сайтда ўтказилган текширув натижасини кўрсатади.`,
-      `Показано: ${R.length}. Столбец «${CODE}» показывает результат проверки, выполненной на основном сайте в этом браузере.`,
-      `Shown: ${R.length}. The ${CODE} column shows the check made on the main site in this browser.`);
+    $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устунидаги код шу браузерда асосий сайтда ўтказилган Тасниф текширувидан олинади; «${INV}» белгиси турган код корхона ҳисоб-фактураларидан олинган.`,
+      `Показано: ${R.length}. Код в столбце «${CODE}» берётся из проверки Тасниф, выполненной на основном сайте в этом браузере; код с пометкой «${INV}» взят из счетов-фактур компании.`,
+      `Shown: ${R.length}. The ${CODE} code comes from the Tasnif check made on the main site in this browser; a code marked “${INV}” comes from the company’s invoices.`);
   };
   const info = () => {
     const parts = [];
@@ -277,7 +269,7 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
   $('refresh').textContent = L('↻ Ҳозир янгилаш', '↻ Обновить сейчас', '↻ Update now');
   $('cab').textContent = L('↗ Кабинетни очиш', '↗ Открыть кабинет', '↗ Open the cabinet');
   $('xls').textContent = '⬇ Excel';
-  $('q').placeholder = L('🔍 Ном, GTIN ёки РУ рақами бўйича излаш', '🔍 Поиск по названию, GTIN или номеру РУ', '🔍 Search by name, GTIN or RC number');
+  $('q').placeholder = L('🔍 Ном, GTIN, РУ рақами ёки ' + CODE + ' бўйича излаш', '🔍 Поиск по названию, GTIN, номеру РУ или ' + CODE, '🔍 Search by name, GTIN, RC number or ' + CODE);
   $('q').addEventListener('input', draw);
   const pick = e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); } };
   $('kp').addEventListener('click', pick); $('chips').addEventListener('click', pick);
@@ -287,6 +279,8 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
   const dlg = $('dlg');
   $('dClose').addEventListener('click', () => dlg.close());
   $('dBody').addEventListener('click', async e => {
+    const cp = e.target.closest('[data-cp]');
+    if (cp) { try { await navigator.clipboard.writeText(cp.dataset.cp); const t = cp.textContent; cp.textContent = '✓ ' + L('Нусха олинди', 'Скопировано', 'Copied'); setTimeout(() => { cp.textContent = t; }, 1500); } catch {} return; }
     const b = e.target.closest('[data-dl]'); if (!b) return;
     b.disabled = true;
     try { const u = URL.createObjectURL(await blob('file/' + encodeURIComponent(b.dataset.dl))), a = document.createElement('a'); a.href = u; a.download = b.dataset.dl; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
@@ -306,14 +300,14 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
       const pick = o => o && typeof o === 'object' ? o[UI] || o.uz || o.ru || o.en || '' : o ?? '';
       const isDate = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d(T[\d:.]+Z?)?$/.test(v);
       const secs = (c.sections || []).filter(s => s.rows?.length);
-      $('dBody').innerHTML = secs.map(s => `<h3>${esc(pick(s))}</h3><div class="grid">${s.rows.map(r => { const v = pick(r.v); return `<div class="kv"><span>${esc(pick(r))}</span><b>${esc(isDate(v) ? dmy(v) : v)}</b></div>`; }).join('')}</div>`).join('')
+      $('dBody').innerHTML = mxCard(p) + secs.map(s => `<h3>${esc(pick(s))}</h3><div class="grid">${s.rows.map(r => { const v = pick(r.v); return `<div class="kv"><span>${esc(pick(r))}</span><b>${esc(isDate(v) ? dmy(v) : v)}</b></div>`; }).join('')}</div>`).join('')
         + (c.images?.length ? `<h3>${L('Расмлар', 'Фото', 'Photos')}</h3><div class="imgs">${c.images.map(n => `<img data-f="${esc(n)}" alt="" hidden>`).join('')}</div>` : '')
         + (c.files?.length ? `<h3>${L('Ҳужжатлар', 'Документы', 'Documents')}</h3><p>${c.files.map(f => `<button type="button" class="btn" data-dl="${esc(f.name)}">⬇ ${esc(f.desc || pick(f.label) || f.name)}</button>`).join(' ')}</p>` : '')
         + `<p style="margin-top:16px"><a class="btn" target="_blank" rel="noopener" href="https://xtrace.aslbelgisi.uz/product/${encodeURIComponent(p.id || '')}">↗ ${L('Asl Belgisi кабинетида очиш', 'Открыть в кабинете Asl Belgisi', 'Open in the Asl Belgisi cabinet')}</a> <a class="btn" href="./?q=${encodeURIComponent(g13(p.gtin))}">🔍 ${L(`Асосий сайтда ${CODE} текшириш`, `Проверить ${CODE} на основном сайте`, `Check ${CODE} on the main site`)}</a></p>`;
       // Photos need the person's token, so they are fetched and shown from memory; one that fails stays hidden.
       $('dBody').querySelectorAll('img[data-f]').forEach(async im => { try { im.src = URL.createObjectURL(await blob('file/' + encodeURIComponent(im.dataset.f))); im.hidden = false; } catch {} });
     } catch (err) {
-      $('dBody').innerHTML = `<p class="mut">${err.status === 404 ? L('Бу маҳсулот картаси ҳали серверга юкланмаган. Бироздан кейин қайта уриниб кўринг.', 'Карточка этого товара ещё не загружена на сервер. Повторите попытку позже.', 'This card is not on the server yet. Try again later.') : L('Картани юклаб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', 'Не удалось загрузить карточку. Проверьте интернет и повторите попытку.', 'The card could not be loaded. Check the connection and try again.')}</p>`;
+      $('dBody').innerHTML = mxCard(p) + `<p class="mut">${err.status === 404 ? L('Бу маҳсулот картаси ҳали серверга юкланмаган. Бироздан кейин қайта уриниб кўринг.', 'Карточка этого товара ещё не загружена на сервер. Повторите попытку позже.', 'This card is not on the server yet. Try again later.') : L('Картани юклаб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', 'Не удалось загрузить карточку. Проверьте интернет и повторите попытку.', 'The card could not be loaded. Check the connection and try again.')}</p>`;
     }
   };
 
@@ -322,12 +316,13 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
     if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).catch(() => {});
     if (!window.XLSX) return alertBox(L('Excel кутубхонасини юклаб бўлмади.', 'Не удалось загрузить библиотеку Excel.', 'The Excel library could not be loaded.'));
     const head = ['GTIN', L('Номи (ўзб.)', 'Название (узб.)', 'Name (uz)'), L('Номи (рус.)', 'Название (рус.)', 'Name (ru)'), L('РУ рақами', 'Номер РУ', 'RC number'), L('РУ берилган', 'РУ выдано', 'RC issued'), L('РУ муддати', 'Срок РУ', 'RC valid until'),
-      L('АТХ', 'АТХ', 'ATC'), L('Фаол модда', 'Действующее вещество', 'Active substance'), L('Яроқлилик, ой', 'Срок годности, мес.', 'Shelf life, months'), L('ТИФ ТН', 'ТН ВЭД', 'HS code'), CODE, L('Ҳолати', 'Статус', 'Status'), L('Каталогда', 'В каталоге', 'In the catalog'), L('Янгиланган', 'Обновлено', 'Updated')];
-    const mxT = s => s === 'yes' ? L('бор', 'есть', 'yes') : s === 'no' ? L('олинмаган', 'нет', 'none') : '';
+      L('АТХ', 'АТХ', 'ATC'), L('Фаол модда', 'Действующее вещество', 'Active substance'), L('Яроқлилик, ой', 'Срок годности, мес.', 'Shelf life, months'), L('ТИФ ТН', 'ТН ВЭД', 'HS code'), CODE, L(`${CODE} манбаси`, `Источник ${CODE}`, `${CODE} source`), L('Ҳолати', 'Статус', 'Status'), L('Каталогда', 'В каталоге', 'In the catalog'), L('Янгиланган', 'Обновлено', 'Updated')];
+    const mxT = p => mxCode(p) || (mxOf(p) === 'yes' ? L('бор', 'есть', 'yes') : mxOf(p) === 'no' ? L('олинмаган', 'нет', 'none') : '');
+    const mxS = p => mxTas(p) ? L('Тасниф', 'Тасниф', 'Tasnif') + (mxDiff(p) ? L(`; ҳисоб-фактурада ${mxInv(p).code}`, `; в счёте-фактуре ${mxInv(p).code}`, `; invoice has ${mxInv(p).code}`) : '') : mxInv(p) ? L('Ҳисоб-фактура', 'Счёт-фактура', 'Invoice') : '';
     const body = rows().map(p => [p.gtin, p.uz || '', p.ru || '', p.ruNo || '', dmy(p.ruFrom), p.ruTo ? dmy(p.ruTo) : p.ruForever ? L('муддатсиз', 'бессрочно', 'unlimited') : '', p.atc || '', p.subst || '', p.shelf || '', p.tnved || '',
-      mxT(mxOf(p)), (ST[p.status] || [p.status])[0], cat.has(g13(p.gtin)) ? L('бор', 'есть', 'yes') : L('йўқ', 'нет', 'no'), dmy(p.updatedAt)]);
+      mxT(p), mxS(p), (ST[p.status] || [p.status])[0], cat.has(g13(p.gtin)) ? L('бор', 'есть', 'yes') : L('йўқ', 'нет', 'no'), dmy(p.updatedAt)]);
     const ws = XLSX.utils.aoa_to_sheet([head, ...body]);
-    ws['!cols'] = [16, 46, 46, 20, 12, 12, 10, 40, 10, 12, 12, 16, 10, 12].map(w => ({ wch: w }));
+    ws['!cols'] = [16, 46, 46, 20, 12, 12, 10, 40, 10, 12, 20, 22, 16, 10, 12].map(w => ({ wch: w }));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Asl Belgisi');
     const d = new Date(); XLSX.writeFile(wb, `Asl-Belgisi-mahsulotlar-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.xlsx`);
   });
@@ -672,6 +667,8 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
     data = d && Array.isArray(d.products) ? d : { products: [] };
     stat = await api('status.json').catch(() => ({}));
     info(); draw();
+    // The codes from the invoices come a moment later and are optional (an older server copy has no such file).
+    api('mxik.json').then(d => { mxi = d && d.mxik || {}; draw(); }).catch(() => {});
   };
   $('refresh').addEventListener('click', async () => {
     const b = $('refresh'), t = b.textContent; b.disabled = true; b.textContent = L('Янгиланмоқда…', 'Обновляется…', 'Updating…');
@@ -693,7 +690,7 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
     try { const c = await fetch('catalog.json', { cache: 'no-cache' }).then(r => r.json()); (c.catalog || []).forEach(r => cat.add(String(r[0]))); } catch {}
     try { Object.keys(ls('bayan-cat-extra') || {}).forEach(g => cat.add(g)); } catch {}
     try { const t = await token(); const r = t && await fetch(`${DB}/settings/catalog.json?shallow=true&auth=${encodeURIComponent(t)}`); if (r && r.ok) Object.keys(await r.json() || {}).forEach(g => cat.add(g)); } catch {}
-    try { for (const [g, r] of ls('bayan-ikpu-results') || []) mx.set(String(g), r.state); } catch {}
+    try { for (const [g, r] of ls('bayan-ikpu-results') || []) { mx.set(String(g), r.state); mxt.set(String(g), (r.items || []).filter(i => i && i.mxikCode).map(i => ({ code: String(i.mxikCode), name: i.mxikName || '' }))); } } catch {}
     try {
       await load();
       $('tabs').hidden = false;
