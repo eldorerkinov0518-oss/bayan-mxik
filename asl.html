@@ -287,7 +287,7 @@ nav button i { font-style: normal; margin-right: 5px; }
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show(b.dataset.t); if (matchMedia('(max-width: 700px)').matches) scrollTo(0, 0); });   // on a phone a tab opens from its top
 
   // ---- Products ----
-  let data = { products: [] }, cat = new Set(), mx = new Map(), mxt = new Map(), mxi = {}, filter = 'all', sort = ['updatedAt', -1], stat = {};
+  let data = { products: [] }, cat = new Set(), mx = new Map(), mxt = new Map(), mxi = {}, apps = {}, filter = 'all', sort = ['updatedAt', -1], stat = {};
   const daysTo = v => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : Math.ceil((d - Date.now()) / 864e5); };
   const isNew = p => p.status === 'PUBLISHED' && p.pack !== 'BOX' && /^\d{13}$/.test(g13(p.gtin)) && !cat.has(g13(p.gtin));
   const mxOf = p => mx.get(g13(p.gtin));   // 'yes' | 'no' | 'err' | undefined (not checked in this browser)
@@ -309,15 +309,26 @@ nav button i { font-style: normal; margin-right: 5px; }
   // The code itself: the Tasnif answer the main site saved in this browser, else the code in the company's own latest invoices (mxik.json from the server).
   const mxInv = p => mxi[p.gtin] || mxi['0' + g13(p.gtin)] || null;
   const mxTas = p => { if (mxOf(p) !== 'yes') return null; const a = mxt.get(g13(p.gtin)) || [], i = mxInv(p); return a.find(x => i && x.code === i.code) || a[0] || null; };
-  const mxCode = p => mxTas(p)?.code || mxInv(p)?.code || '';
+  // Applications to Tasnif sent from the MXIK ariza program: mxikApps/<barcode> in the shared database.
+  const appOf = p => apps[g13(p.gtin)] || null;
+  const appDay = a => a && a.sentAt ? dmy(a.sentAt) : '';
+  const mxCode = p => mxTas(p)?.code || mxInv(p)?.code || appOf(p)?.code || '';
   const mxDiff = p => { const t = mxTas(p), i = mxInv(p); return !!(t && i && t.code !== i.code); };
   const INV = L('ҲФ', 'СФ', 'inv.');
-  const mxCell = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p);
+  const mxCell = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p), a = appOf(p);
+    if (!t && !i && a?.sentAt) return a.code
+      ? `<span class="mono mxc">${esc(a.code)}</span> <span class="b gr" title="${esc(L('Ариза орқали олинган код', 'Код получен по заявке', 'Code obtained by application'))}">${L('ариза', 'заявка', 'appl.')}</span>`
+      : `<span class="b bl" title="${esc(L('MXIK ariza дастуридан юборилган, жавоб кутилмоқда', 'Отправлена программой MXIK ariza, ждём ответа', 'Sent from the MXIK ariza program, awaiting the answer'))}">📨 ${L('ариза', 'заявка', 'applied')} ${esc(appDay(a))}</span>`;
     if (t) return `<span class="mono mxc" title="${esc(t.name || '')}">${esc(t.code)}</span>` + (mxDiff(p) ? ` <span class="b rd" title="${esc(L(`Ҳисоб-фактураларда бошқа код ёзилган: ${i.code}`, `В счетах-фактурах указан другой код: ${i.code}`, `The invoices carry another code: ${i.code}`))}">≠ ${INV}</span>` : '');
     if (i) return `<span class="mono mxc inv">${esc(i.code)}</span> <span class="b ${s === 'no' ? 'or' : 'bl'}" title="${esc(L('Код корхона ҳисоб-фактураларидан олинди', 'Код взят из счетов-фактур компании', 'The code comes from the company’s invoices') + (s === 'no' ? L('; Тасниф’да бу штрих-кодга боғланмаган', '; в Тасниф не привязан к этому штрихкоду', '; Tasnif has no code for this barcode') : ''))}">${INV}</span>`;
     return s === 'yes' ? `<span class="b gr">${L('бор', 'есть', 'yes')}</span>` : s === 'no' ? `<span class="b or">${L('олинмаган', 'нет', 'none')}</span>` : `<span class="b gy">${L('текширилмаган', 'не проверен', 'not checked')}</span>`; };
   // The same for the product card: the code in large type with a copy button, where it came from, and a warning when the invoices carry another one.
-  const mxCard = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p), code = mxCode(p);
+  const appLine = p => { const a = appOf(p); if (!a?.sentAt) return '';
+    return `<div class="mxk"><b>📨 ${L('Тасниф’га ариза юборилган', 'Заявка в Тасниф отправлена', 'Application sent to Tasnif')}: ${esc(dmyhm(a.sentAt))}</b><p class="mut">${a.code
+      ? esc(L(`Олинган код: ${a.code}`, `Полученный код: ${a.code}`, `Code received: ${a.code}`))
+      : L('Жавоб кутилмоқда. Ариза MXIK ariza дастуридан юборилган.', 'Ждём ответа. Заявка отправлена программой MXIK ariza.', 'Awaiting the answer. Sent from the MXIK ariza program.')}</p></div>`; };
+  const mxCard = p => appLine(p) + mxCard0(p);
+  const mxCard0 = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p), code = mxCode(p);
     const inv = i ? L(`Ҳисоб-фактураларда: ${i.code} (охиргиси ${dmy(i.date)}, ${num(i.n)} та қатор)`, `В счетах-фактурах: ${i.code} (последний ${dmy(i.date)}, строк: ${num(i.n)})`, `In the invoices: ${i.code} (latest ${dmy(i.date)}, ${num(i.n)} lines)`) : '';
     if (!code) return `<div class="mxk no"><b>${CODE}: ${s === 'no' ? L('олинмаган', 'не получен', 'none yet') : L('текширилмаган', 'не проверен', 'not checked')}</b><p class="mut">${s === 'no' ? L('Тасниф’да бу штрих-кодга код боғланмаган ва ҳисоб-фактураларда ҳам учрамади.', 'В Тасниф к этому штрихкоду код не привязан, в счетах-фактурах он тоже не встречался.', 'Tasnif has no code for this barcode and the invoices carry none either.') : L('Бу маҳсулот шу браузерда асосий сайтда текширилмаган ва ҳисоб-фактураларда учрамади. Пастдаги тугма орқали текширинг.', 'Этот товар не проверялся на основном сайте в этом браузере и не встречался в счетах-фактурах. Проверьте кнопкой ниже.', 'This product was not checked on the main site in this browser and the invoices carry no code. Use the button below.')}</p></div>`;
     return `<div class="mxk${mxDiff(p) ? ' bad' : ''}"><div class="row"><span class="mut">${CODE}</span> <span class="big">${esc(code)}</span> <button type="button" class="btn s" data-cp="${esc(code)}">⧉ ${L('Нусха олиш', 'Копировать', 'Copy')}</button></div>`
@@ -1001,6 +1012,8 @@ nav button i { font-style: normal; margin-right: 5px; }
     info(); draw();
     // The codes from the invoices come a moment later and are optional (an older server copy has no such file).
     api('mxik.json').then(d => { mxi = d && d.mxik || {}; draw(); }).catch(() => {});
+    // Applications sent from the MXIK ariza program; optional, the page works without them.
+    fdb('mxikApps').then(d => { apps = d && typeof d === 'object' ? d : {}; draw(); }).catch(() => {});
   };
   $('refresh').addEventListener('click', async () => {
     const b = $('refresh'), t = b.textContent; b.disabled = true; b.textContent = L('Янгиланмоқда…', 'Обновляется…', 'Updating…');
