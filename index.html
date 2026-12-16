@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- Security: scripts only from this page, network only to tasnif and the chat database. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://eldorerkinov0518-oss.github.io https://tasnif.soliq.uz https://*.soliq.uz; connect-src 'self' https://eldorerkinov0518-oss.github.io https://tasnif.soliq.uz https://bayan-chat-1b132-default-rtdb.europe-west1.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://ipapi.co https://api.ipify.org https://cbu.uz https://open.er-api.com; frame-src 'self' about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://eldorerkinov0518-oss.github.io https://tasnif.soliq.uz https://*.soliq.uz; connect-src 'self' https://eldorerkinov0518-oss.github.io https://tasnif.soliq.uz https://bayan-chat-1b132-default-rtdb.europe-west1.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://ipapi.co https://api.ipify.org https://cbu.uz https://open.er-api.com https://mxik.95-182-118-199.sslip.io; frame-src 'self' about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>BAYAN MEDICAL — Маҳсулот кодлари маркази</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#281274"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BAYAN"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1194,6 +1194,20 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   html.mob .tbl th:nth-child(3), html.mob .tbl td:nth-child(3) { display: none; }
   .invbar { margin-top: 10px; } a.invbtn { display: inline-block; text-decoration: none; } a.invbtn[hidden] { display: none; } .invbtn { border: 1px dashed var(--brand); background: transparent; color: var(--brand); border-radius: 10px; padding: 8px 14px; font: 600 14px var(--font), sans-serif; cursor: pointer; }
   .invbtn.on { background: var(--brand); color: #fff; border-style: solid; }
+  .aslcard { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 11px 14px 11px 12px; border-radius: 16px; text-decoration: none; color: #fff; position: relative; overflow: hidden;
+    background: linear-gradient(105deg, #064e3b 0%, #047857 48%, #10b981 100%); box-shadow: 0 8px 22px rgba(4, 120, 87, .28), inset 0 0 0 1px rgba(255, 255, 255, .14); transition: transform .15s, box-shadow .15s; }
+  .aslcard[hidden] { display: none; } .aslcard:hover, .aslcard:focus-visible { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(4, 120, 87, .4), inset 0 0 0 1px rgba(255, 255, 255, .3); outline: 0; }
+  .aslcard::after { content: ''; position: absolute; right: -30px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .2), rgba(255, 255, 255, 0) 65%); pointer-events: none; }
+  .aslcard .ai { flex: none; width: 48px; height: 48px; border-radius: 13px; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+  .aslcard .at { flex: 1; min-width: 0; display: grid; gap: 2px; } .aslcard .at b { font: 800 17px/1.2 var(--font), sans-serif; letter-spacing: .2px; }
+  .aslcard .at small { font: 500 12.5px/1.35 var(--font), sans-serif; opacity: .92; }
+  .aslcard .ag { flex: none; position: relative; z-index: 1; padding: 8px 15px; border-radius: 999px; background: #fff; color: #065f46; font: 700 13.5px var(--font), sans-serif; white-space: nowrap; }
+  html.mob .aslcard { gap: 10px; padding: 10px; } html.mob .aslcard .ag { padding: 7px 11px; } html.mob .aslcard .at b { font-size: 15.5px; } html.mob .aslcard .at small { font-size: 11.5px; }
+  .chkasl { display: grid; gap: 8px; margin: 6px 0 10px; padding: 10px; border: 1px dashed #0b7a55; border-radius: 12px; background: var(--card); } .chkasl p { margin: 0; }
+  .chkasl input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; font: 13.5px var(--font), sans-serif; background: var(--card); color: var(--text); }
+  .chkal { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 6px; max-height: 330px; overflow: auto; overscroll-behavior: contain; } .chkal > p { grid-column: 1 / -1; }
+  .chkal button { width: 100%; text-align: left; display: grid; gap: 3px; align-content: start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font: 13px var(--font), sans-serif; cursor: pointer; }
+  .chkal button:hover:not(:disabled) { border-color: #0b7a55; } .chkal button:disabled { opacity: .55; cursor: default; } .chkal small { color: var(--muted); } .chkal small.has { color: #0b7a55; }
   .inv { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--soft); }
   .invtr { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 4px; }
   .invh { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; } .invh span { color: var(--muted); font-size: 13px; } .invh #invsum { margin-left: auto; } .invfold { border: 1px solid var(--line); background: var(--card); color: var(--b1); border-radius: 999px; padding: 4px 12px; font: 700 12.5px var(--font), sans-serif; cursor: pointer; } .invfold:hover { background: var(--soft); }
@@ -1490,7 +1504,8 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
       <div class="chips"><span class="chip" id="cBar">Штрих код: 8–14</span><span class="chip" id="cIkpu">МХИК: 17</span><button type="button" class="chip infob" id="infob" aria-expanded="false">ℹ Кодлар ҳақида</button></div>
       <span id="cnt">0 рақам</span>
     </div>
-    <div class="invbar"><button type="button" class="invbtn" id="invbtn" hidden>📦 Инвентаризация <small class="invtr">Хатлов · Inventory</small></button> <button type="button" class="invbtn" id="chkbtn" hidden>✅ Серия текшируви <small class="invtr">Проверка серии · Series check</small></button> <button type="button" class="invbtn" id="invadmbtn" hidden></button> <a class="invbtn" id="aslbtn" href="asl.html" hidden data-noi18n>🏷 Asl Belgisi</a></div>
+    <div class="invbar"><button type="button" class="invbtn" id="invbtn" hidden>📦 Инвентаризация <small class="invtr">Хатлов · Inventory</small></button> <button type="button" class="invbtn" id="chkbtn" hidden>✅ Серия текшируви <small class="invtr">Проверка серии · Series check</small></button> <button type="button" class="invbtn" id="invadmbtn" hidden></button></div>
+    <a class="aslcard" id="aslbtn" href="asl.html" hidden data-noi18n><span class="ai"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><path d="M7 5v36h36" fill="none" stroke="#064e3b" stroke-width="5"/><g fill="#064e3b"><rect x="14" y="5" width="5" height="5"/><rect x="24" y="5" width="5" height="5"/><rect x="34" y="5" width="5" height="5"/><rect x="14" y="14" width="10" height="5"/><rect x="29" y="14" width="5" height="5"/><rect x="38" y="14" width="5" height="5"/><rect x="19" y="23" width="5" height="5"/><rect x="14" y="28" width="5" height="5"/></g><circle cx="34" cy="32" r="12.5" fill="#fff"/><circle cx="34" cy="32" r="10" fill="#10b981"/><path d="M28.8 32.3l3.6 3.6 6.9-7.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="at"><b>Asl Belgisi</b><small></small></span><span class="ag"></span></a>
     <div class="invadm" id="invadm" hidden>
       <div class="atabs" role="tablist"><button type="button" data-tab="admO" class="on">📊 Умумий</button><button type="button" data-tab="admA">📦 Хатлов ва базалар</button><button type="button" data-tab="admB">🌐 Сайт ва чат</button><button type="button" data-tab="admC">👥 Фойдаланувчилар</button><button type="button" data-tab="admK">🧾 Каталог</button><button type="button" data-tab="admS">🏷 Asl Belgisi</button></div>
       <div class="apane" id="admO"></div>
@@ -1561,7 +1576,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v16.12-1620</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v16.12-1730</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -5374,6 +5389,17 @@ document.addEventListener('click', e => {
   // Who may check a series: everyone who may count, plus chkUsers: true = a worker, 'lead' = a head of the aggregation
   // area (Ibrohim), whom the admin names. A head adds and removes his own workers here, without the admin.
   let role = (() => { try { return localStorage.getItem('bayan-chk-role') || ''; } catch { return ''; } })(), staffOpen = false, staff = null, staffErr = '';
+  // Codes straight from Asl Belgisi (only for the people who have that access): the batches come from the reader on the
+  // company's server, the same one asl.html asks; on github.io it is asked by its address.
+  let aslOk = false, aslOpen = false, aslList = null, aslErr = '', aslQ = '';
+  const ASL = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  const asl = async (path, body) => {
+    const t = await window.userToken?.();
+    if (!t) { const e = new Error('signin'); e.status = 401; throw e; }
+    const r = await fetch(ASL + '/asl/' + path, { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined, headers: { Authorization: 'Bearer ' + t } });
+    if (!r.ok) { const e = new Error('asl'); e.status = r.status; throw e; }
+    return r.json();
+  };
   const lead = () => ADM() || role === 'lead';
   const showBtn = () => { btn.hidden = invBtn.hidden && !role && !ADM(); if (btn.hidden && open) toggle(false); };
   const checkRole = async () => {
@@ -5416,8 +5442,10 @@ document.addEventListener('click', e => {
   // in the admin panel (settings/aslUsers/<uid>). Anyone can sign up on the site, so no other list opens it.
   {
     const ab = document.getElementById('aslbtn');
-    const set = v => { ab.hidden = !v; try { localStorage.setItem('bayan-asl-ok', v ? '1' : ''); } catch {} };
-    ab.hidden = !(ADM() || localStorage.getItem('bayan-asl-ok') === '1');
+    ab.querySelector('.at small').textContent = L('Маркировка тизими: маҳсулотлар, кодлар, сериялар ва ҳужжатлар', 'Система маркировки: товары, коды, серии и документы', 'The marking system: products, codes, batches and documents');
+    ab.querySelector('.ag').textContent = L('Очиш →', 'Открыть →', 'Open →');
+    const set = v => { aslOk = !!v; ab.hidden = !v; try { localStorage.setItem('bayan-asl-ok', v ? '1' : ''); } catch {} setTimeout(() => draw()); };
+    aslOk = ADM() || localStorage.getItem('bayan-asl-ok') === '1'; ab.hidden = !aslOk;
     (async () => { if (ADM()) return set(true); try { await myUid(); if (!uid) return set(false);
       set((await db(`settings/aslUsers/${uid}`)) === true); } catch (e) { if (e.status) set(false); } })();
   }
@@ -5574,6 +5602,84 @@ document.addEventListener('click', e => {
     return { groups, noSer, noName, bad, dup, wrong, unknown };
   };
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  // One list (a medicine and a series) goes to the shared database; codes of a list that is already there are added to it.
+  const saveGroup = async (g, src, say) => {
+    let id = Object.keys(lists).find(i => nk(lists[i].name, lists[i].ser) === nk(g.name, g.ser));
+    const old = id ? await db(`chk/codes/${id}`).catch(() => null) || {} : {};
+    id ||= newId();
+    const ents = [...g.codes].filter(([k]) => !old[fk(k)]), N = 2000;
+    for (let i = 0; i < ents.length; i += N) {
+      const part = ents.slice(i, i + N);
+      await db(`chk/codes/${id}`, 'PATCH', Object.fromEntries(part.map(([k, v]) => [fk(k), v])));
+      await db('chk/idx', 'PATCH', Object.fromEntries(part.map(([k]) => [fk(k), id])));
+      say(`${g.name} · ${g.ser}: ${Math.min(i + N, ents.length)} / ${ents.length}`);
+    }
+    const all = { ...old, ...Object.fromEntries(ents.map(([k, v]) => [fk(k), v])) }, vs = Object.values(all);
+    const m = { name: g.name, ser: g.ser, gtin: g.gtin || lists[id]?.gtin || '', n: vs.length, nb: vs.filter(v => v === 'b').length, np: vs.filter(v => v === 'p').length,
+      file: (src || L('қўлда киритилди', 'введено вручную', 'entered by hand') + (lists[id]?.file ? ' + ' + lists[id].file : '')).slice(0, 120), at: now(), by: me().slice(0, 80) || '—', uid, created: lists[id]?.created || now() };
+    await db(`chk/lists/${id}`, 'PUT', m); lists[id] = m;
+    return { id, added: ents.length, m };
+  };
+  // The batches Asl Belgisi has a marking report for («Отчёт о нанесении»): one is picked, and every pack code and
+  // transport box code of it becomes the check list, with no file. The medicine must be in the site's own base.
+  const aslBatches = async () => {
+    aslErr = ''; aslList = null; draw();
+    try { aslList = ((await asl('series.json')).series || []).filter(r => r.nUtil > 0 && r.marked > 0); }
+    catch (e) { aslErr = e.status === 401 || e.status === 403 ? L('Asl Belgisi маълумотларига рухсат йўқ. Рухсатни админ беради.', 'Нет доступа к данным Asl Belgisi. Доступ даёт админ.', 'No access to the Asl Belgisi data. The admin grants it.')
+      : L('Asl Belgisi маълумотларини серверлардан олиб бўлмади. Бироздан кейин қайта уриниб кўринг.', 'Не удалось получить данные Asl Belgisi с сервера. Повторите попытку позже.', 'Could not get the Asl Belgisi data from the server. Try again later.'); }
+    draw();
+  };
+  const aslRows = H => {
+    if (aslErr) return `<p class="er">${H(aslErr)}</p>`;
+    if (!aslList) return `<p class="s">${H(L('Сериялар юкланмоқда…', 'Загрузка серий…', 'Loading the batches…'))}</p>`;
+    const q = nmKey(aslQ), all = aslList.map((r, i) => [r, i, ownOf(r.gtin)]).filter(([r, , c]) => !q || nmKey(`${c ? prodLbl(c) + ' ' + catName(c) : ''} ${r.name?.ru || ''} ${r.name?.uz || ''} ${r.series} ${r.gtin}`).includes(q));
+    if (!all.length) return `<p class="s">${H(aslList.length ? L('Бундай серия топилмади.', 'Такая серия не найдена.', 'No such batch.') : L('Asl Belgisi’да нанесение ҳисоботи бор серия ҳали йўқ.', 'В Asl Belgisi пока нет серий с отчётом о нанесении.', 'Asl Belgisi has no batch with a marking report yet.'))}</p>`;
+    const MAX = 40;
+    return all.slice(0, MAX).map(([r, i, c]) => {
+      const id = c && Object.keys(lists).find(x => nk(lists[x].name, lists[x].ser) === nk(catName(c), serNorm(r.series))), d = fmt(r.util?.[0]?.date).slice(0, 10);
+      return `<button type="button" data-aslb="${i}"${c ? '' : ' disabled'}><b>💊 ${H(c ? prodLbl(c) : r.name?.ru || r.name?.uz || r.gtin)}</b>`
+        + `<small>${H(L('Серия', 'Серия', 'Series'))} <b>${H(r.series)}</b> · ▦ ${(+r.marked).toLocaleString('ru-RU')} ${H(L('қадоқ', 'упаковок', 'packs'))}${d ? ` · ${H(L('маркировка', 'нанесение', 'marked'))} ${H(d)}` : ''}</small>`
+        + (!c ? `<small>${H(L('Бу дори сайт базасида йўқ.', 'Этого препарата нет в базе сайта.', 'This medicine is not in the site base.'))}</small>`
+          : id ? `<small class="has">✓ ${H(L(`Рўйхат бор: ${lists[id].n} та код. Босилса, янги кодлар қўшилади.`, `Список уже есть: ${lists[id].n} кодов. Нажмите, чтобы добавить новые.`, `A list exists: ${lists[id].n} codes. Click to add the new ones.`))}</small>` : '') + `</button>`;
+    }).join('') + (all.length > MAX ? `<p class="s">${H(L(`Яна ${all.length - MAX} та серия бор: дори номи ёки серияни ёзинг.`, `Ещё ${all.length - MAX} серий: введите название или серию.`, `${all.length - MAX} more batches: type a name or a batch.`))}</p>` : '');
+  };
+  const aslLoad = async r => {
+    const c = ownOf(r.gtin); if (!c) return;
+    const name = catName(c), ser = serNorm(r.series);
+    if (!confirm(L(`«${name}», серия ${ser}: барча қадоқ ва транспорт (қути) кодлари Asl Belgisi’дан олиниб, текширув рўйхатига ёзилсинми?`, `«${name}», серия ${ser}: взять все коды упаковок и транспортные коды (коробов) из Asl Belgisi и записать в список проверки?`, `«${name}», batch ${ser}: take every pack code and transport (box) code from Asl Belgisi into the check list?`))) return;
+    const pr = box.querySelector('.chkasl .chkpr'), say = t => { if (pr) pr.textContent = '⏳ ' + t; };
+    busy = true; box.querySelectorAll('.chkasl button, .chkasl input').forEach(b => { b.disabled = true; });
+    try {
+      say(L('Asl Belgisi’дан кодлар сўралмоқда…', 'Запрашиваются коды из Asl Belgisi…', 'Asking Asl Belgisi for the codes…'));
+      let o;
+      for (let i = 0; ; i++) {
+        o = await asl('batchcodes', { gtin: r.gtin, series: r.series, kind: 'applied' });
+        if (!o.pending) break;
+        if (i >= 40) throw new Error(L('Asl Belgisi ҳужжатлари ҳали ўқилмоқда. Бир неча дақиқадан кейин қайта уриниб кўринг.', 'Документы Asl Belgisi ещё читаются. Повторите попытку через несколько минут.', 'The Asl Belgisi documents are still being read. Try again in a few minutes.'));
+        say(L(`Asl Belgisi ҳужжатлари ўқилмоқда: ${o.done} / ${o.total}…`, `Читаются документы Asl Belgisi: ${o.done} / ${o.total}…`, `Reading the Asl Belgisi documents: ${o.done} / ${o.total}…`));
+        await new Promise(ok => setTimeout(ok, 700));
+      }
+      const codes = new Map(); let bad = 0;
+      for (const x of o.codes || []) { const k = keyOf(x[0]); if (!k || (k[0] === 'S') !== !!x[1]) bad++; else codes.set(k, x[1] ? 'b' : 'p'); }
+      if (!codes.size) throw new Error(L('Asl Belgisi бу серия бўйича код бермади.', 'Asl Belgisi не выдал кодов по этой серии.', 'Asl Belgisi gave no codes for this batch.'));
+      await myUid();
+      const { added, m } = await saveGroup({ name: name.slice(0, 120), ser: ser.slice(0, 40), gtin: c[0], codes }, `Asl Belgisi · ${now().slice(0, 16)}`, say);
+      const warn = [!o.boxes && L('Бу серия учун транспорт (қути) кодлари Asl Belgisi’да топилмади: агрегация ҳисоботи ҳали юборилмаган бўлиши мумкин. Рўйхатда фақат қадоқ кодлари бор.', 'Транспортные коды (коробов) по этой серии в Asl Belgisi не найдены: возможно, отчёт об агрегации ещё не отправлен. В списке только коды упаковок.', 'No transport (box) codes of this batch were found in Asl Belgisi: the aggregation report may not be sent yet. The list holds pack codes only.'),
+        o.capped && L('Серия жуда катта: рўйхатга дастлабки 60 000 та код олинди.', 'Серия очень большая: в список взяты первые 60 000 кодов.', 'The batch is very large: the first 60,000 codes were taken.'),
+        o.errors && L(`${o.errors} та ҳужжатни ўқиб бўлмади, рўйхат тўлиқ бўлмаслиги мумкин.`, `${o.errors} документов не удалось прочитать, список может быть неполным.`, `${o.errors} documents could not be read; the list may be incomplete.`),
+        o.allDocs > o.read && L(`Бу серияда ${o.allDocs} та нанесение ҳисоботи бор, охирги ${o.read} таси олинди.`, `У серии ${o.allDocs} отчётов о нанесении, взяты последние ${o.read}.`, `The batch has ${o.allDocs} marking reports; the last ${o.read} were taken.`),
+        bad && L(`${bad} та код тушунарсиз бўлгани учун олинмади.`, `${bad} кодов не распознаны и не взяты.`, `${bad} codes were not understood and were skipped.`)].filter(Boolean);
+      alert(L('Asl Belgisi’дан юкланди:', 'Загружено из Asl Belgisi:', 'Loaded from Asl Belgisi:') + `\n• ${name} · ${L('серия', 'серия', 'series')} ${ser}: +${added} (${L('жами', 'всего', 'total')} ${m.n}: 📦 ${m.nb} ${L('қути', 'коробов', 'boxes')}, ▦ ${m.np} ${L('қадоқ', 'упаковок', 'packs')})` + (warn.length ? '\n\n' + warn.join('\n') : ''));
+      aslOpen = false;
+    } catch (e) {
+      alert(e.message === 'asl' || e.message === 'signin' ? (e.status === 401 || e.status === 403 ? L('Asl Belgisi маълумотларига рухсат йўқ.', 'Нет доступа к данным Asl Belgisi.', 'No access to the Asl Belgisi data.')
+          : e.status === 404 ? L('Бу серия бўйича нанесение ҳисоботи Asl Belgisi’да топилмади.', 'Отчёт о нанесении по этой серии в Asl Belgisi не найден.', 'Asl Belgisi has no marking report for this batch.')
+          : L('Asl Belgisi кодларни бермади. Бироздан кейин қайта уриниб кўринг.', 'Asl Belgisi не выдал коды. Повторите попытку позже.', 'Asl Belgisi did not give the codes. Try again later.'))
+        : e.status ? L('Базага ёзиб бўлмади. Firebase қоидаларини текширинг.', 'Не удалось записать в базу. Проверьте правила Firebase.', 'Could not write to the base. Check the Firebase rules.')
+        : e.message && !/fetch|network/i.test(e.message) ? e.message : L('Серверга уланиб бўлмади. Интернет алоқасини текширинг.', 'Не удалось связаться с сервером. Проверьте интернет.', 'Could not reach the server. Check the internet connection.'));
+    }
+    busy = false; await loadLists(); draw();
+  };
   const upload = async (f, form) => {
     const pc = catOfOpt(form.prod.value), manual = form.codes.value.trim();
     if (form.prod.value.trim() && !pc) return alert(L('Дорини фақат базадаги рўйхатдан танланг (номини ёзиб, чиққан рўйхатдан босинг).', 'Выберите препарат только из списка базы (начните вводить и нажмите на вариант).', 'Pick the medicine from the base list only (start typing and click an option).'));
@@ -5593,21 +5699,8 @@ document.addEventListener('click', e => {
       await myUid();
       const done = [];
       for (const g of p.groups.values()) {
-        let id = Object.keys(lists).find(i => nk(lists[i].name, lists[i].ser) === nk(g.name, g.ser));
-        const old = id ? await db(`chk/codes/${id}`).catch(() => null) || {} : {};
-        id ||= newId();
-        const ents = [...g.codes].filter(([k]) => !old[fk(k)]), N = 2000;
-        for (let i = 0; i < ents.length; i += N) {
-          const part = ents.slice(i, i + N);
-          await db(`chk/codes/${id}`, 'PATCH', Object.fromEntries(part.map(([k, v]) => [fk(k), v])));
-          await db('chk/idx', 'PATCH', Object.fromEntries(part.map(([k]) => [fk(k), id])));
-          say(`${g.name} · ${g.ser}: ${Math.min(i + N, ents.length)} / ${ents.length}`);
-        }
-        const all = { ...old, ...Object.fromEntries(ents.map(([k, v]) => [fk(k), v])) }, vs = Object.values(all);
-        const m = { name: g.name, ser: g.ser, gtin: g.gtin || lists[id]?.gtin || '', n: vs.length, nb: vs.filter(v => v === 'b').length, np: vs.filter(v => v === 'p').length,
-          file: (f ? f.name : L('қўлда киритилди', 'введено вручную', 'entered by hand') + (lists[id]?.file ? ' + ' + lists[id].file : '')).slice(0, 120), at: now(), by: me().slice(0, 80) || '—', uid, created: lists[id]?.created || now() };
-        await db(`chk/lists/${id}`, 'PUT', m); lists[id] = m;
-        done.push(`• ${g.name} · ${L('серия', 'серия', 'series')} ${g.ser}: +${ents.length} (${L('жами', 'всего', 'total')} ${m.n})`);
+        const { added, m } = await saveGroup(g, f ? f.name : '', say);
+        done.push(`• ${g.name} · ${L('серия', 'серия', 'series')} ${g.ser}: +${added} (${L('жами', 'всего', 'total')} ${m.n})`);
       }
       const warn = [p.dup && L(`${p.dup} та код файлда такрорланган (бир марта олинди).`, `${p.dup} кодов повторяются в файле (взяты один раз).`, `${p.dup} codes repeat in the file (taken once).`),
         p.bad && L(`${p.bad} та узун рақам код деб ўқилмади (Excel рақамни бузган бўлиши мумкин; кодларни «Текст» форматида сақланг).`, `${p.bad} длинных чисел не распознаны как коды (Excel мог испортить число; храните коды в формате «Текст»).`, `${p.bad} long numbers were not read as codes (Excel may have spoiled them; keep codes as text).`),
@@ -5677,8 +5770,10 @@ document.addEventListener('click', e => {
     if (err) h += `<p class="er">${H(err)}</p>`;
     if (loading) h += `<p class="s">${H(L('Юкланмоқда…', 'Загрузка…', 'Loading…'))}</p>`;
     else if (!cur) {
-      h += `<div class="bt"><button type="button" class="go" data-up>📥 ${H(L('Рўйхат юклаш', 'Загрузить список', 'Upload a list'))}</button><button type="button" class="copy" data-tpl>⬇ ${H(L('Шаблон', 'Шаблон', 'Template'))}</button><button type="button" class="copy" data-rel>↻ ${H(L('Янгилаш', 'Обновить', 'Refresh'))}</button>${lead() ? `<button type="button" class="copy${staffOpen ? ' on' : ''}" data-staff>👥 ${H(L('Ходимлар', 'Сотрудники', 'Staff'))}</button>` : ''}</div>`;
+      h += `<div class="bt"><button type="button" class="go" data-up>📥 ${H(L('Рўйхат юклаш', 'Загрузить список', 'Upload a list'))}</button>${aslOk ? `<button type="button" class="copy${aslOpen ? ' on' : ''}" data-asl>🏷 ${H(L('Asl Belgisi’дан юклаш', 'Загрузить из Asl Belgisi', 'Load from Asl Belgisi'))}</button>` : ''}<button type="button" class="copy" data-tpl>⬇ ${H(L('Шаблон', 'Шаблон', 'Template'))}</button><button type="button" class="copy" data-rel>↻ ${H(L('Янгилаш', 'Обновить', 'Refresh'))}</button>${lead() ? `<button type="button" class="copy${staffOpen ? ' on' : ''}" data-staff>👥 ${H(L('Ходимлар', 'Сотрудники', 'Staff'))}</button>` : ''}</div>`;
       if (staffOpen && lead()) h += staffHtml(H);
+      if (aslOpen && aslOk) h += `<div class="chkasl"><p class="s">${H(L('Серияни танланг: унинг барча қадоқ кодлари ва транспорт (қути) кодлари Asl Belgisi’дан олиниб, текширув рўйхати бўлади. Файл керак эмас.', 'Выберите серию: все её коды упаковок и транспортные коды (коробов) берутся из Asl Belgisi и становятся списком проверки. Файл не нужен.', 'Pick a batch: all its pack codes and transport (box) codes are taken from Asl Belgisi and become the check list. No file is needed.'))}</p>`
+        + `<input name="aq" type="search" autocomplete="off" value="${H(aslQ)}" placeholder="${H(L('Дори номи ёки серия рақами', 'Название препарата или номер серии', 'Medicine name or batch number'))}"><div class="chkal">${aslRows(H)}</div><span class="chkpr s"></span></div>`;
       if (upOpen) h += `<form class="chkup"><p class="s w">${H(L('1) Дорини базадан танланг, 2) серияни ёзинг, 3) кодларни сканерланг (2D сканер ёки 📷) ёки файл бириктиринг. Дори номи фақат базадан олинади.', '1) Выберите препарат из базы, 2) впишите серию, 3) отсканируйте коды (2D-сканер или 📷) или прикрепите файл. Название препарата берётся только из базы.', '1) Pick the medicine from the base, 2) type the series, 3) scan the codes (2D scanner or 📷) or attach a file. The medicine name comes only from the base.'))}</p>`
         + `<label class="w"><span>💊 ${H(L('Дори (базадан)', 'Препарат (из базы)', 'Medicine (from the base)'))}</span><input name="prod" list="ibprods" autocomplete="off" placeholder="${H(L('Номини ёзиб, рўйхатдан танланг', 'Начните вводить и выберите из списка', 'Start typing and pick from the list'))}"><small class="chkpk s"></small></label>`
         + `<label><span>${H(L('Серия', 'Серия', 'Series'))}</span><input name="ser" list="chksers" maxlength="40" autocomplete="off" placeholder="307 10 26F"><datalist id="chksers"></datalist></label>`
@@ -5690,7 +5785,7 @@ document.addEventListener('click', e => {
         return `<div class="chkl${m.done ? ' dn' : ''}"><button type="button" data-open="${H(id)}"><b>💊 ${H(m.name)}</b><small>${H(L('Серия', 'Серия', 'Series'))} <b>${H(m.ser)}</b> · 📦 ${m.nb} ${H(L('қути', 'коробов', 'boxes'))} · ▦ ${m.np} ${H(L('қадоқ', 'упаковок', 'packs'))}</small>`
           + `${bar(f, m.n)}<small>${H(L('Топилди', 'Найдено', 'Found'))} ${f} / ${m.n}${m.done ? ` · ✓ ${H(L('якунланган', 'завершено', 'closed'))} ${H(m.done)}` : ''}</small><small class="mt">${H(m.file || '')} · ${H(m.at || '')} · ${H(m.by || '')}</small></button>`
           + (ADM() ? `<button type="button" class="x" data-del="${H(id)}" title="${H(L('Рўйхатни ўчириш', 'Удалить список', 'Delete the list'))}">🗑</button>` : '') + `</div>`; }).join('')}</div>`
-        : `<p class="s">${H(L('Ҳали рўйхат йўқ. «📥 Рўйхат юклаш» орқали серия кодларини юкланг.', 'Списков пока нет. Загрузите коды серии через «📥 Загрузить список».', 'No lists yet. Upload the codes of a series with «📥 Upload a list».'))}</p>`;
+        : `<p class="s">${H(L('Ҳали рўйхат йўқ. «📥 Рўйхат юклаш» орқали серия кодларини юкланг.', 'Списков пока нет. Загрузите коды серии через «📥 Загрузить список».', 'No lists yet. Upload the codes of a series with «📥 Upload a list».') + (aslOk ? ' ' + L('Ёки «🏷 Asl Belgisi’дан юклаш»ни босинг: кодлар серия бўйича ўзи олинади.', 'Или нажмите «🏷 Загрузить из Asl Belgisi»: коды серии возьмутся сами.', 'Or press «🏷 Load from Asl Belgisi»: the batch codes are taken automatically.') : ''))}</p>`;
     } else {
       const m = lists[cur], ks = [...codes.keys()], fd = ks.filter(k => scans.has(k)), fb = fd.filter(k => k[0] === 'S').length, td = ks.length - fd.length;
       h += `<div class="chkcur"><button type="button" class="bk" data-back>← ${H(L('Рўйхатлар', 'Списки', 'Lists'))}</button><span><b>💊 ${H(m.name)}</b><br><small>${H(L('Серия', 'Серия', 'Series'))} ${H(m.ser)}${m.done ? ` · ✓ ${H(L('якунланган', 'завершено', 'closed'))} ${H(m.done)}` : ''}</small></span>`
@@ -5723,7 +5818,8 @@ document.addEventListener('click', e => {
     if (dl) { const n = c ? catName(c) : ''; const ss = [...new Set(Object.values(lists).filter(m => n && m.name === n).map(m => m.ser))]; dl.innerHTML = ss.map(x => `<option value="${esc(x)}">`).join(''); }
     if (cn) { const ks = new Set(); for (const r of textRows(f.codes.value)) for (const x of r) { const k = keyOf(x); if (k) ks.add(k); } cn.textContent = ks.size ? `· ${ks.size} ${L('та код', 'кодов', 'codes')}` : ''; }
   };
-  box.addEventListener('input', e => { const f = e.target.closest('.chkup'); if (f) upInfo(f); });
+  box.addEventListener('input', e => { const f = e.target.closest('.chkup'); if (f) upInfo(f);
+    if (e.target.name === 'aq') { aslQ = e.target.value; const l = box.querySelector('.chkal'); if (l) l.innerHTML = aslRows(esc); } });
   box.addEventListener('change', e => { const f = e.target.closest('.chkup'); if (f && e.target.name === 'ser') e.target.value = serNorm(e.target.value); });
   const toggle = on => {
     open = on; box.hidden = !on; btn.classList.toggle('on', on);
@@ -5736,7 +5832,9 @@ document.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t || busy) return;
     if (t.dataset.open) return openList(t.dataset.open);
     if (t.matches('[data-back]')) return close();
-    if (t.matches('[data-up]')) { upOpen = !upOpen; pre = null; return draw(); }
+    if (t.matches('[data-up]')) { upOpen = !upOpen; aslOpen = false; pre = null; return draw(); }
+    if (t.matches('[data-asl]')) { aslOpen = !aslOpen; upOpen = false; pre = null; if (aslOpen) return aslBatches().then(() => { if (!matchMedia('(pointer: coarse)').matches) box.querySelector('.chkasl input')?.focus(); }); return draw(); }
+    if (t.dataset.aslb) { const r = aslList?.[+t.dataset.aslb]; return r && aslLoad(r); }
     if (t.matches('[data-addc]')) { const m = lists[cur], c = m && (ownOf(m.gtin) || catByName(m.name)); pre = { p: c ? optOfC(c) : '', s: m?.ser || '' }; upOpen = true; return close(); }
     if (t.matches('[data-camadd]')) { const f = t.closest('.chkup'); return window.openCamTo?.(x => { const k = keyOf(x); if (!k) return L('Бу маркировка ёки қути коди эмас', 'Это не код маркировки или короба', 'Not a marking or box code'); const have = new Set(textRows(f.codes.value).flat().map(keyOf)); if (have.has(k)) return L('Бу код аллақачон қўшилган', 'Этот код уже добавлен', 'This code is already added'); f.codes.value = (f.codes.value.trim() ? f.codes.value.trim() + '\n' : '') + String(x).replace(/\x1d/g, '<GS>'); upInfo(f); return `✓ ${kind(k)} · ${have.size} ${L('та', '', '')}`.trim(); }); }
     if (t.matches('[data-tpl]')) return tpl();
