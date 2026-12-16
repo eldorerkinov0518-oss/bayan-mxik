@@ -580,9 +580,10 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
         o = await api(kind === 'owned' ? 'owned' : 'batchcodes', { method: 'POST', body: JSON.stringify({ gtin: r.gtin, series: r.series, kind }) });
         if (!alive()) return;
         if (!o.pending || Date.now() > until) break;
-        say('⏳ ' + (kind === 'owned' ? L('Asl Belgisi рўйхатни тайёрламоқда. Бу бир неча дақиқа олиши мумкин, ойнани ёпманг…', 'Asl Belgisi готовит список. Это может занять несколько минут, не закрывайте окно…', 'Asl Belgisi is preparing the list. It can take a few minutes, keep the window open…')
+        say('⏳ ' + (kind === 'owned' && o.total ? L(`Asl Belgisi’дан кодларнинг ҳозирги ҳолати сўралмоқда: ${num(o.done)} / ${num(o.total)}…`, `Запрашивается текущий статус кодов в Asl Belgisi: ${num(o.done)} / ${num(o.total)}…`, `Asking Asl Belgisi for the present state of the codes: ${num(o.done)} / ${num(o.total)}…`)
+          : kind === 'owned' ? L('Asl Belgisi рўйхатни тайёрламоқда. Бу бир неча дақиқа олиши мумкин, ойнани ёпманг…', 'Asl Belgisi готовит список. Это может занять несколько минут, не закрывайте окно…', 'Asl Belgisi is preparing the list. It can take a few minutes, keep the window open…')
           : L(`Ҳужжатлар ўқилмоқда: ${o.done} / ${o.total}…`, `Читаются документы: ${o.done} / ${o.total}…`, `Reading the documents: ${o.done} / ${o.total}…`)));
-        await new Promise(ok => setTimeout(ok, kind === 'owned' ? 5000 : 400));
+        await new Promise(ok => setTimeout(ok, kind === 'owned' && !o.total ? 5000 : 400));
       }
     } catch (e) {
       if (alive()) say(kind === 'owned' && e.status === 502 ? L('Asl Belgisi бу серия бўйича рўйхатни бермади. Бироздан кейин қайта уриниб кўринг.', 'Asl Belgisi не выдал список по этой серии. Повторите попытку позже.', 'Asl Belgisi did not give the list for this batch. Try again later.')
@@ -610,7 +611,7 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
       const rows = (o.codes || []).map(c => [c.code, CPK[c.pack] || c.pack || '', cst(c.status)[0], c.parent || '']);
       const by = Object.entries(o.by || {}).map(([p, m]) => `${CPK[p] || p}: ` + Object.entries(m).map(([st, n]) => `${cst(st)[0]} ${num(n)}`).join(', ')).join('; ');
       clShow(box, { title: L(`Ҳозир корхонада турган кодлар (Asl Belgisi бўйича): ${num(o.count)} та`, `Коды, которые сейчас у компании (по Asl Belgisi): ${num(o.count)}`, `Codes the company holds now (per Asl Belgisi): ${num(o.count)}`),
-        note: by + (by ? '. ' : '') + L(`Рўйхат ${dmyhm(o.at)} ҳолатига.`, `Список по состоянию на ${dmyhm(o.at)}.`, `The list is as of ${dmyhm(o.at)}.`) + cut,
+        note: by + (by ? '. ' : '') + (o.asked ? L(`Қўлланган ${num(o.asked)} та коддан ${num(o.gone)} таси бошқа эгага ўтган. `, `Из ${num(o.asked)} нанесённых кодов ${num(o.gone)} перешли к другому владельцу. `, `Of ${num(o.asked)} codes applied, ${num(o.gone)} have passed to another owner. `) : '') + L(`Рўйхат ${dmyhm(o.at)} ҳолатига.`, `Список по состоянию на ${dmyhm(o.at)}.`, `The list is as of ${dmyhm(o.at)}.`) + cut,
         file: f('qoldiq-kodlar'), head: [L('Код', 'Код', 'Code'), L('Тури', 'Тип', 'Kind'), L('Ҳолати', 'Статус', 'Status'), L('Қайси қутида', 'В каком коробе', 'In box')],
         rows, cells: c => `<td>${codeLink(c[0])}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td>${codeLink(c[3])}</td>`, xrow: c => c });
     }
@@ -694,7 +695,8 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
       + (r.gtin ? `<h3>${L('Шу сериянинг маркировка кодлари', 'Коды маркировки этой серии', 'Marking codes of this batch')}</h3><div class="row">`
         + (r.inv.length ? `<button type="button" class="btn" data-bc="shipped">📤 ${L('Жўнатилган кодлар', 'Отгруженные коды', 'Codes sent out')}</button>` : '')
         + (r.util.length ? `<button type="button" class="btn" data-bc="applied">🏷 ${L('Қўлланган кодлар', 'Нанесённые коды', 'Codes applied')}</button>` : '')
-        + `<button type="button" class="btn" data-bc="owned">📦 ${L('Қолдиқдаги кодлар', 'Коды в остатке', 'Codes left')}</button></div><div id="bcBox"></div>` : '')
+        + (r.util.length ? `<button type="button" class="btn" data-bc="owned">📦 ${L('Қолдиқдаги кодлар', 'Коды в остатке', 'Codes left')}</button>` : '') + '</div><div id="bcBox"></div>'
+        + (r.util.length ? '' : `<p class="mut">${L('Бу серия шу даврдан олдин кодланган: қўлланган ва қолдиқдаги кодлар рўйхати учун қўллаш ҳисоботи керак.', 'Эта серия промаркирована до этого периода: для списков нанесённых кодов и остатка нужен отчёт о нанесении.', 'This batch was marked before the period: the applied and remaining lists need its utilisation report.')}</p>`) : '')
       + (r.util.length ? `<h3>${L(`Қўллаш ҳисоботлари (${r.nUtil ?? r.util.length} та)`, `Отчёты о нанесении (${r.nUtil ?? r.util.length})`, `Utilisation reports (${r.nUtil ?? r.util.length})`)}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th class="r">${L('Кодлар сони', 'Кодов', 'Codes')}</th></tr></thead><tbody>`
         + r.util.map(u => `<tr data-d="${esc(u.id)}" class="lk"><td>${esc(dmyhm(u.date))}</td><td class="r">${esc(num(u.n))}</td></tr>`).join('') + '</tbody></table></div>' : '')
       + (r.inv.length ? `<h3>${L(`Ҳисоб-фактуралар (${r.nInv ?? r.inv.length} та)`, `Счета-фактуры (${r.nInv ?? r.inv.length})`, `Invoices (${r.nInv ?? r.inv.length})`)}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Рақами', 'Номер', 'Number')}</th><th>${L('Харидор', 'Покупатель', 'Buyer')}</th><th class="r">${L('Қадоқ', 'Упаковок', 'Packs')}</th></tr></thead><tbody>`
