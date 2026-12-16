@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.sslip.io; connect-src 'self' https://*.sslip.io https://bayan-chat-1b132-default-rtdb.europe-west1.firebasedatabase.app https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Asl Belgisi · BAYAN MEDICAL</title>
@@ -49,7 +49,7 @@ dialog { border: 0; border-radius: 16px; padding: 0; width: min(900px, calc(100v
 /* the window: its head stays, the body scrolls; it can fill the screen, and its edges can be dragged with the mouse */
 dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
 #dlg.max { width: calc(100vw - 16px) !important; height: calc(100vh - 16px) !important; border-radius: 12px; }
-#dlg.msg { width: min(560px, calc(100vw - 32px)) !important; height: auto !important; }
+#dlg.msg { width: min(560px, calc(100vw - 32px)) !important; height: fit-content !important; }
 .rz { position: absolute; z-index: 6; } #dlg.max .rz, #dlg.msg .rz { display: none; } @media (pointer: coarse) { .rz { display: none; } }
 .rz[data-d=e], .rz[data-d=w] { top: 0; bottom: 0; width: 7px; cursor: ew-resize; } .rz[data-d=e] { right: 0; } .rz[data-d=w] { left: 0; }
 .rz[data-d=n], .rz[data-d=s] { left: 0; right: 0; height: 7px; cursor: ns-resize; } .rz[data-d=n] { top: 0; } .rz[data-d=s] { bottom: 0; }
@@ -110,6 +110,70 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
 .mxk .big { font: 700 19px ui-monospace, Consolas, monospace; letter-spacing: .6px; } .mxk .row { gap: 8px; } .mxk p { margin: 4px 0 0; font-size: 13px; }
 [hidden] { display: none !important; }
 @media (max-width: 900px) { .kp { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
+nav button i { font-style: normal; margin-right: 5px; }
+/* ---- phone: two-row head, tabs at the bottom, cards instead of wide tables, windows over the whole screen ---- */
+@media (max-width: 700px) {
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 9px 12px 10px; }
+  header h1 { grid-area: 1 / 1; font-size: 14.5px; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .sp { display: none; } #back { grid-area: 1 / 2; } #langs { grid-area: 2 / 1; display: flex; gap: 6px; } #staff { grid-area: 2 / 2; }
+  header a, header button { padding: 7px 13px; }
+  nav { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 20; flex-wrap: nowrap; gap: 4px; padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px)); border-bottom: 0; border-top: 1px solid #c5cfe0; box-shadow: 0 -4px 16px rgba(15, 27, 45, .1); }
+  nav button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0 4px; border: 0; border-radius: 12px; background: transparent; font-size: 11.5px; }
+  nav button i { margin: 0; font-size: 19px; line-height: 1.2; } nav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  nav button.on { background: #e9e4fb; color: var(--b1); }
+  @media (max-width: 335px) { nav button { font-size: 10.5px; } }
+  main { padding: 12px 12px calc(86px + env(safe-area-inset-bottom, 0px)); }
+  h2 { font-size: 16.5px; }
+  /* buttons, tiles and filters: one row each, moved sideways with a finger */
+  section > .row:first-child > .row, .kp, .row > span.row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; min-width: 0; flex: 1 1 100%; }
+  section > .row:first-child > .row::-webkit-scrollbar, .kp::-webkit-scrollbar, .row > span.row::-webkit-scrollbar, .tw > table thead tr::-webkit-scrollbar { display: none; }
+  section > .row:first-child > .row { gap: 8px; margin-top: 2px; } section > .row:first-child > .row .btn { flex: 1 0 auto; text-align: center; padding: 9px 12px; }
+  .kp { display: flex; gap: 8px; margin: 10px -12px; padding-bottom: 2px; }
+  .k { flex: 0 0 auto; width: 138px; padding: 8px 11px; } .k b { font-size: 19px; } .k span { font-size: 11.5px; line-height: 1.3; display: block; }
+  .row > span.row { gap: 6px; } .chip { flex: none; white-space: nowrap; padding: 8px 14px; }
+  #q, .q { flex: 1 1 100%; min-width: 0; font-size: 16px; padding: 10px 12px; }
+  #cq { flex: 1 1 100%; min-width: 0; font-size: 16px; } #cGo { flex: 1 1 100%; padding: 12px; font-size: 14px; }
+  .note { padding: 14px; }
+  /* every table: a row is a card, each value under the name of its column */
+  .tw:not(.cl) { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+  .tw > table, .tw > table > tbody { display: block; } .tw > table > thead { display: none; }
+  .tw:not(.cl) > table > tbody > tr:nth-child(n) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: dense; gap: 7px 12px; background: var(--card); border: 1px solid #c5cfe0; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .tw:not(.cl) > table > tbody > tr:nth-child(n):hover { background: var(--card); } .tw:not(.cl) > table > tbody > tr[data-g]:active, .tw:not(.cl) > table > tbody > tr[data-s]:active, .tw:not(.cl) > table > tbody > tr[data-d]:active { background: #fff6d1; }
+  .tw:not(.cl) > table td:nth-child(n) { display: block; width: auto; max-width: none; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; overflow: visible; overflow-wrap: anywhere; font-size: 13.5px; }
+  .tw:not(.cl) > table td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; font-weight: 500; line-height: 1.3; color: var(--muted); white-space: normal; font-family: var(--font); letter-spacing: 0; }
+  .tw:not(.cl) > table td.e0 { display: none; } .tw:not(.cl) > table td.w, .tw:not(.cl) > table td[colspan] { grid-column: 1 / -1; }
+  .tw > table td .mono, .tw > table td.mono { white-space: normal; overflow-wrap: anywhere; }
+  /* the three lists of the page: the name first and whole, the head row turns into the sorting buttons */
+  section > .tw > table > thead { display: block; } section > .tw > table > thead tr { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px 8px; }
+  section > .tw > table > thead tr::before { content: var(--srt, ''); flex: none; font-size: 12px; color: var(--muted); }
+  section > .tw > table th:nth-child(n) { position: static; flex: none; background: var(--card); color: var(--text); border: 1px solid #c5cfe0; border-radius: 999px; padding: 6px 12px; font-size: 12px; text-align: left; }
+  section > .tw > table > tbody > tr[data-g], section > .tw > table > tbody > tr[data-s], section > .tw > table > tbody > tr[data-d], .db tr.lk:nth-child(n) { padding-right: 26px; }
+  section > .tw > table > tbody > tr[data-g]::after, section > .tw > table > tbody > tr[data-s]::after, section > .tw > table > tbody > tr[data-d]::after, .db tr.lk::after { content: '›'; position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-size: 22px; line-height: 1; color: #94a3b8; }
+  #tb td.pn, #sTb td.wh, #dTb td.wh { grid-column: 1 / -1; order: -1; font-size: 14.5px; font-weight: 600; line-height: 1.35; } #sTb td.wh { width: auto; } #dTb td.wh b { font-weight: 600; } #dTb td.wh span { font-weight: 400; }
+  #tb td.pn::before, #sTb td.wh::before, #dTb td.wh::before, #dTb td.ty::before, #dTb td.dt::before { display: none; }
+  #dTb td.ty { order: -3; } #dTb td.dt { order: -2; text-align: right; align-self: center; } td.wh .an { white-space: normal; }
+  /* windows: over the whole screen, the head stays in its place */
+  dialog#dlg:not(.msg) { width: 100vw !important; height: 100vh !important; height: 100dvh !important; max-width: none; max-height: none; margin: 0; border-radius: 0; }
+  #dlg.msg { width: calc(100vw - 24px) !important; }
+  #dMax { display: none; } .dx .btn { min-width: 44px; min-height: 40px; font-size: 16px; }
+  .dh { padding: 11px 12px 9px; gap: 8px; } .db { padding: 4px 12px calc(22px + env(safe-area-inset-bottom, 0px)); }
+  .db .tw:not(.cl) > table > tbody > tr:nth-child(n), .cc .tw:not(.cl) > table > tbody > tr:nth-child(n) { background: #f7f9fd; border-color: #d7deea; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; }
+  .db .tw:not(.cl) > table > tbody > tr.lk:nth-child(n) { background: var(--card); border-color: #c5cfe0; }
+  .kv b { max-width: 60%; } label.kv { align-items: center; padding: 9px 0; gap: 10px; flex-wrap: wrap; } label.kv input { width: 22px; height: 22px; flex: none; margin: 0; } label.kv b { flex: 1 1 0; max-width: none; text-align: left; } label.kv span { flex: 1 1 100%; padding-left: 32px; margin-top: -8px; overflow-wrap: anywhere; } .imgs img { width: calc(50% - 4px); height: 118px; } .cc { padding: 11px 12px; } .mxk .big { font-size: 17px; }
+  /* code lists: the code on its own line, what belongs to it in small letters under it; the packs of a box stand a step to the right */
+  .tw.cl { max-height: 66vh; border-radius: 10px; }
+  .tw.cl > table > tbody > tr:nth-child(n) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; padding: 7px 10px; border-top: 1px solid #d7deea; background: var(--card); }
+  .tw.cl > table > tbody > tr:first-child { border-top: 0; }
+  .tw.cl > table td:nth-child(n) { display: block; padding: 0; border: 0; background: transparent; max-width: 100%; min-width: 0; font-size: 11.5px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  .tw.cl > table td.e0 { display: none; } .tw.cl > table td:first-child { order: -2; flex: none; min-width: 20px; }
+  .tw.cl > table td.c1:nth-child(n) { order: -1; flex: 1 1 calc(100% - 44px); font-size: 13px; color: var(--text); overflow: visible; white-space: normal; padding-left: 0; }
+  .tw.cl > table td.c1 .mono { font-size: 12.5px; font-weight: 600; } .tw.cl > table td.c2:nth-child(n) { flex: 1 1 100%; overflow: visible; white-space: normal; }
+  .tw.cl > table td.c2::before { content: var(--inb, ''); } .tw.cl > table tr.pin td.c2, .tw.cl > table tr.pin td.e1, .tw.cl > table tr.pin td.ty { display: none; }
+  .tw.cl > table > tbody > tr.bx:nth-child(n) { background: #e9e4fb; border-top: 2px solid #b9aee8; } .tw.cl > table tr.bx td:nth-child(n) { background: transparent; border: 0; color: #3b2a8c; font-weight: 600; }
+  .tw.cl > table > tbody > tr.pin:nth-child(n) { padding-left: 24px; box-shadow: inset 4px 0 0 #d6cff4; }
+  /* the photo viewer */
+  .pvb { gap: 6px; padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)); } .pvb button { min-width: 44px; padding: 10px 12px; } .pvb i { width: 4px; } .pvs img { max-width: calc(100vw - 16px); max-height: calc(100vh - 170px); }
+}
 </style>
 </head>
 <body>
@@ -219,8 +283,8 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
   const TABS = [['tP', L('📦 Маҳсулотлар', '📦 Товары', '📦 Products')], ['tC', L('🔎 Кодлар', '🔎 Коды', '🔎 Codes')],
     ['tS', L('📊 Сериялар', '📊 Серии', '📊 Batches')], ['tD', L('📄 Ҳужжатлар', '📄 Документы', '📄 Documents')]];
   const show = id => { TABS.forEach(([t]) => { $(t).hidden = t !== id; }); if (id === 'tC' && !matchMedia('(pointer: coarse)').matches) setTimeout(() => $('cq').focus(), 0); if (id === 'tS' || id === 'tD') dsLoad(); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id)); try { history.replaceState(null, '', '#' + id.slice(1).toLowerCase()); } catch {} };
-  $('tabs').innerHTML = TABS.map(([t, n]) => `<button type="button" data-t="${t}">${n}</button>`).join('');
-  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); });
+  $('tabs').innerHTML = TABS.map(([t, n]) => { const k = n.indexOf(' '); return `<button type="button" data-t="${t}"><i>${n.slice(0, k)}</i><span>${n.slice(k + 1)}</span></button>`; }).join('');
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show(b.dataset.t); if (matchMedia('(max-width: 700px)').matches) scrollTo(0, 0); });   // on a phone a tab opens from its top
 
   // ---- Products ----
   let data = { products: [] }, cat = new Set(), mx = new Map(), mxt = new Map(), mxi = {}, filter = 'all', sort = ['updatedAt', -1], stat = {};
@@ -303,6 +367,42 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
   // One product: everything Asl Belgisi keeps in its card.
   const dlg = $('dlg');
   $('dClose').addEventListener('click', () => dlg.close());
+
+  // ---- Phone ----
+  // On a phone a table row is drawn as a card, so every value gets the name of its column from the table head; a long value takes the whole row.
+  // In a code list the code itself comes first, and the transport code of a pack that stands under its box is not repeated.
+  const MOB = matchMedia('(max-width: 700px)');
+  document.documentElement.style.setProperty('--srt', JSON.stringify(L('Саралаш:', 'Сортировка:', 'Sort by:')));
+  document.documentElement.style.setProperty('--inb', JSON.stringify(L('қутиси: ', 'короб: ', 'box: ')));
+  const labelT = t => {
+    const hs = [...t.querySelectorAll(':scope > thead th')].map(h => h.textContent.replace(/\s*[▲▼]$/, '').trim()), cl = t.parentNode.classList.contains('cl');
+    let box = null;   // the box row a pack stands under: what the box row already says (batch, invoice, buyer) is not repeated in its packs
+    t.querySelectorAll(':scope > tbody > tr').forEach(tr => {
+      if (cl && tr.classList.contains('bx')) box = [...tr.cells].map(td => td.textContent.trim());
+      if (tr.dataset.lb) return;
+      tr.dataset.lb = 1; let codes = 0; const pin = cl && !!tr.querySelector('td.in');
+      if (pin) tr.classList.add('pin');
+      [...tr.cells].forEach((td, i) => {
+        if (td.colSpan > 1) return;
+        const v = td.textContent.trim(); td.dataset.l = hs[i] || ''; td.classList.toggle('e0', !v || (pin && i > 0 && !!box && box[i] === v));
+        if (cl) { if (td.querySelector('a[data-c]')) td.classList.add(codes++ ? 'c2' : 'c1'); }
+        else td.classList.toggle('w', v.length > 22 || !!td.querySelector('a[data-g], a[data-c]'));
+      });
+    });
+  };
+  let lbT = 0;
+  const labelAll = () => { lbT = 0; if (MOB.matches) document.querySelectorAll('.tw > table').forEach(labelT); };
+  new MutationObserver(() => { if (MOB.matches && !lbT) lbT = requestAnimationFrame(labelAll); }).observe(document.body, { childList: true, subtree: true });
+  MOB.addEventListener('change', labelAll);
+  // The phone's own «back» closes an open window (first the photo, then the window) instead of leaving the page.
+  { const open = dlg.showModal.bind(dlg), push = () => { try { history.pushState({ dlg: 1 }, ''); } catch {} }; let leaving = false;
+    try { if (history.state?.dlg) history.replaceState(null, ''); } catch {}
+    dlg.showModal = () => { open(); if (MOB.matches && !history.state?.dlg) push(); };
+    dlg.addEventListener('close', () => { if (history.state?.dlg) { leaving = true; history.back(); } });
+    addEventListener('popstate', () => { const pv = $('pv');
+      if (leaving) { leaving = false; if (dlg.open && MOB.matches) push(); }   // the step back made by closing the window itself
+      else if (pv.open) { pv.close(); if (dlg.open) push(); }
+      else if (dlg.open) dlg.close(); }); }
   // The window fills the screen with its button or a double click on its head, and its edges are dragged with the mouse
   // (it stays in the middle, so the edge follows the pointer). The size is remembered in this browser.
   const DZ = 'bayan-asl-dlg', dz = (v => v && typeof v === 'object' ? v : {})(ls(DZ));
@@ -342,7 +442,9 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
   // Photos open large: the wheel or the buttons zoom at the pointer, a zoomed photo is dragged, a click zooms in or back.
   const pv = $('pv'), pvI = $('pvI'), pvS = $('pvS');
   let pvL = [], pvK = 0, pz = 1, px = 0, py = 0;
-  $('pvH').textContent = L('Сичқонча ғилдираги ёки + − билан яқинлаштиринг, яқинлаштирилган расмни сичқонча билан суринг. Esc — ёпиш.', 'Приближайте колесом мыши или кнопками + −, приближенное фото двигайте мышью. Esc — закрыть.', 'Zoom with the mouse wheel or + −, drag a zoomed photo with the mouse. Esc closes.');
+  $('pvH').textContent = matchMedia('(pointer: coarse)').matches
+    ? L('Икки бармоқ билан яқинлаштиринг, яқинлаштирилган расмни бармоқ билан суринг. Расмга бир марта тегилса, яқинлашади ёки қайтади.', 'Приближайте двумя пальцами, приближенное фото двигайте пальцем. Касание приближает фото или возвращает его.', 'Pinch with two fingers to zoom, drag a zoomed photo with a finger. A tap zooms in or back.')
+    : L('Сичқонча ғилдираги ёки + − билан яқинлаштиринг, яқинлаштирилган расмни сичқонча билан суринг. Esc — ёпиш.', 'Приближайте колесом мыши или кнопками + −, приближенное фото двигайте мышью. Esc — закрыть.', 'Zoom with the mouse wheel or + −, drag a zoomed photo with the mouse. Esc closes.');
   pv.querySelector('[data-p=fit]').textContent = L('Тўлиқ', 'Целиком', 'Fit');
   const pvT = () => {
     if (pz <= 1.001) { pz = 1; px = py = 0; }
@@ -356,13 +458,29 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
   const pvShow = k => { const n = pvL.length; if (!n) return; pvK = (k + n) % n; pvI.src = pvL[pvK]; pz = 1; px = py = 0; pvT();
     $('pvN').textContent = `${pvK + 1} / ${n}`; pv.querySelectorAll('[data-p=prev], [data-p=next]').forEach(b => { b.hidden = n < 2; }); $('pvN').hidden = n < 2; };
   pvS.addEventListener('wheel', e => { e.preventDefault(); pvZoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, ...pvAt(e)); }, { passive: false });
+  // Two fingers on a phone: the photo grows and shrinks at the point between them. While they are down (and until the
+  // fingers are lifted) the one-finger drag and the tap below stay out of it.
+  const pts = new Map(); let pin = null, pinN = 0;
+  const pinAt = () => { const [a, b] = [...pts.values()], r = pvS.getBoundingClientRect();
+    return [Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, (a.clientX + b.clientX) / 2 - r.left - r.width / 2, (a.clientY + b.clientY) / 2 - r.top - r.height / 2]; };
+  pvS.addEventListener('pointerdown', e => { pts.set(e.pointerId, e); if (pts.size === 2) { pinN++; pin = { d: pinAt()[0], z: pz }; } });
+  pvS.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e);
+    if (pin && pts.size === 2) { const [d, x, y] = pinAt(); pvZoom(pin.z * d / pin.d / pz, x, y); } });
+  const pinUp = e => { pts.delete(e.pointerId); if (pts.size < 2) pin = null; };
+  pvS.addEventListener('pointerup', pinUp); pvS.addEventListener('pointercancel', pinUp); pv.addEventListener('close', () => { pts.clear(); pin = null; });
   pvS.addEventListener('pointerdown', e => {
     if (e.button) return;
-    e.preventDefault(); pvS.setPointerCapture(e.pointerId);
-    const x0 = e.clientX, y0 = e.clientY, sx = px, sy = py; let moved = false;
-    const mv = ev => { if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 4) moved = true; if (pz > 1 && moved) { px = sx + ev.clientX - x0; py = sy + ev.clientY - y0; pvS.style.cursor = 'grabbing'; pvT(); pvS.style.cursor = 'grabbing'; } };
-    const up = ev => { pvS.removeEventListener('pointermove', mv); pvS.removeEventListener('pointerup', up); pvS.removeEventListener('pointercancel', up);
-      if (!moved && ev.type === 'pointerup') { if (pz > 1) { pz = 1; pvT(); } else pvZoom(2.5, ...pvAt(ev)); } else pvT(); };
+    e.preventDefault(); try { pvS.setPointerCapture(e.pointerId); } catch {}
+    const x0 = e.clientX, y0 = e.clientY, sx = px, sy = py, n0 = pinN, second = pts.size > 1; let moved = false;
+    const out = () => second || pinN !== n0;
+    const mv = ev => { if (ev.pointerId !== e.pointerId || out()) return; if (Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 4) moved = true; if (pz > 1 && moved) { px = sx + ev.clientX - x0; py = sy + ev.clientY - y0; pvS.style.cursor = 'grabbing'; pvT(); pvS.style.cursor = 'grabbing'; } };
+    const up = ev => { if (ev.pointerId !== e.pointerId) return; pvS.removeEventListener('pointermove', mv); pvS.removeEventListener('pointerup', up); pvS.removeEventListener('pointercancel', up);
+      const dx = ev.clientX - x0;
+      if (out()) pvT();
+      else if (!moved && ev.type === 'pointerup') { if (pz > 1) { pz = 1; pvT(); } else pvZoom(2.5, ...pvAt(ev)); }
+      // a finger drawn sideways over a whole photo turns to the next or the previous one
+      else if (pz <= 1 && ev.type === 'pointerup' && ev.pointerType !== 'mouse' && pvL.length > 1 && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(ev.clientY - y0)) pvShow(pvK + (dx < 0 ? 1 : -1));
+      else pvT(); };
     pvS.addEventListener('pointermove', mv); pvS.addEventListener('pointerup', up); pvS.addEventListener('pointercancel', up);
   });
   const pvDo = a => a === 'x' ? pv.close() : a === 'prev' ? pvShow(pvK - 1) : a === 'next' ? pvShow(pvK + 1) : a === 'in' ? pvZoom(1.4) : a === 'out' ? pvZoom(1 / 1.4) : a === 'fit' ? (pz = 1, pvT()) : 0;
