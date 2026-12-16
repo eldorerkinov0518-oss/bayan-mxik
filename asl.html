@@ -62,8 +62,56 @@ dialog::backdrop { background: rgba(15,27,45,.45); }
 .cc details { margin-top: 8px; } .cc summary { cursor: pointer; font-weight: 700; font-size: 13px; }
 .cc table { margin-top: 6px; } .cc th { position: static; cursor: default; } .cc tbody tr { cursor: default; } .cc td.lk { cursor: pointer; color: #1d4ed8; }
 .cc .big { font-size: 13px; padding: 3px 12px; }
+.cc .say { margin: 10px 0 0; padding: 9px 12px; background: #f3f6fc; border-radius: 10px; font-size: 13.5px; } .cc a { color: #1d4ed8; }
 th.r, td.r { text-align: right; white-space: nowrap; } table.st th { position: static; cursor: default; } table.st tbody tr { cursor: default; } table.st tbody tr.lk { cursor: pointer; }
 .db a { color: #1d4ed8; }
+/* ---- table look: three variants to choose from (body class tv-a / tv-b / tv-c) ---- */
+@font-face { font-family: "Inter V"; src: url(vendor/fonts/inter-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2190-21FF, U+2212; }
+@font-face { font-family: "Inter V"; src: url(vendor/fonts/inter-cyrillic-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F; }
+@font-face { font-family: "Inter V"; src: url(vendor/fonts/inter-cyrillic.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Golos V"; src: url(vendor/fonts/golos-text-latin.woff2) format("woff2"); font-weight: 400 900; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2190-21FF, U+2212; }
+@font-face { font-family: "Golos V"; src: url(vendor/fonts/golos-text-cyrillic-ext.woff2) format("woff2"); font-weight: 400 900; font-display: swap; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F; }
+@font-face { font-family: "Golos V"; src: url(vendor/fonts/golos-text-cyrillic.woff2) format("woff2"); font-weight: 400 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest V"; src: url(vendor/fonts/onest-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2190-21FF, U+2212; }
+@font-face { font-family: "Onest V"; src: url(vendor/fonts/onest-cyrillic-ext.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F; }
+@font-face { font-family: "Onest V"; src: url(vendor/fonts/onest-cyrillic.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+td.r, td.nm, td.dt, .k b { font-variant-numeric: tabular-nums; }
+td.dt, td.nm, td.ty { white-space: nowrap; } td.dt small { color: var(--muted); font-size: inherit; }
+td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } td.wh b { font-weight: 600; } td.wh i { font-style: normal; color: var(--muted); }
+#sTb td.wh { width: 30%; } #sTb td.wh span, #sTb td.wh i { display: none; }
+/* A: full grid, dark header, striped rows (Inter) */
+.tv-a { --font: "Inter V", "Segoe UI", Roboto, system-ui, sans-serif; }
+.tv-a .tw { border: 1px solid #c5cfe0; border-radius: 10px; }
+.tv-a table { font-size: 13.5px; }
+.tv-a .tw > table th { background: #2a1670; color: #fff; font-weight: 600; font-size: 12.5px; padding: 11px 12px; border-right: 1px solid rgba(255,255,255,.2); }
+.tv-a .tw > table td { padding: 9px 12px; border-top: 1px solid #d7deea; border-right: 1px solid #d7deea; vertical-align: middle; }
+.tv-a .tw > table th:last-child, .tv-a .tw > table td:last-child { border-right: 0; }
+.tv-a tbody tr:nth-child(even) { background: #f4f6fb; } .tv-a tbody tr:hover { background: #e8edff; }
+/* B: two-line rows, light header, coloured type labels (Golos Text) */
+.tv-b { --font: "Golos V", "Segoe UI", Roboto, system-ui, sans-serif; }
+.tv-b .tw { border: 1px solid #d5dce8; border-radius: 14px; }
+.tv-b table { font-size: 13.5px; }
+.tv-b .tw > table th { background: #eef2f9; color: #1d2740; font-weight: 700; font-size: 12.5px; padding: 12px 14px; border-bottom: 2px solid #2a1670; border-right: 1px solid #dbe2ee; }
+.tv-b .tw > table td { padding: 10px 14px; border-top: 1px solid #e1e7f0; border-right: 1px solid #edf1f6; vertical-align: middle; }
+.tv-b .tw > table th:last-child, .tv-b .tw > table td:last-child { border-right: 0; }
+.tv-b tbody tr:hover { background: #f3f6ff; }
+.tv-b td.wh b, .tv-b td.wh span { display: block; overflow: hidden; text-overflow: ellipsis; } .tv-b td.wh span { color: var(--muted); font-size: 12.5px; } .tv-b td.wh i { display: none; }
+.tv-b #sTb td.wh span { display: block; }
+.tv-b td.dt span { font-weight: 600; } .tv-b #dTb td.dt span, .tv-b #dTb td.dt small { display: block; } .tv-b td.dt small { font-size: 12px; }
+.tv-b .tg { display: inline-block; border-radius: 8px; padding: 3px 10px; font-weight: 600; font-size: 12.5px; background: #eef2f7; color: #334155; }
+.tv-b .tg-i { background: #e0e9ff; color: #1e3a8a; } .tv-b .tg-u { background: #efe6ff; color: #5b21b6; } .tv-b .tg-a { background: #d9f5f0; color: #0f5f57; } .tv-b .tg-o { background: #fff0d1; color: #8a5300; }
+.tv-b td.r { font-weight: 600; }
+/* C: compact, spreadsheet-like grid (Onest) */
+.tv-c { --font: "Onest V", "Segoe UI", Roboto, system-ui, sans-serif; }
+.tv-c .tw { border: 1px solid #b9c3d3; border-radius: 6px; }
+.tv-c table { font-size: 13px; }
+.tv-c .tw > table th { background: #e6ebf3; color: #14203a; font-weight: 700; font-size: 12.5px; padding: 8px 10px; border-right: 1px solid #b9c3d3; border-bottom: 1px solid #b9c3d3; }
+.tv-c .tw > table td { padding: 6px 10px; border-top: 1px solid #cdd5e1; border-right: 1px solid #cdd5e1; vertical-align: middle; }
+.tv-c .tw > table th:last-child, .tv-c .tw > table td:last-child { border-right: 0; }
+.tv-c tbody tr:hover { background: #fff7d6; }
+.tv-c .tg::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: #94a3b8; }
+.tv-c .tg-i::before { background: #2563eb; } .tv-c .tg-u::before { background: #7c3aed; } .tv-c .tg-a::before { background: #0d9488; } .tv-c .tg-o::before { background: #d97706; }
+.tv-c td.r { font-weight: 600; } .tv-c .b { border-radius: 5px; }
 [hidden] { display: none !important; }
 @media (max-width: 900px) { .kp { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
 </style>
@@ -289,11 +337,18 @@ th.r, td.r { text-align: right; white-space: nowrap; } table.st th { position: s
     RETIRED: [L('муомаладан чиқарилган', 'выбыл из оборота', 'retired'), 'or'], WRITTEN_OFF: [L('ҳисобдан чиқарилган', 'списан', 'written off'), 'rd'],
     DISAGGREGATED: [L('қути очилган (агрегация бекор қилинган)', 'расформирован', 'disaggregated'), 'gy'],
     RECEIVED: [L('корхонага берилган', 'получен участником', 'received'), 'gy'] };
-  const CEV = { PAYMENT: L('Код учун тўлов', 'Оплата кода', 'Payment for the code'), USAGE: L('Код олинди', 'Код получен', 'Code received'), UTILISATION: L('Қадоққа босилди', 'Нанесение', 'Applied'),
-    APPLICATION: L('Қадоққа босилди', 'Нанесение', 'Applied'), ENROLLMENT: L('Рўйхатга олинди', 'Регистрация', 'Enrolled'), INTRODUCTION: L('Муомалага киритилди', 'Ввод в оборот', 'Put into circulation'),
-    AGGREGATION: L('Қутига жойланди', 'Агрегация', 'Aggregated'), DISAGGREGATION: L('Қутидан чиқарилди', 'Расформирование', 'Disaggregated'), SHIPMENT: L('Жўнатилди', 'Отгрузка', 'Shipped'),
-    ACCEPTANCE: L('Қабул қилинди', 'Приёмка', 'Accepted'), TRANSFER: L('Бошқа эгага ўтди', 'Передача', 'Transferred'), OWNER_CHANGE: L('Эгаси ўзгарди', 'Смена владельца', 'Owner changed'),
-    WITHDRAWAL: L('Муомаладан чиқарилди', 'Вывод из оборота', 'Withdrawn'), WRITE_OFF: L('Ҳисобдан чиқарилди', 'Списание', 'Written off'), RETURN: L('Қайтарилди', 'Возврат', 'Returned'), SALE: L('Сотилди', 'Продажа', 'Sold') };
+  // What happened to a code, in plain words (every event type of the service).
+  const CEV = { PAYMENT: L('Код учун тўлов қилинди', 'Код оплачен', 'The code was paid for'), USAGE: L('Код корхонага берилди', 'Код получен предприятием', 'The code was issued to the company'),
+    ENROLLMENT: L('Код рўйхатга олинди', 'Код зарегистрирован', 'The code was registered'), UTILISATION: L('Код қадоққа босилди', 'Код нанесён на упаковку', 'The code was applied to the pack'),
+    APPLICATION: L('Код қадоққа босилди', 'Код нанесён на упаковку', 'The code was applied to the pack'), INTRODUCTION: L('Муомалага киритилди', 'Введён в оборот', 'Put into circulation'),
+    VALIDATION: L('Код текширилди', 'Код проверен', 'The code was validated'), CHANGE_PARENT: L('Қутига жойланди (ёки қутиси ўзгарди)', 'Помещён в короб (или короб изменён)', 'Put into a box (or its box changed)'),
+    UPDATE_CHILDREN: L('Қути таркиби ўзгарди', 'Состав короба изменён', 'The box contents changed'), AGGREGATION: L('Қутига жойланди', 'Помещён в короб', 'Put into a box'),
+    DISAGGREGATION: L('Қутидан чиқарилди', 'Извлечён из короба', 'Taken out of the box'), OWNER_CHANGE: L('Харидорга ўтди (эгаси ўзгарди)', 'Передан покупателю (смена владельца)', 'Passed to the buyer (owner changed)'),
+    OWNER_RETURN: L('Аввалги эгасига қайтди', 'Возвращён прежнему владельцу', 'Returned to the previous owner'), REVERSAL: L('Олдинги амал бекор қилинди', 'Предыдущая операция отменена', 'The previous operation was reversed'),
+    WITHDRAW: L('Муомаладан чиқарилди (сотилди)', 'Выведен из оборота (продан)', 'Withdrawn from circulation (sold)'), WITHDRAWAL: L('Муомаладан чиқарилди (сотилди)', 'Выведен из оборота (продан)', 'Withdrawn from circulation (sold)'),
+    RETURN: L('Муомалага қайтарилди', 'Возвращён в оборот', 'Returned to circulation'), WRITE_OFF: L('Ҳисобдан чиқарилди', 'Списан', 'Written off'),
+    CODE_CORRECTION: L('Код маълумоти тузатилди', 'Сведения о коде исправлены', 'The code details were corrected'), STOCK_UPDATE: L('Қолдиқ янгиланди', 'Остаток обновлён', 'The stock was updated'),
+    SHIPMENT: L('Жўнатилди', 'Отгружен', 'Shipped'), ACCEPTANCE: L('Қабул қилинди', 'Принят', 'Accepted'), TRANSFER: L('Бошқа эгага ўтди', 'Передан другому владельцу', 'Transferred'), SALE: L('Сотилди', 'Продан', 'Sold') };
   const CDOC = { ORDER: L('Кодлар буюртмаси', 'Заказ кодов', 'Code order'), AGGREGATION: L('Агрегация ҳужжати', 'Агрегация', 'Aggregation'), UTILISATION: L('Қўллаш ҳисоботи', 'Отчёт о нанесении', 'Utilisation report'),
     UTILISATION_REPORT: L('Қўллаш ҳисоботи', 'Отчёт о нанесении', 'Utilisation report'), SHIPMENT: L('Жўнатиш ҳужжати', 'Отгрузка', 'Shipment'), ACCEPTANCE: L('Қабул ҳужжати', 'Приёмка', 'Acceptance'),
     INVOICE: L('Ҳисоб-фактура', 'Счёт-фактура', 'Invoice'), RECEIPT: L('НКМ чеки', 'Чек ККМ', 'Receipt'), WRITE_OFF: L('Ҳисобдан чиқариш', 'Списание', 'Write-off') };
@@ -329,9 +384,21 @@ th.r, td.r { text-align: right; white-space: nowrap; } table.st th { position: s
         ${kv(L('Ҳозирги эгаси', 'Текущий владелец', 'Current owner'), c.owner ? esc(pickL(c.owner.name) || '') + (c.owner.tin ? ` <span class="mut mono">${L('СТИР', 'ИНН', 'TIN')} ${esc(c.owner.tin)}</span>` : '') : '')}</div>
       ${c.fromPack ? `<p class="mut" style="margin:6px 0 0">${L('Серия ва муддатлар қутидаги биринчи қадоқдан олинди.', 'Серия и даты взяты из первой упаковки короба.', 'Batch and dates are taken from the first pack in the box.')}</p>` : ''}
       ${kids.length ? `<details><summary>${L(`Ичидаги кодлар рўйхати (${kids.length} та)`, `Список вложенных кодов (${kids.length})`, `Nested codes (${kids.length})`)}</summary><div class="tw"><table><thead><tr><th>№</th><th>${L('Код', 'Код', 'Code')}</th><th>${L('Ҳолати', 'Статус', 'Status')}</th></tr></thead><tbody>${kids.map((k, j) => `<tr><td>${j + 1}</td><td class="mono lk" data-c="${esc(k.code)}">${esc(k.code)}</td><td><span class="b ${cst(k.status)[1]}">${esc(cst(k.status)[0])}</span></td></tr>`).join('')}</tbody></table></div></details>` : ''}
-      ${c.history?.length ? `<details><summary>${L(`Код ҳаракати (${c.history.length} та ёзув)`, `Движение кода (${c.history.length})`, `Code history (${c.history.length})`)}</summary><div class="tw"><table><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Ҳодиса', 'Событие', 'Event')}</th><th>${L('Ҳужжат', 'Документ', 'Document')}</th><th>${L('Кимдан → кимга', 'От кого → кому', 'From → to')}</th><th>${L('Ҳолати', 'Статус', 'Status')}</th></tr></thead><tbody>${c.history.map(h => `<tr><td>${esc(dmyhm(h.date))}</td><td>${esc(CEV[h.type] || h.desc || h.type || '')}</td><td>${esc(CDOC[h.doc] || h.doc || '')}${h.docId ? `<div class="mut mono">${esc(h.docId)}</div>` : ''}</td><td>${esc([pickL(h.sender) || h.senderTin, pickL(h.receiver) || h.receiverTin].filter(Boolean).join(' → '))}</td><td>${h.status ? `<span class="b ${cst(h.status)[1]}">${esc(cst(h.status)[0])}</span>` : ''}</td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>`;
+      ${c.history?.length ? `<p class="say">${cSay(c)}</p><details open><summary>${L(`Код ҳаракати (${c.history.length} та ёзув, эскидан янгига)`, `Движение кода (${c.history.length}, от старых к новым)`, `Code history (${c.history.length}, oldest first)`)}</summary><div class="tw"><table><thead><tr><th>№</th><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Нима бўлди', 'Что произошло', 'What happened')}</th><th>${L('Қайси ҳужжат билан', 'Каким документом', 'By which document')}</th><th>${L('Кимдан → кимга', 'От кого → кому', 'From → to')}</th><th>${L('Шундан кейин код ҳолати', 'Статус кода после этого', 'Code status after it')}</th></tr></thead><tbody>${c.history.map((h, j) => `<tr><td class="r">${j + 1}</td><td class="dt"><span>${esc(dmyhm(h.date).split(' ')[0])}</span> <small>${esc(dmyhm(h.date).split(' ')[1] || '')}</small></td><td><b style="font-weight:600">${esc(CEV[h.type] || h.desc || h.type || '')}</b></td><td>${hDoc(h)}</td><td>${esc([pickL(h.sender) || h.senderTin, pickL(h.receiver) || h.receiverTin].filter(Boolean).join(' → '))}</td><td>${h.status ? `<span class="b ${cst(h.status)[1]}">${esc(cst(h.status)[0])}</span>` : ''}</td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>`;
   };
-  const cDraw = () => { $('cOut').innerHTML = found.map(cCard).join(''); $('cClear').hidden = $('cXls').hidden = !found.length; };
+  // The document behind an event: its kind in words and, when the document list knows it, its number with a link.
+  const docTypeName = v => (DT[v] || [CDOC[v] || String(v || '').replace(/_/g, ' ').toLowerCase()])[0];
+  const docBy = id => id && docs ? docs.docs.find(d => d.id === id || d.s?.fid === id) : null;
+  const hDoc = h => { const d = docBy(h.docId), n = d?.s?.no;
+    return esc(docTypeName(h.doc)) + (d ? ` <a href="#" data-d="${esc(d.id)}">${n ? '№ ' + esc(n) : L('очиш', 'открыть', 'open')}</a>` : ''); };
+  // One sentence about a code: where it is now and what happened last.
+  const cSay = c => { const st = cst(c.status)[0], h = c.history[c.history.length - 1], own = pickL(c.owner?.name), d = docBy(h.docId), n = d?.s?.no;
+    const pack = (CPK[c.pack] || L('Код', 'Код', 'Code'));
+    return esc(L(`${pack} ҳозир ${own ? own + ' қўлида, ' : ''}ҳолати: ${st}.`, `${pack} сейчас ${own ? 'у ' + own + ', ' : ''}статус: ${st}.`, `The ${pack.toLowerCase()} is now ${own ? 'with ' + own + ', ' : ''}status: ${st}.`)
+      + ' ' + L(`Охирги ҳаракат ${dmy(h.date)} куни: ${(CEV[h.type] || h.type || '').toLowerCase()}`, `Последнее движение ${dmy(h.date)}: ${(CEV[h.type] || h.type || '').toLowerCase()}`, `Last movement on ${dmy(h.date)}: ${(CEV[h.type] || h.type || '').toLowerCase()}`)
+      + (h.doc ? L(` (${docTypeName(h.doc).toLowerCase()}${n ? ' № ' + n : ''})`, ` (${docTypeName(h.doc).toLowerCase()}${n ? ' № ' + n : ''})`, ` (${docTypeName(h.doc).toLowerCase()}${n ? ' No. ' + n : ''})`) : '') + '.'); };
+  const cDraw = () => { $('cOut').innerHTML = found.map(cCard).join(''); $('cClear').hidden = $('cXls').hidden = !found.length;
+    if (found.some(c => c.history?.length) && !docs) dsLoad().then(() => { if (docs) $('cOut').innerHTML = found.map(cCard).join(''); }); };
   const cErr = m => { $('cMsg').hidden = !m; $('cMsg').textContent = m || ''; };
   let cBusy = false;
   const cLook = async list => {
@@ -359,7 +426,8 @@ th.r, td.r { text-align: right; white-space: nowrap; } table.st th { position: s
   $('cOut').addEventListener('click', e => {
     const x = e.target.closest('[data-x]'); if (x) { found.splice(+x.dataset.x, 1); return cDraw(); }
     const c = e.target.closest('[data-c]'); if (c) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); return cLook([c.dataset.c]); }
-    const g = e.target.closest('[data-g]'); if (g) { e.preventDefault(); openCard(g.dataset.g); }
+    const g = e.target.closest('[data-g]'); if (g) { e.preventDefault(); return openCard(g.dataset.g); }
+    const d = e.target.closest('[data-d]'); if (d) { e.preventDefault(); openDoc(d.dataset.d); }
   });
   $('cXls').addEventListener('click', async () => {
     if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).catch(() => {});
@@ -395,6 +463,11 @@ th.r, td.r { text-align: right; white-space: nowrap; } table.st th { position: s
   const dWhat = d => { const s = d.s || {};
     if (dKind(d) === 'i') return [ours(s) ? s.buyer : s.seller, s.names].filter(Boolean).join(' · ');
     return [gName(s.gtin), s.series ? L(`серия ${s.series}`, `серия ${s.series}`, `batch ${s.series}`) : '', s.boxes ? L(`${s.boxes} та қути`, `${s.boxes} кор.`, `${s.boxes} boxes`) : ''].filter(Boolean).join(' · '); };
+  // Invoice lines often carry a service tag after the name («Гепарин #44252410#»): not shown.
+  const tidy = v => String(v || '').replace(/\s*#\d+#/g, '').trim();
+  const dParts = d => { const s = d.s || {};
+    if (dKind(d) === 'i') return [(ours(s) ? s.buyer : s.seller) || '', tidy(s.names)];
+    return [gName(s.gtin), [s.series ? L(`серия ${s.series}`, `серия ${s.series}`, `batch ${s.series}`) : '', s.boxes ? L(`${s.boxes} та қути`, `${s.boxes} кор.`, `${s.boxes} boxes`) : ''].filter(Boolean).join(' · ')]; };
   let docs = null, dFilter = 'all', dSort = ['date', -1];
   const DF = [['all', L('Ҳаммаси', 'Все', 'All'), () => true], ['i', L('Ҳисоб-фактуралар', 'Счета-фактуры', 'Invoices'), d => dKind(d) === 'i'],
     ['u', L('Қўллаш ҳисоботлари', 'Отчёты о нанесении', 'Utilisation reports'), d => dKind(d) === 'u'], ['a', L('Агрегация', 'Агрегация', 'Aggregation'), d => dKind(d) === 'a'],
@@ -419,7 +492,8 @@ th.r, td.r { text-align: right; white-space: nowrap; } table.st th { position: s
     $('dTh').innerHTML = '<tr>' + DCOLS.map(([k, t]) => `<th data-k="${k}"${k === 'n' || k === 'total' ? ' class="r"' : ''}>${esc(t)}${dSort[0] === k ? (dSort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
     const R = dRows();
     $('dTb').innerHTML = R.slice(0, 1500).map(d => { const st = DS[d.status] || [d.status || '', 'gy'], s = d.s || {};
-      return `<tr data-d="${esc(d.id)}"><td class="mono">${esc(dmyhm(d.date))}</td><td>${esc((DT[d.type] || [d.type])[0])}${dKind(d) === 'i' && !ours(s) ? ` <span class="b bl">${L('кирим', 'входящий', 'incoming')}</span>` : ''}</td><td class="mono">${esc(s.no || '')}</td><td>${esc(dWhat(d))}</td><td class="r">${esc(num(s.n))}</td><td class="r">${esc(num(s.total))}</td><td><span class="b ${st[1]}">${esc(st[0])}</span>${d.warn ? ' ⚠' : ''}</td></tr>`; }).join('')
+      const [who, what] = dParts(d), dt = dmyhm(d.date).split(' ');
+      return `<tr data-d="${esc(d.id)}"><td class="dt"><span>${esc(dt[0] || '')}</span> <small>${esc(dt[1] || '')}</small></td><td class="ty"><span class="tg tg-${dKind(d)}">${esc((DT[d.type] || [d.type])[0])}</span>${dKind(d) === 'i' && !ours(s) ? ` <span class="b bl">${L('кирим', 'входящий', 'incoming')}</span>` : ''}</td><td class="nm">${esc(s.no || '')}</td><td class="wh" title="${esc([who, what].filter(Boolean).join(' · '))}"><b>${esc(who)}</b>${who && what ? '<i> · </i>' : ''}<span>${esc(what)}</span></td><td class="r">${esc(num(s.n))}</td><td class="r">${esc(num(s.total))}</td><td><span class="b ${st[1]}">${esc(st[0])}</span>${d.warn ? ' ⚠' : ''}</td></tr>`; }).join('')
       || `<tr><td colspan="${DCOLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
     $('dFoot').textContent = L(`Кўрсатилди: ${R.length} та${R.length > 1500 ? ' (биринчи 1500 таси)' : ''}. Қаторни боссангиз, ҳужжат мазмуни очилади.`, `Показано: ${R.length}${R.length > 1500 ? ' (первые 1500)' : ''}. Нажмите строку, чтобы открыть документ.`, `Shown: ${R.length}${R.length > 1500 ? ' (the first 1500)' : ''}. Click a row to open the document.`);
   };
@@ -514,7 +588,7 @@ th.r, td.r { text-align: right; white-space: nowrap; } table.st th { position: s
     $('sTh').innerHTML = '<tr>' + SCOLS.map(([k, t]) => `<th data-k="${k}"${['marked', 'sold', 'left', 'buyers'].includes(k) ? ' class="r"' : ''}>${esc(t)}${sSort[0] === k ? (sSort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
     const R = sRows();
     $('sTb').innerHTML = R.slice(0, 1500).map(r => { const l = left(r);
-      return `<tr data-s="${esc(r.gtin + '|' + r.series)}"><td>${esc(sName(r)) || `<span class="mut">${L('дори аниқланмади', 'препарат не определён', 'medicine not identified')}</span>`}</td><td class="mono">${esc(r.series)}</td><td>${esc(dmy(r.made))}</td><td>${expCell(r)}</td><td class="r">${r.marked ? esc(num(r.marked)) : '<span class="mut">—</span>'}</td><td class="r">${esc(num(r.sold))}</td><td class="r">${l === null ? '<span class="mut">—</span>' : l < 0 ? `<span class="b rd">${esc(num(l))}</span>` : `<b>${esc(num(l))}</b>`}</td><td class="r">${esc(num(r.buyers))}</td><td>${esc(dmy(r.last))}</td></tr>`; }).join('')
+      return `<tr data-s="${esc(r.gtin + '|' + r.series)}"><td class="wh" title="${esc(sName(r))}">${sName(r) ? `<b>${esc(sName(r))}</b>` : `<span class="mut">${L('дори аниқланмади', 'препарат не определён', 'medicine not identified')}</span>`}${r.gtin && sName(r) ? `<i> · </i><span>GTIN ${esc(r.gtin)}</span>` : ''}</td><td class="nm">${esc(r.series)}</td><td class="dt"><span>${esc(dmy(r.made))}</span></td><td class="dt"><span>${expCell(r)}</span></td><td class="r">${r.marked ? esc(num(r.marked)) : '<span class="mut">—</span>'}</td><td class="r">${esc(num(r.sold))}</td><td class="r">${l === null ? '<span class="mut">—</span>' : l < 0 ? `<span class="b rd">${esc(num(l))}</span>` : `<b>${esc(num(l))}</b>`}</td><td class="r">${esc(num(r.buyers))}</td><td class="dt"><span>${esc(dmy(r.last))}</span></td></tr>`; }).join('')
       || `<tr><td colspan="${SCOLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
     $('sFoot').textContent = L(`Кўрсатилди: ${R.length} та. «Фарқ» = кодланган қадоқ − ҳисоб-фактура билан жўнатилган қадоқ. Бу склад қолдиғи эмас: ҳисобдан чиқариш, намуна ва қайтаришлар ҳисобга олинмаган. «—» белгиси: серия шу даврдан олдин кодланган.`,
       `Показано: ${R.length}. «Разница» = нанесено кодов − отгружено по счетам-фактурам. Это не складской остаток: списания, образцы и возвраты не учтены. «—»: серия промаркирована до начала периода.`,
