@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.sslip.io; connect-src 'self' https://*.sslip.io https://bayan-chat-1b132-default-rtdb.europe-west1.firebasedatabase.app https://securetoken.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Asl Belgisi · BAYAN MEDICAL</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root { --bg: #eef2f7; --card: #fff; --text: #0f1b2d; --muted: #5b6b80; --line: #e2e8f0; --b1: #2a1670; --ok: #12824c; --font: Inter, "Segoe UI", Roboto, system-ui, -apple-system, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); }
+header { background: var(--b1); color: #fff; padding: 10px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+header h1 { font-size: 17px; margin: 0; font-weight: 800; letter-spacing: .2px; }
+header .sp { flex: 1; }
+header a, header button { color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 6px 13px; font: 600 13px var(--font); text-decoration: none; cursor: pointer; }
+header button.on { background: #fff; color: var(--b1); }
+nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+nav button, .chip { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 7px 14px; font: 600 13px var(--font); cursor: pointer; }
+nav button.on, .chip.on { background: var(--b1); border-color: var(--b1); color: #fff; }
+main { padding: 16px 20px 40px; max-width: 1500px; margin: 0 auto; }
+h2 { font-size: 17px; margin: 0 0 2px; }
+.mut { color: var(--muted); font-size: 12.5px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn { display: inline-block; white-space: nowrap; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: 8px 14px; font: 700 13px var(--font); cursor: pointer; text-decoration: none; }
+.btn.p { background: var(--b1); color: #fff; border-color: var(--b1); }
+.btn.g { background: var(--ok); color: #fff; border-color: var(--ok); }
+.btn.s { padding: 3px 9px; font-size: 12px; }
+.btn[disabled] { opacity: .55; cursor: default; }
+.kp { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 12px 0; }
+.k { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.k b { display: block; font-size: 22px; }
+.k span { font-size: 12px; color: var(--muted); }
+.k.new { border-color: var(--ok); background: #effaf3; } .k.warn { border-color: #d97706; background: #fff8ec; } .k.bad { border-color: #dc2626; background: #fef2f2; }
+#q { flex: 1; min-width: 220px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font: 14px var(--font); background: var(--card); color: var(--text); }
+.tw { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f1f4fa; text-align: left; font-size: 12px; color: var(--muted); padding: 8px 10px; position: sticky; top: 0; cursor: pointer; white-space: nowrap; user-select: none; }
+td { padding: 8px 10px; border-top: 1px solid #edf1f6; vertical-align: top; }
+tbody tr { cursor: pointer; } tbody tr:hover { background: #f7f9fd; }
+.b { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.b.gr { background: #dcfce7; color: #166534; } .b.or { background: #ffedd5; color: #9a3412; } .b.rd { background: #fee2e2; color: #991b1b; } .b.bl { background: #dbeafe; color: #1e40af; } .b.gy { background: #eef2f7; color: #475569; }
+.mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; white-space: nowrap; }
+.note { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-top: 14px; }
+.note.err { border-color: #dc2626; background: #fef2f2; }
+dialog { border: 0; border-radius: 16px; padding: 0; width: min(900px, calc(100vw - 32px)); max-height: calc(100vh - 40px); box-shadow: 0 20px 60px rgba(15,27,45,.35); color: var(--text); }
+dialog::backdrop { background: rgba(15,27,45,.45); }
+.dh { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 16px 20px 10px; position: sticky; top: 0; background: var(--card); border-bottom: 1px solid var(--line); }
+.db { padding: 6px 20px 20px; }
+.db h3 { font-size: 14px; margin: 16px 0 6px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
+.kv { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed #e8edf4; padding: 5px 0; }
+.kv span { color: var(--muted); } .kv b { text-align: right; overflow-wrap: anywhere; }
+.imgs { display: flex; gap: 8px; flex-wrap: wrap; } .imgs img { width: 110px; height: 84px; object-fit: contain; border-radius: 8px; background: #f3f6fb; border: 1px solid var(--line); }
+[hidden] { display: none !important; }
+@media (max-width: 900px) { .kp { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏷 Asl Belgisi · BAYAN MEDICAL</h1>
+  <span class="sp"></span>
+  <span id="langs"><button type="button" data-lang="uz">Ўзб</button> <button type="button" data-lang="ru">Рус</button> <button type="button" data-lang="en">Eng</button></span>
+  <button type="button" id="staff" hidden></button>
+  <a href="./" id="back"></a>
+</header>
+<nav id="tabs" hidden></nav>
+<main>
+  <div id="gate" class="note" hidden></div>
+
+  <section id="tP" hidden>
+    <div class="row" style="justify-content:space-between">
+      <div><h2 id="pTitle"></h2><div class="mut" id="pInfo"></div></div>
+      <div class="row"><button type="button" class="btn p" id="refresh"></button><a class="btn" id="cab" href="https://xtrace.aslbelgisi.uz/" target="_blank" rel="noopener"></a><button type="button" class="btn" id="xls"></button></div>
+    </div>
+    <div class="kp" id="kp"></div>
+    <div class="row"><span id="chips" class="row"></span><input id="q" type="search" autocomplete="off"></div>
+    <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+    <div class="mut" id="pFoot" style="margin-top:8px"></div>
+  </section>
+
+  <section id="tC" hidden><div class="note"><h2></h2><p class="mut"></p></div></section>
+  <section id="tS" hidden><div class="note"><h2></h2><p class="mut"></p></div></section>
+  <section id="tD" hidden><div class="note"><h2></h2><p class="mut"></p></div></section>
+</main>
+<dialog id="dlg"><div class="dh"><div id="dHead"></div><button type="button" class="btn" id="dClose">✕</button></div><div class="db" id="dBody"></div></dialog>
+
+<script>
+// Asl Belgisi page of the BAYAN MXIK site. The data is read by the company's server with the Asl Belgisi API key
+// (the key never reaches the browser); this page asks the server for it with the signed-in person's own token.
+{
+  const FB_KEY = 'AIzaSyB6E3zcDW7--9a9rO5AWhu4udb9twmBiBs', DB = 'https://bayan-chat-1b132-default-rtdb.europe-west1.firebasedatabase.app';
+  // On the server's own name the page asks the same site; on github.io it asks the server by its address.
+  const API = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  const UI = (() => { try { const l = localStorage.getItem('bayan-lang'); return ['uz', 'ru', 'en'].includes(l) ? l : 'uz'; } catch { return 'uz'; } })();
+  const L = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz;
+  const CODE = L('МХИК', 'ИКПУ', 'PSCIC');
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ls = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+  const z = n => String(n).padStart(2, '0');
+  const dmy = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`; };
+  const dmyhm = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : `${dmy(d)} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+  const g13 = g => String(g || '').replace(/^0+(?=\d{13}$)/, '');
+
+  document.documentElement.lang = UI;
+  document.querySelectorAll('#langs button').forEach(b => { b.classList.toggle('on', b.dataset.lang === UI);
+    b.addEventListener('click', () => { try { localStorage.setItem('bayan-lang', b.dataset.lang); } catch {} location.reload(); }); });
+  $('back').textContent = L('← Асосий сайт', '← Основной сайт', '← Main site');
+
+  // The same sign-in as the main site: its refresh token gives a fresh ID token.
+  let tok = null, exp = 0;
+  const token = async () => {
+    if (tok && Date.now() < exp) return tok;
+    const rt = ls('bayan-user-rt') || ls('bayan-admin-rt');
+    if (!rt) return null;
+    const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB_KEY}`, { method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(rt)}` }).catch(() => null);
+    if (!r || !r.ok) return null;
+    const d = await r.json(); tok = d.id_token; exp = Date.now() + (d.expires_in - 60) * 1000; return tok;
+  };
+  const api = async (path, opt = {}) => {
+    const t = await token();
+    if (!t) { const e = new Error('signin'); e.status = 401; throw e; }
+    const r = await fetch(API + '/asl/' + path, { ...opt, headers: { Authorization: 'Bearer ' + t } });
+    if (!r.ok) { const e = new Error('api'); e.status = r.status; e.body = await r.json().catch(() => null); throw e; }
+    return r.json();
+  };
+  const blob = async path => { const t = await token(); const r = await fetch(API + '/asl/' + path, { headers: { Authorization: 'Bearer ' + t } }); if (!r.ok) throw new Error('file'); return r.blob(); };
+  const gate = (html, err) => { const g = $('gate'); g.hidden = false; g.classList.toggle('err', !!err); g.innerHTML = html;
+    ['tabs', 'tP', 'tC', 'tS', 'tD'].forEach(i => { $(i).hidden = true; }); };
+
+  // Tabs. Codes, series and documents come with the next stages.
+  const TABS = [['tP', L('📦 Маҳсулотлар', '📦 Товары', '📦 Products')], ['tC', L('🔎 Кодлар', '🔎 Коды', '🔎 Codes')],
+    ['tS', L('📊 Сериялар', '📊 Серии', '📊 Batches')], ['tD', L('📄 Ҳужжатлар', '📄 Документы', '📄 Documents')]];
+  const SOON = { tC: [L('🔎 Маркировка кодлари', '🔎 Коды маркировки', '🔎 Marking codes'), L('Қадоқ ёки қути кодини излаш: ҳолати, серияси, қутидаги қадоқлар ва коднинг ҳаракати. Кейинги босқичда қўшилади.', 'Поиск кода упаковки или короба: статус, серия, вложенные упаковки и движение кода. Появится на следующем этапе.', 'Look up a pack or box code: status, batch, nested packs and movement. Coming in the next stage.')],
+    tS: [L('📊 Сериялар ҳисоботи', '📊 Отчёт по сериям', '📊 Batch report'), L('Ҳар бир серияда нечта код чиқарилган, сотилган ва қолган; склад базаси билан солиштириш. Кейинги босқичда қўшилади.', 'Сколько кодов по каждой серии выпущено, продано и осталось; сверка со складской базой. Появится на следующем этапе.', 'Codes issued, sold and remaining per batch, compared with the stock base. Coming in the next stage.')],
+    tD: [L('📄 Ҳужжатлар', '📄 Документы', '📄 Documents'), L('НКМ чеклари, ҳисоб-фактуралар ва ҳисобдан чиқариш ҳужжатлари. Кейинги босқичда қўшилади.', 'Чеки ККМ, счета-фактуры и документы списания. Появится на следующем этапе.', 'Receipts, invoices and write-off documents. Coming in the next stage.')] };
+  const show = id => { TABS.forEach(([t]) => { $(t).hidden = t !== id; }); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id)); try { history.replaceState(null, '', '#' + id.slice(1).toLowerCase()); } catch {} };
+  $('tabs').innerHTML = TABS.map(([t, n]) => `<button type="button" data-t="${t}">${n}</button>`).join('');
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); });
+  for (const [id, [h, p]] of Object.entries(SOON)) { $(id).querySelector('h2').textContent = h; $(id).querySelector('p').textContent = p; }
+
+  // ---- Products ----
+  let data = { products: [] }, cat = new Set(), mx = new Map(), filter = 'all', sort = ['updatedAt', -1], stat = {};
+  const daysTo = v => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : Math.ceil((d - Date.now()) / 864e5); };
+  const isNew = p => p.status === 'PUBLISHED' && p.pack !== 'BOX' && /^\d{13}$/.test(g13(p.gtin)) && !cat.has(g13(p.gtin));
+  const mxOf = p => mx.get(g13(p.gtin));   // 'yes' | 'no' | 'err' | undefined (not checked in this browser)
+  const ST = { PUBLISHED: [L('нашр қилинган', 'опубликован', 'published'), 'gr'], MODERATION: [L('модерацияда', 'на модерации', 'in moderation'), 'bl'], ON_MODERATION: [L('модерацияда', 'на модерации', 'in moderation'), 'bl'],
+    DRAFT: [L('қоралама', 'черновик', 'draft'), 'gy'], BLOCKED: [L('блокланган', 'заблокирован', 'blocked'), 'rd'], DEACTIVATED: [L('фаолсизлантирилган', 'деактивирован', 'deactivated'), 'gy'] };
+  const FILTERS = [['all', L('Ҳаммаси', 'Все', 'All'), () => true], ['new', L('🆕 Янги', '🆕 Новые', '🆕 New'), isNew],
+    ['nomx', L(`${CODE} йўқ`, `Нет ${CODE}`, `No ${CODE}`), p => p.status === 'PUBLISHED' && mxOf(p) === 'no'],
+    ['ru', L('РУ тугаяпти', 'РУ истекает', 'RC expiring'), p => { const d = daysTo(p.ruTo); return d !== null && d < 90; }],
+    ['other', L('Нашр қилинмаган', 'Не опубликованы', 'Not published'), p => p.status !== 'PUBLISHED']];
+  const COLS = [['gtin', 'GTIN'], ['name', L('Маҳсулот номи', 'Наименование', 'Product name')], ['ruNo', L('РУ рақами', 'Номер РУ', 'RC number')], ['ruTo', L('РУ муддати', 'Срок РУ', 'RC valid until')],
+    ['mx', CODE], ['status', L('Ҳолати', 'Статус', 'Status')], ['updatedAt', L('Янгиланган', 'Обновлено', 'Updated')]];
+  const nameOf = p => (UI === 'uz' ? p.uz || p.ru : p.ru || p.uz) || '';
+  const ruCell = p => { const d = daysTo(p.ruTo); if (!p.ruTo) return p.ruForever ? L('муддатсиз', 'бессрочно', 'unlimited') : '';
+    return esc(dmy(p.ruTo)) + (d < 0 ? ` <span class="b rd">${L('тугаган', 'истёк', 'expired')}</span>` : d < 90 ? ` <span class="b rd">${L(`${d} кун қолди`, `осталось ${d} дн.`, `${d} days left`)}</span>` : ''); };
+  const mxCell = p => { const s = mxOf(p); return s === 'yes' ? `<span class="b gr">${L('бор', 'есть', 'yes')}</span>` : s === 'no' ? `<span class="b or">${L('олинмаган', 'нет', 'none')}</span>` : `<span class="b gy">${L('текширилмаган', 'не проверен', 'not checked')}</span>`; };
+  const val = (p, k) => k === 'name' ? nameOf(p).toLowerCase() : k === 'mx' ? (mxOf(p) || '') : k === 'ruTo' || k === 'updatedAt' ? (p[k] ? +new Date(p[k]) || 0 : 0) : p[k] ?? '';
+  const rows = () => { const f = FILTERS.find(x => x[0] === filter)[2], q = $('q').value.trim().toLowerCase();
+    return data.products.filter(p => f(p) && (!q || [p.gtin, p.ru, p.uz, p.ruNo, p.atc].some(v => String(v || '').toLowerCase().includes(q))))
+      .sort((a, b) => { const x = val(a, sort[0]), y = val(b, sort[0]); return (x < y ? -1 : x > y ? 1 : 0) * sort[1]; }); };
+  const draw = () => {
+    const P = data.products, n = k => P.filter(FILTERS.find(x => x[0] === k)[2]).length;
+    $('kp').innerHTML = [['all', '', P.filter(p => p.status === 'PUBLISHED').length, L('Нашр қилинган маҳсулот', 'Опубликовано товаров', 'Published products')],
+      ['new', 'new', n('new'), L('🆕 Каталогда йўқ (янги)', '🆕 Нет в каталоге (новые)', '🆕 Not in the catalog (new)')],
+      ['nomx', 'warn', n('nomx'), L(`${CODE} олинмаган`, `${CODE} не получен`, `No ${CODE} yet`)],
+      ['ru', 'bad', n('ru'), L('РУ муддати 90 кундан кам', 'РУ истекает менее чем через 90 дней', 'RC expires in under 90 days')],
+      ['other', '', n('other'), L('Модерацияда, қоралама ва бошқалар', 'На модерации, черновики и прочие', 'In moderation, drafts and others')]]
+      .map(([k, c, v, t]) => `<button type="button" class="k ${c}" data-f="${k}"><b>${v}</b><span>${t}</span></button>`).join('');
+    $('chips').innerHTML = FILTERS.map(([k, t]) => `<button type="button" class="chip${k === filter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
+    $('th').innerHTML = '<tr>' + COLS.map(([k, t]) => `<th data-k="${k}">${esc(t)}${sort[0] === k ? (sort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+    const R = rows();
+    $('tb').innerHTML = R.slice(0, 1500).map(p => { const st = ST[p.status] || [p.status || '', 'gy'];
+      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${esc(p.gtin)}</td><td>${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}</td><td>${esc(p.ruNo || '')}</td><td>${ruCell(p)}</td><td>${p.status === 'PUBLISHED' ? mxCell(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td>${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
+      || `<tr><td colspan="${COLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
+    $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устуни шу браузерда асосий сайтда ўтказилган текширув натижасини кўрсатади.`,
+      `Показано: ${R.length}. Столбец «${CODE}» показывает результат проверки, выполненной на основном сайте в этом браузере.`,
+      `Shown: ${R.length}. The ${CODE} column shows the check made on the main site in this browser.`);
+  };
+  const info = () => {
+    const parts = [];
+    if (data.synced) parts.push(L(`Охирги янгиланиш: ${dmyhm(data.synced)}`, `Последнее обновление: ${dmyhm(data.synced)}`, `Last update: ${dmyhm(data.synced)}`));
+    parts.push(L('ҳар 6 соатда ўзи янгиланади', 'обновляется само каждые 6 часов', 'updates itself every 6 hours'));
+    if (stat.keyExpires) { const d = daysTo(stat.keyExpires); parts.push(L(`калит ${dmy(stat.keyExpires)} гача амал қилади`, `ключ действует до ${dmy(stat.keyExpires)}`, `key valid until ${dmy(stat.keyExpires)}`) + (d !== null && d < 15 ? ' ⚠' : '')); }
+    if (data.partial) parts.push('⏳ ' + L('маълумот ҳали юкланмоқда, бироздан кейин саҳифани янгиланг', 'данные ещё загружаются, обновите страницу чуть позже', 'the data is still loading, reload the page a little later'));
+    if (stat.state === 'error') parts.push('⚠ ' + L('охирги янгиланишда хатолик', 'ошибка при последнем обновлении', 'the last update failed'));
+    $('pInfo').textContent = parts.join(' · ');
+  };
+  $('pTitle').textContent = L('Маҳсулот тавсифлари', 'Описания товаров', 'Product descriptions');
+  $('refresh').textContent = L('↻ Ҳозир янгилаш', '↻ Обновить сейчас', '↻ Update now');
+  $('cab').textContent = L('↗ Кабинетни очиш', '↗ Открыть кабинет', '↗ Open the cabinet');
+  $('xls').textContent = '⬇ Excel';
+  $('q').placeholder = L('🔍 Ном, GTIN ёки РУ рақами бўйича излаш', '🔍 Поиск по названию, GTIN или номеру РУ', '🔍 Search by name, GTIN or RC number');
+  $('q').addEventListener('input', draw);
+  const pick = e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); } };
+  $('kp').addEventListener('click', pick); $('chips').addEventListener('click', pick);
+  $('th').addEventListener('click', e => { const k = e.target.closest('th')?.dataset.k; if (k) { sort = [k, sort[0] === k ? -sort[1] : 1]; draw(); } });
+
+  // One product: everything Asl Belgisi keeps in its card.
+  const dlg = $('dlg');
+  $('dClose').addEventListener('click', () => dlg.close());
+  $('dBody').addEventListener('click', async e => {
+    const b = e.target.closest('[data-dl]'); if (!b) return;
+    b.disabled = true;
+    try { const u = URL.createObjectURL(await blob('file/' + encodeURIComponent(b.dataset.dl))), a = document.createElement('a'); a.href = u; a.download = b.dataset.dl; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    catch { b.textContent = L('Файлни юклаб бўлмади', 'Не удалось скачать файл', 'The file could not be downloaded'); }
+    b.disabled = false;
+  });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  $('tb').addEventListener('click', async e => {
+    const g = e.target.closest('tr')?.dataset.g, p = data.products.find(x => x.gtin === g); if (!p) return;
+    const st = ST[p.status] || [p.status || '', 'gy'];
+    $('dHead').innerHTML = `<b style="font-size:15px">${esc(nameOf(p))}</b><div class="mut mono">GTIN ${esc(p.gtin)}${p.tnved ? ' · ' + L('ТИФ ТН', 'ТН ВЭД', 'HS') + ' ' + esc(p.tnved) : ''} <span class="b ${st[1]}">${esc(st[0])}</span></div>`;
+    $('dBody').innerHTML = `<p class="mut">${L('Юкланмоқда…', 'Загрузка…', 'Loading…')}</p>`;
+    dlg.showModal();
+    try {
+      const c = await api(`cards/${encodeURIComponent(p.gtin)}.json`);
+      const pick = o => o && typeof o === 'object' ? o[UI] || o.uz || o.ru || o.en || '' : o ?? '';
+      const isDate = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d(T[\d:.]+Z?)?$/.test(v);
+      const secs = (c.sections || []).filter(s => s.rows?.length);
+      $('dBody').innerHTML = secs.map(s => `<h3>${esc(pick(s))}</h3><div class="grid">${s.rows.map(r => { const v = pick(r.v); return `<div class="kv"><span>${esc(pick(r))}</span><b>${esc(isDate(v) ? dmy(v) : v)}</b></div>`; }).join('')}</div>`).join('')
+        + (c.images?.length ? `<h3>${L('Расмлар', 'Фото', 'Photos')}</h3><div class="imgs">${c.images.map(n => `<img data-f="${esc(n)}" alt="" hidden>`).join('')}</div>` : '')
+        + (c.files?.length ? `<h3>${L('Ҳужжатлар', 'Документы', 'Documents')}</h3><p>${c.files.map(f => `<button type="button" class="btn" data-dl="${esc(f.name)}">⬇ ${esc(f.desc || pick(f.label) || f.name)}</button>`).join(' ')}</p>` : '')
+        + `<p style="margin-top:16px"><a class="btn" target="_blank" rel="noopener" href="https://xtrace.aslbelgisi.uz/product/${encodeURIComponent(p.id || '')}">↗ ${L('Asl Belgisi кабинетида очиш', 'Открыть в кабинете Asl Belgisi', 'Open in the Asl Belgisi cabinet')}</a> <a class="btn" href="./?q=${encodeURIComponent(g13(p.gtin))}">🔍 ${L(`Асосий сайтда ${CODE} текшириш`, `Проверить ${CODE} на основном сайте`, `Check ${CODE} on the main site`)}</a></p>`;
+      // Photos need the person's token, so they are fetched and shown from memory; one that fails stays hidden.
+      $('dBody').querySelectorAll('img[data-f]').forEach(async im => { try { im.src = URL.createObjectURL(await blob('file/' + encodeURIComponent(im.dataset.f))); im.hidden = false; } catch {} });
+    } catch (err) {
+      $('dBody').innerHTML = `<p class="mut">${err.status === 404 ? L('Бу маҳсулот картаси ҳали серверга юкланмаган. Бироздан кейин қайта уриниб кўринг.', 'Карточка этого товара ещё не загружена на сервер. Повторите попытку позже.', 'This card is not on the server yet. Try again later.') : L('Картани юклаб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', 'Не удалось загрузить карточку. Проверьте интернет и повторите попытку.', 'The card could not be loaded. Check the connection and try again.')}</p>`;
+    }
+  });
+
+  // Excel: the rows on the screen, with the current filter.
+  $('xls').addEventListener('click', async () => {
+    if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).catch(() => {});
+    if (!window.XLSX) return alertBox(L('Excel кутубхонасини юклаб бўлмади.', 'Не удалось загрузить библиотеку Excel.', 'The Excel library could not be loaded.'));
+    const head = ['GTIN', L('Номи (ўзб.)', 'Название (узб.)', 'Name (uz)'), L('Номи (рус.)', 'Название (рус.)', 'Name (ru)'), L('РУ рақами', 'Номер РУ', 'RC number'), L('РУ берилган', 'РУ выдано', 'RC issued'), L('РУ муддати', 'Срок РУ', 'RC valid until'),
+      L('АТХ', 'АТХ', 'ATC'), L('Фаол модда', 'Действующее вещество', 'Active substance'), L('Яроқлилик, ой', 'Срок годности, мес.', 'Shelf life, months'), L('ТИФ ТН', 'ТН ВЭД', 'HS code'), CODE, L('Ҳолати', 'Статус', 'Status'), L('Каталогда', 'В каталоге', 'In the catalog'), L('Янгиланган', 'Обновлено', 'Updated')];
+    const mxT = s => s === 'yes' ? L('бор', 'есть', 'yes') : s === 'no' ? L('олинмаган', 'нет', 'none') : '';
+    const body = rows().map(p => [p.gtin, p.uz || '', p.ru || '', p.ruNo || '', dmy(p.ruFrom), p.ruTo ? dmy(p.ruTo) : p.ruForever ? L('муддатсиз', 'бессрочно', 'unlimited') : '', p.atc || '', p.subst || '', p.shelf || '', p.tnved || '',
+      mxT(mxOf(p)), (ST[p.status] || [p.status])[0], cat.has(g13(p.gtin)) ? L('бор', 'есть', 'yes') : L('йўқ', 'нет', 'no'), dmy(p.updatedAt)]);
+    const ws = XLSX.utils.aoa_to_sheet([head, ...body]);
+    ws['!cols'] = [16, 46, 46, 20, 12, 12, 10, 40, 10, 12, 12, 16, 10, 12].map(w => ({ wch: w }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Asl Belgisi');
+    const d = new Date(); XLSX.writeFile(wb, `Asl-Belgisi-mahsulotlar-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.xlsx`);
+  });
+  // Who sees this page: the admin, and the staff the admin ticks here (aslUsers/<uid> in the shared database).
+  const ADMIN = !!ls('bayan-admin-rt');
+  const fdb = async (p, method = 'GET', body) => { const t = await token(); const r = await fetch(`${DB}/${p}.json?auth=${encodeURIComponent(t || '')}`, body === undefined ? { method } : { method, body: JSON.stringify(body) });
+    if (!r.ok) { const e = new Error('db'); e.status = r.status; throw e; } return r.json(); };
+  $('staff').textContent = L('👥 Ходимлар', '👥 Сотрудники', '👥 Staff'); $('staff').hidden = !ADMIN;
+  $('staff').addEventListener('click', async () => {
+    $('dHead').innerHTML = `<b style="font-size:15px">👥 ${L('Asl Belgisi саҳифасини кўрадиган ходимлар', 'Сотрудники, которым видна страница Asl Belgisi', 'Staff who may see the Asl Belgisi page')}</b><div class="mut">${L('Белгиланган ходимда асосий сайтда «🏷 Asl Belgisi» тугмаси чиқади. Администратор саҳифани доим кўради.', 'У отмеченного сотрудника на основном сайте появится кнопка «🏷 Asl Belgisi». Администратор видит страницу всегда.', 'A ticked person gets the «🏷 Asl Belgisi» button on the main site. The administrator always sees the page.')}</div>`;
+    $('dBody').innerHTML = `<p class="mut">${L('Юкланмоқда…', 'Загрузка…', 'Loading…')}</p>`; dlg.showModal();
+    try {
+      const [u, a] = await Promise.all([fdb('users'), fdb('aslUsers')]);
+      const list = Object.entries(u || {}).filter(([, v]) => v && typeof v === 'object').sort((x, y) => String(x[1].name).localeCompare(String(y[1].name)));
+      $('dBody').innerHTML = list.map(([id, v]) => `<label class="kv" style="justify-content:flex-start;cursor:pointer"><input type="checkbox" data-u="${esc(id)}"${a && a[id] === true ? ' checked' : ''}> <b style="text-align:left">${esc(v.name || '—')}</b> <span>${esc(v.email || '')}</span></label>`).join('')
+        || `<p class="mut">${L('Ҳали рўйхатдан ўтган ходим йўқ.', 'Зарегистрированных сотрудников пока нет.', 'No staff have registered yet.')}</p>`;
+    } catch {
+      $('dBody').innerHTML = `<p>${L('Ходимлар рўйхатини ўқиб бўлмади. Firebase’да янги қоидаларни (firebase-rules.json) Publish қилинг.', 'Не удалось прочитать список сотрудников. Опубликуйте новые правила Firebase (firebase-rules.json).', 'The staff list could not be read. Publish the new Firebase rules (firebase-rules.json).')}</p>`;
+    }
+  });
+  $('dBody').addEventListener('change', async e => {
+    const c = e.target.closest('[data-u]'); if (!c) return;
+    c.disabled = true;
+    try { await fdb(`aslUsers/${c.dataset.u}`, c.checked ? 'PUT' : 'DELETE', c.checked ? true : undefined); }
+    catch { c.checked = !c.checked; }
+    c.disabled = false;
+  });
+  const alertBox = m => { $('dHead').innerHTML = ''; $('dBody').innerHTML = `<p>${esc(m)}</p>`; dlg.showModal(); };
+
+  const load = async () => {
+    const d = await api('products.json');
+    data = d && Array.isArray(d.products) ? d : { products: [] };
+    stat = await api('status.json').catch(() => ({}));
+    info(); draw();
+  };
+  $('refresh').addEventListener('click', async () => {
+    const b = $('refresh'), t = b.textContent; b.disabled = true; b.textContent = L('Янгиланмоқда…', 'Обновляется…', 'Updating…');
+    try {
+      await api('refresh', { method: 'POST' });
+      for (let i = 0; i < 90; i++) { await new Promise(r => setTimeout(r, 4000)); const s = await api('status.json').catch(() => null); if (s && s.state !== 'syncing') break; }
+      await load();
+    } catch (e) {
+      if (e.status === 429) { await load().catch(() => {}); alertBox(L('Маълумот яқинда янгиланган. 5 дақиқадан кейин қайта уриниб кўринг.', 'Данные обновлялись недавно. Повторите попытку через 5 минут.', 'The data was updated a moment ago. Try again in 5 minutes.')); }
+      else alertBox(L('Янгилаб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', 'Не удалось обновить. Проверьте интернет и повторите попытку.', 'The update failed. Check the connection and try again.'));
+    }
+    b.disabled = false; b.textContent = t;
+  });
+
+  (async () => {
+    if (!(ls('bayan-user-rt') || ls('bayan-admin-rt')))
+      return gate(`<h2>${L('Аввал сайтга киринг', 'Сначала войдите на сайт', 'Sign in first')}</h2><p class="mut">${L('Бу саҳифа фақат тизимга кирган ходимлар учун. Асосий сайтда кириб, шу саҳифани қайта очинг.', 'Эта страница только для вошедших сотрудников. Войдите на основном сайте и откройте страницу снова.', 'This page is for signed-in staff only. Sign in on the main site and open this page again.')}</p><p><a class="btn p" href="./">${L('Асосий сайтга ўтиш', 'Перейти на основной сайт', 'Go to the main site')}</a></p>`);
+    // The site catalogue (built-in list and barcodes the admin added) and this browser's saved MXIK checks.
+    try { const c = await fetch('catalog.json', { cache: 'no-cache' }).then(r => r.json()); (c.catalog || []).forEach(r => cat.add(String(r[0]))); } catch {}
+    try { Object.keys(ls('bayan-cat-extra') || {}).forEach(g => cat.add(g)); } catch {}
+    try { const t = await token(); const r = t && await fetch(`${DB}/settings/catalog.json?shallow=true&auth=${encodeURIComponent(t)}`); if (r && r.ok) Object.keys(await r.json() || {}).forEach(g => cat.add(g)); } catch {}
+    try { for (const [g, r] of ls('bayan-ikpu-results') || []) mx.set(String(g), r.state); } catch {}
+    try {
+      await load();
+      $('tabs').hidden = false;
+      const h = { '#c': 'tC', '#s': 'tS', '#d': 'tD' }[location.hash] || 'tP'; show(h);
+    } catch (e) {
+      if (e.status === 401) gate(`<h2>${L('Қайта кириш керак', 'Нужно войти заново', 'Please sign in again')}</h2><p class="mut">${L('Кириш муддати тугаган. Асосий сайтда қайта киринг.', 'Срок входа истёк. Войдите на основном сайте заново.', 'Your sign-in has expired. Sign in again on the main site.')}</p><p><a class="btn p" href="./">${L('Асосий сайтга ўтиш', 'Перейти на основной сайт', 'Go to the main site')}</a></p>`, true);
+      else if (e.status === 403) gate(`<h2>${L('Сизга рухсат берилмаган', 'У вас нет доступа', 'You have no access')}</h2><p class="mut">${L('Asl Belgisi саҳифасини фақат администратор ва у белгилаган ходимлар кўради. Рухсат учун администраторга мурожаат қилинг.', 'Страницу Asl Belgisi видят только администратор и отмеченные им сотрудники. Обратитесь к администратору.', 'Only the administrator and the staff they tick can see the Asl Belgisi page. Ask the administrator for access.')}</p>`, true);
+      else if (e.status === 404) gate(`<h2>${L('Маълумот ҳали тайёр эмас', 'Данные ещё не готовы', 'The data is not ready yet')}</h2><p class="mut">${L('Сервер Asl Belgisi’дан маълумотни биринчи марта юкламоқда. Бир неча дақиқадан кейин саҳифани янгиланг.', 'Сервер впервые загружает данные из Asl Belgisi. Обновите страницу через несколько минут.', 'The server is loading the data from Asl Belgisi for the first time. Reload the page in a few minutes.')}</p>`);
+      else gate(`<h2>${L('Серверга уланиб бўлмади', 'Не удалось связаться с сервером', 'The server could not be reached')}</h2><p class="mut">${L('Интернет алоқасини текшириб, саҳифани янгиланг.', 'Проверьте интернет и обновите страницу.', 'Check the connection and reload the page.')}</p>`, true);
+    }
+  })();
+}
+</script>
+</body>
+</html>
