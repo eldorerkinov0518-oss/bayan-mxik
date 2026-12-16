@@ -355,27 +355,28 @@ dialog::backdrop { background: rgba(15,27,45,.45); }
   });
   cDraw();
 
-  // Who sees this page: the admin, and the staff the admin ticks here (aslUsers/<uid> in the shared database).
+  // Who sees this page: the admin, and only the staff the admin ticks (here or in the admin panel of the main site):
+  // settings/aslUsers/<uid> in the shared database, which only the admin can write.
   const ADMIN = !!ls('bayan-admin-rt');
   const fdb = async (p, method = 'GET', body) => { const t = await token(); const r = await fetch(`${DB}/${p}.json?auth=${encodeURIComponent(t || '')}`, body === undefined ? { method } : { method, body: JSON.stringify(body) });
     if (!r.ok) { const e = new Error('db'); e.status = r.status; throw e; } return r.json(); };
   $('staff').textContent = L('👥 Ходимлар', '👥 Сотрудники', '👥 Staff'); $('staff').hidden = !ADMIN;
   $('staff').addEventListener('click', async () => {
-    $('dHead').innerHTML = `<b style="font-size:15px">👥 ${L('Asl Belgisi саҳифасини кўрадиган ходимлар', 'Сотрудники, которым видна страница Asl Belgisi', 'Staff who may see the Asl Belgisi page')}</b><div class="mut">${L('Белгиланган ходимда асосий сайтда «🏷 Asl Belgisi» тугмаси чиқади. Администратор саҳифани доим кўради.', 'У отмеченного сотрудника на основном сайте появится кнопка «🏷 Asl Belgisi». Администратор видит страницу всегда.', 'A ticked person gets the «🏷 Asl Belgisi» button on the main site. The administrator always sees the page.')}</div>`;
+    $('dHead').innerHTML = `<b style="font-size:15px">👥 ${L('Asl Belgisi саҳифасини кўрадиган ходимлар', 'Сотрудники, которым видна страница Asl Belgisi', 'Staff who may see the Asl Belgisi page')}</b><div class="mut">${L('Маълумотлар фақат шу ерда белгиланган ходимларга очилади: уларда асосий сайтда «🏷 Asl Belgisi» тугмаси чиқади. Администратор саҳифани доим кўради.', 'Данные открыты только отмеченным здесь сотрудникам: у них на основном сайте появляется кнопка «🏷 Asl Belgisi». Администратор видит страницу всегда.', 'The data opens only to the staff ticked here: they get the «🏷 Asl Belgisi» button on the main site. The administrator always sees the page.')}</div>`;
     $('dBody').innerHTML = `<p class="mut">${L('Юкланмоқда…', 'Загрузка…', 'Loading…')}</p>`; dlg.showModal();
     try {
-      const [u, a] = await Promise.all([fdb('users'), fdb('aslUsers')]);
+      const [u, a] = await Promise.all([fdb('users'), fdb('settings/aslUsers')]);
       const list = Object.entries(u || {}).filter(([, v]) => v && typeof v === 'object').sort((x, y) => String(x[1].name).localeCompare(String(y[1].name)));
       $('dBody').innerHTML = list.map(([id, v]) => `<label class="kv" style="justify-content:flex-start;cursor:pointer"><input type="checkbox" data-u="${esc(id)}"${a && a[id] === true ? ' checked' : ''}> <b style="text-align:left">${esc(v.name || '—')}</b> <span>${esc(v.email || '')}</span></label>`).join('')
         || `<p class="mut">${L('Ҳали рўйхатдан ўтган ходим йўқ.', 'Зарегистрированных сотрудников пока нет.', 'No staff have registered yet.')}</p>`;
     } catch {
-      $('dBody').innerHTML = `<p>${L('Ходимлар рўйхатини ўқиб бўлмади. Firebase’да янги қоидаларни (firebase-rules.json) Publish қилинг.', 'Не удалось прочитать список сотрудников. Опубликуйте новые правила Firebase (firebase-rules.json).', 'The staff list could not be read. Publish the new Firebase rules (firebase-rules.json).')}</p>`;
+      $('dBody').innerHTML = `<p>${L('Ходимлар рўйхатини ўқиб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', 'Не удалось прочитать список сотрудников. Проверьте интернет и повторите попытку.', 'The staff list could not be read. Check the connection and try again.')}</p>`;
     }
   });
   $('dBody').addEventListener('change', async e => {
     const c = e.target.closest('[data-u]'); if (!c) return;
     c.disabled = true;
-    try { await fdb(`aslUsers/${c.dataset.u}`, c.checked ? 'PUT' : 'DELETE', c.checked ? true : undefined); }
+    try { await fdb(`settings/aslUsers/${c.dataset.u}`, c.checked ? 'PUT' : 'DELETE', c.checked ? true : undefined); }
     catch { c.checked = !c.checked; }
     c.disabled = false;
   });

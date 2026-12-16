@@ -1492,7 +1492,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
     </div>
     <div class="invbar"><button type="button" class="invbtn" id="invbtn" hidden>📦 Инвентаризация <small class="invtr">Хатлов · Inventory</small></button> <button type="button" class="invbtn" id="chkbtn" hidden>✅ Серия текшируви <small class="invtr">Проверка серии · Series check</small></button> <button type="button" class="invbtn" id="invadmbtn" hidden></button> <a class="invbtn" id="aslbtn" href="asl.html" hidden data-noi18n>🏷 Asl Belgisi</a></div>
     <div class="invadm" id="invadm" hidden>
-      <div class="atabs" role="tablist"><button type="button" data-tab="admO" class="on">📊 Умумий</button><button type="button" data-tab="admA">📦 Хатлов ва базалар</button><button type="button" data-tab="admB">🌐 Сайт ва чат</button><button type="button" data-tab="admC">👥 Фойдаланувчилар</button><button type="button" data-tab="admK">🧾 Каталог</button></div>
+      <div class="atabs" role="tablist"><button type="button" data-tab="admO" class="on">📊 Умумий</button><button type="button" data-tab="admA">📦 Хатлов ва базалар</button><button type="button" data-tab="admB">🌐 Сайт ва чат</button><button type="button" data-tab="admC">👥 Фойдаланувчилар</button><button type="button" data-tab="admK">🧾 Каталог</button><button type="button" data-tab="admS">🏷 Asl Belgisi</button></div>
       <div class="apane" id="admO"></div>
       <div class="apane" id="admA" hidden></div>
       <div class="apane admsite" id="admB" hidden>
@@ -1506,6 +1506,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
       </div>
       <div class="apane" id="admC" hidden></div>
       <div class="apane" id="admK" hidden data-noi18n></div>
+      <div class="apane" id="admS" hidden></div>
     </div>
     <div class="inv chk" id="chk" hidden></div>
     <div class="inv" id="inv" hidden>
@@ -1560,7 +1561,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v16.12-1430</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v16.12-1450</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -5143,6 +5144,19 @@ document.addEventListener('click', e => {
       + `<label><span>${esc(L('Битта қутидаги қадоқлар сони', 'Упаковок в коробке', 'Packs per box'))}</span><input name="cap" type="number" min="1" step="1" inputmode="numeric" placeholder="132"></label>`
       + `<div class="w"><button type="submit" class="go">➕ ${esc(L('Базага қўшиш', 'Добавить в базу', 'Add to the base'))}</button></div></form>`;
     ibList();
+    // «🏷 Asl Belgisi» tab: the only place that opens the Asl Belgisi page to somebody besides the admin.
+    // The list is kept in settings/aslUsers (only the admin can write settings).
+    const admS = document.getElementById('admS');
+    let asl = {}, aerr = '';
+    try { asl = await db('settings/aslUsers') || {}; } catch (e) { aerr = e.status ? L('Рўйхатни ўқиб бўлмади.', 'Не удалось прочитать список.', 'The list could not be read.') : L('Интернет алоқаси йўқ.', 'Нет связи с интернетом.', 'No internet connection.'); }
+    const an = ul.filter(([id]) => asl[id] === true).length;
+    admS.innerHTML = (err || aerr ? `<p class="er">${esc(aerr || err)}</p>` : '')
+      + `<h4>🏷 ${esc(L('Asl Belgisi маълумотларини кўрадиган ходимлар', 'Кому открыты данные Asl Belgisi', 'Staff who may see the Asl Belgisi data'))}</h4>`
+      + `<p class="s">${esc(L('Сайтда ҳар ким рўйхатдан ўта олади, шунинг учун Asl Belgisi маълумотлари (маҳсулотлар, кодлар, ҳужжатлар) фақат шу ерда белгиланган ходимларга очилади. Белгиланган ходимда «🏷 Asl Belgisi» тугмаси чиқади, белги олиб ташланса, тугма ва саҳифа ёпилади. Админ уларни доим кўради.', 'Зарегистрироваться на сайте может любой, поэтому данные Asl Belgisi (товары, коды, документы) открыты только отмеченным здесь сотрудникам. У отмеченного сотрудника появляется кнопка «🏷 Asl Belgisi»; если снять отметку, кнопка и страница закрываются. Администратор видит их всегда.', 'Anyone can sign up on the site, so the Asl Belgisi data (products, codes, documents) opens only to the staff ticked here. A ticked person gets the «🏷 Asl Belgisi» button; untick and the button and the page close. The admin always sees them.'))}</p>`
+      + `<p class="s"><b>${esc(L(`Ҳозир ${an} та ходимга очиқ`, `Сейчас открыто для ${an} сотрудников`, `Open to ${an} staff now`))}</b></p>`
+      + `<div class="ul">${ul.map(([id, u]) => `<label><input type="checkbox" data-au="${esc(id)}"${asl[id] === true ? ' checked' : ''}> <b>${esc(u.name || '—')}</b> <small>${esc(u.email || '')}</small></label>`).join('')
+        || `<p class="s">${esc(L('Ҳали рўйхатдан ўтган ходим йўқ.', 'Зарегистрированных сотрудников пока нет.', 'No staff have registered yet.'))}</p>`}</div>`
+      + `<div class="bt"><a class="invbtn" href="asl.html" target="_blank" rel="noopener">🏷 ${esc(L('Asl Belgisi саҳифасини очиш', 'Открыть страницу Asl Belgisi', 'Open the Asl Belgisi page'))}</a></div>`;
   };
   const codeOf = v => cellText(v).trim().replace(/^"|"$/g, '').replace(/^\](?:d2|C1|Q3|e0)/, '').replace(/<GS>|\\x1d|\\u001d/gi, '\x1d').replace(/\((\d{2,4})\)/g, '$1');
   const readCodes = async f => {
@@ -5163,6 +5177,16 @@ document.addEventListener('click', e => {
   };
   admBtn.addEventListener('click', () => { admEl.hidden = !admEl.hidden; admBtn.classList.toggle('on', !admEl.hidden); if (!admEl.hidden) { drawAdm(); if (!document.getElementById('admO').hidden) drawOver(); } });
   admEl.addEventListener('change', async e => {
+    const a = e.target.closest('[data-au]');
+    if (a) {
+      a.disabled = true;
+      try { await db(`settings/aslUsers/${a.dataset.au}`, a.checked ? 'PUT' : 'DELETE', a.checked ? true : undefined); }
+      catch { a.checked = !a.checked; alert(L('Сақлаб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', 'Не удалось сохранить. Проверьте интернет и повторите попытку.', 'Could not save. Check the connection and try again.')); }
+      a.disabled = false;
+      const n = admEl.querySelectorAll('[data-au]:checked').length, b = a.closest('.apane').querySelector('p.s b');
+      if (b) b.textContent = L(`Ҳозир ${n} та ходимга очиқ`, `Сейчас открыто для ${n} сотрудников`, `Open to ${n} staff now`);
+      return;
+    }
     const c = e.target.closest('[data-u]'); if (!c) return;
     c.disabled = true;
     try { await db(`invUsers/${c.dataset.u}`, c.checked ? 'PUT' : 'DELETE', c.checked ? true : undefined); }
@@ -5388,16 +5412,14 @@ document.addEventListener('click', e => {
     draw();
   });
   new MutationObserver(showBtn).observe(invBtn, { attributes: true, attributeFilter: ['hidden'] });
-  // «🏷 Asl Belgisi» opens the separate page (asl.html): for the admin, the staff the admin ticked there (aslUsers)
-  // and the staff already trusted with the inventory (invUsers) or the series check (chkUsers).
+  // «🏷 Asl Belgisi» opens the separate page (asl.html): only for the admin and the people the admin ticked himself
+  // in the admin panel (settings/aslUsers/<uid>). Anyone can sign up on the site, so no other list opens it.
   {
     const ab = document.getElementById('aslbtn');
     const set = v => { ab.hidden = !v; try { localStorage.setItem('bayan-asl-ok', v ? '1' : ''); } catch {} };
     ab.hidden = !(ADM() || localStorage.getItem('bayan-asl-ok') === '1');
     (async () => { if (ADM()) return set(true); try { await myUid(); if (!uid) return set(false);
-      // A list whose rule is not published yet answers "denied": that only means "not in this list".
-      const has = async n => { try { const v = await db(`${n}/${uid}`); return v === true || (n === 'chkUsers' && v === 'lead'); } catch (e) { if (e.status) return false; throw e; } };
-      set(await has('aslUsers') || await has('invUsers') || await has('chkUsers')); } catch (e) { if (e.status) set(false); } })();
+      set((await db(`settings/aslUsers/${uid}`)) === true); } catch (e) { if (e.status) set(false); } })();
   }
 
   let ac = null;
