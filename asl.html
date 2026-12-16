@@ -1030,11 +1030,14 @@ nav button i { font-style: normal; margin-right: 5px; }
     const core = g13(gtin).replace(/^0+/, ''), strip = c => c.replace(/^0+/, '');
     const exact = l => (l || []).filter(i => String(i.internationalCode ?? '').split(/[^0-9]+/).some(c => c && strip(c) === core));
     for (const v of [...new Set([core, core.padStart(13, '0'), core.padStart(14, '0')])]) {
-      const it = exact((await tas('/mxik/search/by-params', { gtin: v, page: 0, size: 20, lang: 'uz' }))?.data?.content);
+      const c = (await tas('/mxik/search/by-params', { gtin: v, page: 0, size: 20, lang: 'uz' }))?.data?.content;
+      if (!Array.isArray(c)) throw new Error('tasnif: no list');   // a busy tasnif's empty answer is an error, not «no»
+      const it = exact(c);
       if (it.length) return it;
     }
     const es = await tas('/elasticsearch/search', { search: core, page: 0, size: 20, lang: 'uz' });
-    return exact(Array.isArray(es?.data) ? es.data : []);
+    if (!Array.isArray(es?.data)) throw new Error('tasnif: no list');
+    return exact(es.data);
   };
   const MXLS = 'bayan-asl-mx', MXAGE = 12 * 3600e3;
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -1056,7 +1059,9 @@ nav button i { font-style: normal; margin-right: 5px; }
       while (todo.length) {
         const g = todo.shift();
         try {
-          const it = await tasFind(g), st = it.length ? 'yes' : 'no', code = it.length ? String(it[0].mxikCode || '') : '';
+          let it = await tasFind(g);
+          if (!it.length && mx.get(g) === 'yes') { await new Promise(r => setTimeout(r, 2000)); it = await tasFind(g); }   // a «yes» turning empty is asked once more
+          const st = it.length ? 'yes' : 'no', code = it.length ? String(it[0].mxikCode || '') : '';
           mx.set(g, st); mxt.set(g, it.filter(i => i.mxikCode).map(i => ({ code: String(i.mxikCode), name: i.mxikName || i.name || '' })));
           mine[g] = [st, code, Date.now()]; share[g] = { state: st, ...(code ? { code } : {}), t: new Date().toISOString().slice(0, 10) };
         } catch { fail++; }
