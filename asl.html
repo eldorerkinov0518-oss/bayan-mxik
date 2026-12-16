@@ -352,9 +352,9 @@ nav button i { font-style: normal; margin-right: 5px; }
     $('tb').innerHTML = R.slice(0, 1500).map(p => { const st = ST[p.status] || [p.status || '', 'gy'];
       return `<tr data-g="${esc(p.gtin)}"><td class="mono">${esc(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${an(altOf(p))}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
       || `<tr><td colspan="${COLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
-    $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устунидаги код шу браузерда асосий сайтда ўтказилган Тасниф текширувидан олинади; «${INV}» белгиси турган код корхона ҳисоб-фактураларидан олинган.`,
-      `Показано: ${R.length}. Код в столбце «${CODE}» берётся из проверки Тасниф, выполненной на основном сайте в этом браузере; код с пометкой «${INV}» взят из счетов-фактур компании.`,
-      `Shown: ${R.length}. The ${CODE} code comes from the Tasnif check made on the main site in this browser; a code marked “${INV}” comes from the company’s invoices.`);
+    $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устунидаги код Тасниф текширувидан олинади (MXIK ariza дастурида ёки шу браузерда асосий сайтда ўтказилган); «${INV}» белгиси турган код корхона ҳисоб-фактураларидан олинган.`,
+      `Показано: ${R.length}. Код в столбце «${CODE}» берётся из проверки Тасниф (в программе MXIK ariza или на основном сайте в этом браузере); код с пометкой «${INV}» взят из счетов-фактур компании.`,
+      `Shown: ${R.length}. The ${CODE} code comes from the Tasnif check (in the MXIK ariza program or on the main site in this browser); a code marked “${INV}” comes from the company’s invoices.`);
   };
   const info = () => {
     const parts = [];
@@ -1014,6 +1014,19 @@ nav button i { font-style: normal; margin-right: 5px; }
     api('mxik.json').then(d => { mxi = d && d.mxik || {}; draw(); }).catch(() => {});
     // Applications sent from the MXIK ariza program; optional, the page works without them.
     fdb('mxikApps').then(d => { apps = d && typeof d === 'object' ? d : {}; draw(); }).catch(() => {});
+    // Tasnif answers the MXIK ariza program saved for everyone (mxikCheck/<barcode>), so the «no code» list
+    // is the same in every browser. A code found here or by the program always wins over an older «no».
+    fdb('mxikCheck').then(d => {
+      for (const [g, r] of Object.entries(d && typeof d === 'object' ? d : {})) {
+        if (!r || (r.state !== 'yes' && r.state !== 'no')) continue;
+        const mine = mx.get(g);
+        if (mine === 'yes' && r.state === 'no') continue;
+        mx.set(g, r.state);
+        if (r.state === 'yes' && r.code) mxt.set(g, [{ code: String(r.code), name: '' }]);
+        else if (r.state === 'no') mxt.set(g, []);
+      }
+      draw();
+    }).catch(() => {});
   };
   $('refresh').addEventListener('click', async () => {
     const b = $('refresh'), t = b.textContent; b.disabled = true; b.textContent = L('Янгиланмоқда…', 'Обновляется…', 'Updating…');
