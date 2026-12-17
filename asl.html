@@ -18,7 +18,7 @@ header .sp { flex: 1; }
 header a, header button { color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: 6px 13px; font: 600 13px var(--font); text-decoration: none; cursor: pointer; }
 header button.on { background: #fff; color: var(--b1); }
 nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
-nav button, .chip { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 7px 14px; font: 600 13px var(--font); cursor: pointer; }
+nav button, nav a.tl, .chip { text-decoration: none; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 7px 14px; font: 600 13px var(--font); cursor: pointer; }
 nav button.on, .chip.on { background: var(--b1); border-color: var(--b1); color: #fff; }
 main { padding: 16px 20px 40px; max-width: 1500px; margin: 0 auto; }
 h2 { font-size: 17px; margin: 0 0 2px; }
@@ -113,7 +113,7 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
 .mxk .big { font: 700 19px ui-monospace, Consolas, monospace; letter-spacing: .6px; } .mxk .row { gap: 8px; } .mxk p { margin: 4px 0 0; font-size: 13px; }
 [hidden] { display: none !important; }
 @media (max-width: 900px) { .kp, #kp { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
-nav button i { font-style: normal; margin-right: 5px; }
+nav button i, nav a.tl i { font-style: normal; margin-right: 5px; } nav a.tl { margin-left: auto; }
 /* ---- phone: two-row head, tabs at the bottom, cards instead of wide tables, windows over the whole screen ---- */
 @media (max-width: 700px) {
   header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 9px 12px 10px; }
@@ -121,10 +121,10 @@ nav button i { font-style: normal; margin-right: 5px; }
   header .sp { display: none; } #back { grid-area: 1 / 2; } #langs { grid-area: 2 / 1; display: flex; gap: 6px; } #staff { grid-area: 2 / 2; }
   header a, header button { padding: 7px 13px; }
   nav { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 20; flex-wrap: nowrap; gap: 4px; padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 0px)); border-bottom: 0; border-top: 1px solid #c5cfe0; box-shadow: 0 -4px 16px rgba(15, 27, 45, .1); }
-  nav button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0 4px; border: 0; border-radius: 12px; background: transparent; font-size: 11.5px; }
-  nav button i { margin: 0; font-size: 19px; line-height: 1.2; } nav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  nav button, nav a.tl { margin-left: 0; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0 4px; border: 0; border-radius: 12px; background: transparent; font-size: 11.5px; }
+  nav button i, nav a.tl i { margin: 0; font-size: 19px; line-height: 1.2; } nav button span, nav a.tl span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   nav button.on { background: #e9e4fb; color: var(--b1); }
-  @media (max-width: 335px) { nav button { font-size: 10.5px; } }
+  @media (max-width: 335px) { nav button, nav a.tl { font-size: 10.5px; } }
   main { padding: 12px 12px calc(86px + env(safe-area-inset-bottom, 0px)); }
   h2 { font-size: 16.5px; }
   /* buttons, tiles and filters: one row each, moved sideways with a finger */
@@ -287,7 +287,9 @@ nav button i { font-style: normal; margin-right: 5px; }
   const TABS = [['tP', L('📦 Маҳсулотлар', '📦 Товары', '📦 Products')], ['tC', L('🔎 Кодлар', '🔎 Коды', '🔎 Codes')],
     ['tS', L('📊 Сериялар', '📊 Серии', '📊 Batches')], ['tD', L('📄 Ҳужжатлар', '📄 Документы', '📄 Documents')]];
   const show = id => { TABS.forEach(([t]) => { $(t).hidden = t !== id; }); if (id === 'tC' && !matchMedia('(pointer: coarse)').matches) setTimeout(() => $('cq').focus(), 0); if (id === 'tS' || id === 'tD') dsLoad(); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id)); try { history.replaceState(null, '', '#' + id.slice(1).toLowerCase()); } catch {} };
-  $('tabs').innerHTML = TABS.map(([t, n]) => { const k = n.indexOf(' '); return `<button type="button" data-t="${t}"><i>${n.slice(0, k)}</i><span>${n.slice(k + 1)}</span></button>`; }).join('');
+  $('tabs').innerHTML = TABS.map(([t, n]) => { const k = n.indexOf(' '); return `<button type="button" data-t="${t}"><i>${n.slice(0, k)}</i><span>${n.slice(k + 1)}</span></button>`; }).join('')
+    // The warehouse (shelves, samples, defects, certificates) lives on the main site; this tab opens it there (Alex, 2026-12-17).
+    + `<a class="tl" href="./?open=wh"><i>🏬</i><span>${L('Омбор', 'Склад', 'Warehouse')}</span></a>`;
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show(b.dataset.t); if (matchMedia('(max-width: 700px)').matches) scrollTo(0, 0); });   // on a phone a tab opens from its top
 
   // ---- Products ----
@@ -905,7 +907,15 @@ nav button i { font-style: normal; margin-right: 5px; }
     } else {
       const rows = (o.codes || []).map(c => [c.code, (CPK[c.pack] || c.pack || '') + (c.n ? ' · ' + L(`${num(c.n)} та қадоқ`, `упаковок: ${num(c.n)}`, `${num(c.n)} packs`) : ''), cst(c.status)[0], c.parent || '', c.pack && c.pack !== 'UNIT']);
       const by = Object.entries(o.by || {}).map(([p, m]) => `${CPK[p] || p}: ` + Object.entries(m).map(([st, n]) => `${cst(st)[0]} ${num(n)}`).join(', ')).join('; ');
-      clShow(box, { title: L(`Ҳозир корхонада турган кодлар (Asl Belgisi бўйича): ${num(o.count)} та`, `Коды, которые сейчас у компании (по Asl Belgisi): ${num(o.count)}`, `Codes the company holds now (per Asl Belgisi): ${num(o.count)}`),
+      // Counted in packs (Alex, 2026-12-17: «7 333» added 120 box codes to 7 213 pack codes): packs, then how many sit in boxes.
+      const isPk = p => !p || p === 'UNIT';
+      let pk = 0, bx = 0;
+      for (const [p, m] of Object.entries(o.by || {})) { const n = Object.values(m || {}).reduce((s, v) => s + (+v || 0), 0); if (isPk(p)) pk += n; else bx += n; }
+      if (!o.by) for (const c of o.codes || []) { if (isPk(c.pack)) pk++; else bx++; }
+      const inBx = (o.codes || []).filter(c => isPk(c.pack) && c.parent).length;
+      const split = !bx ? '' : o.capped ? L(`, ${num(bx)} та қути`, `, коробов ${num(bx)}`, `, ${num(bx)} boxes`)
+        : L(` (${num(bx)} та қутида ${num(inBx)} та, донали ${num(pk - inBx)} та)`, ` (в ${num(bx)} коробах ${num(inBx)}, поштучно ${num(pk - inBx)})`, ` (${num(inBx)} in ${num(bx)} boxes, ${num(pk - inBx)} loose)`);
+      clShow(box, { title: L(`Ҳозир корхонада турган қадоқлар (Asl Belgisi бўйича): ${num(pk)} та`, `Упаковки, которые сейчас у компании (по Asl Belgisi): ${num(pk)}`, `Packs the company holds now (per Asl Belgisi): ${num(pk)}`) + split,
         note: by + (by ? '. ' : '') + (o.asked ? L(`Қўлланган ${num(o.asked)} та коддан ${num(o.gone)} таси бошқа эгага ўтган. `, `Из ${num(o.asked)} нанесённых кодов ${num(o.gone)} перешли к другому владельцу. `, `Of ${num(o.asked)} codes applied, ${num(o.gone)} have passed to another owner. `) : '') + L(`Рўйхат ${dmyhm(o.at)} ҳолатига.`, `Список по состоянию на ${dmyhm(o.at)}.`, `The list is as of ${dmyhm(o.at)}.`) + cut,
         file: f('qoldiq-kodlar'), head: [L('Код', 'Код', 'Code'), L('Тури', 'Тип', 'Kind'), L('Ҳолати', 'Статус', 'Status'), L('Қайси қутида (транспорт коди)', 'В каком коробе (транспортный код)', 'In box (transport code)')],
         box: c => c[4],
