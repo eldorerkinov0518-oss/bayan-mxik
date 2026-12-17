@@ -947,12 +947,12 @@ nav small { display: none; }
       let c = null;
       try { for (let t = 0; t < 15; t++) { c = await api(`doccodes/${encodeURIComponent(v.id)}.json`); if (!c.boxesPending || !alive()) break; await wait(800); } } catch { c = null; }
       if (!alive()) return;
-      const o = { v, read: !!c, codes: 0, ok: 0, other: 0, dup: 0, capped: !!c?.capped, list: [] };
+      const o = { v, read: !!c, codes: 0, ok: 0, other: 0, dup: 0, capped: !!c?.capped, list: [], mine: [] };
       for (const g of c?.groups || []) {
         if (serK(g.series) !== K || (g.gtin && g.gtin !== r.gtin)) continue;
         for (const p of g.packs || []) { o.codes++; const was = sent.get(p);
           if (was !== undefined) { o.dup++; o.list.push([p, 'dup', i, was]); }
-          else { sent.set(p, i); if (A.has(p)) o.ok++; else { o.other++; o.list.push([p, 'other', i]); } } }
+          else { sent.set(p, i); if (A.has(p)) { o.ok++; o.mine.push(p); } else { o.other++; o.list.push([p, 'other', i]); } } }
       }
       o.nocode = Math.max(0, (+v.n || 0) - o.codes);
       out.push(o);
@@ -984,10 +984,32 @@ nav small { display: none; }
       + T(0, on, L('Бошқа сериянинг коди', 'Коды другой серии', 'Codes of another batch'), on ? 'warn' : '')
       + T(0, nc, L('Кодсиз ёзилган қадоқ', 'Упаковок без кодов', 'Packs with no code'), nc ? 'warn' : '') + '</div>'
       + `<div class="note" style="margin:6px 0 10px">${why.map(t => `<p style="margin:4px 0">• ${esc(t)}</p>`).join('')}</div>`
-      + `<div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Рақами', 'Номер', 'Number')}</th><th>${L('Харидор', 'Покупатель', 'Buyer')}</th><th class="r">${L('Қадоқ', 'Упаковок', 'Packs')}</th><th class="r">${L('Коди бор', 'С кодом', 'With a code')}</th><th class="r">${L('Шу серия', 'Этой серии', 'This batch')}</th><th class="r">${L('Такрорий', 'Повторно', 'Again')}</th><th class="r">${L('Бошқа серия', 'Другой серии', 'Other batch')}</th><th class="r">${L('Кодсиз', 'Без кода', 'No code')}</th></tr></thead><tbody>`
+      + `<div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Рақами', 'Номер', 'Number')}</th><th>${L('Харидор', 'Покупатель', 'Buyer')}</th><th class="r">${L('Қадоқ', 'Упаковок', 'Packs')}</th><th class="r">${L('Коди бор', 'С кодом', 'With a code')}</th><th class="r">${L('Шу серия', 'Этой серии', 'This batch')}</th><th class="r">${L('Такрорий', 'Повторно', 'Again')}</th><th class="r">${L('Бошқа серия', 'Другой серии', 'Other batch')}</th><th class="r">${L('Кодсиз', 'Без кода', 'No code')}</th><th class="r" title="${esc(L('Фактурадаги кодлар Asl Belgisi’да ҳали корхона номида: харидор фактурани қабул қилмаган', 'Коды счёта-фактуры в Asl Belgisi ещё числятся за компанией: покупатель не принял счёт', 'The codes are still the company’s in Asl Belgisi: the buyer has not accepted the invoice'))}">${L('Ҳали бизда', 'Ещё у нас', 'Still ours')}</th></tr></thead><tbody>`
       + out.map(o => { const b = (v, w) => v ? `<span class="b ${w}">${esc(num(v))}</span>` : '<span class="mut">0</span>';
-        return `<tr data-d="${esc(o.v.id)}" class="lk"><td>${esc(dmy(o.v.date))}</td><td class="mono">${esc(o.v.no || '')}</td><td>${esc(o.v.buyer || '')}${o.read ? '' : ` <span class="tag bad">${L('ўқилмади', 'не прочитан', 'not read')}</span>`}</td><td class="r">${esc(num(o.v.n))}</td><td class="r">${esc(num(o.codes))}${o.capped ? ' ⚠' : ''}</td><td class="r">${esc(num(o.ok))}</td><td class="r">${b(o.dup, 'rd')}</td><td class="r">${b(o.other, 'or')}</td><td class="r">${b(o.nocode, 'rd')}</td></tr>`; }).join('')
-      + '</tbody></table></div><div id="bcDl"></div>';
+        return `<tr data-d="${esc(o.v.id)}" class="lk"><td>${esc(dmy(o.v.date))}</td><td class="mono">${esc(o.v.no || '')}</td><td>${esc(o.v.buyer || '')}${o.read ? '' : ` <span class="tag bad">${L('ўқилмади', 'не прочитан', 'not read')}</span>`}</td><td class="r">${esc(num(o.v.n))}</td><td class="r">${esc(num(o.codes))}${o.capped ? ' ⚠' : ''}</td><td class="r">${esc(num(o.ok))}</td><td class="r">${b(o.dup, 'rd')}</td><td class="r">${b(o.other, 'or')}</td><td class="r">${b(o.nocode, 'rd')}</td><td class="r" data-pend="${out.indexOf(o)}"><span class="mut">?</span></td></tr>`; }).join('')
+      + `</tbody></table></div><div class="row" style="margin:8px 0;align-items:center"><button type="button" class="btn" id="bcPend">📭 ${L('Қабул қилинмаган фактураларни топиш', 'Найти непринятые счета-фактуры', 'Find invoices not accepted')}</button><span class="mut" id="bcPendMsg">${L('Харидор фактурани қабул қилмагунча кодлар Asl Belgisi’да бизнинг номимизда туради. Тугма ҳар бир фактуранинг ҳали бизда турган кодларини санайди (бир неча дақиқа олиши мумкин).', 'Пока покупатель не принял счёт-фактуру, коды в Asl Belgisi числятся за нами. Кнопка посчитает такие коды по каждому счёту (может занять несколько минут).', 'Until the buyer accepts an invoice its codes stay ours in Asl Belgisi. The button counts them per invoice (it can take a few minutes).')}</span></div><div id="bcPendL"></div><div id="bcDl"></div>`;
+    // invoices the buyer has not accepted yet: their codes are still the company's (Alex, 2026-12-17: «клиент қабул қилмагунча кодлар ўтмайди»)
+    $('bcPend').addEventListener('click', async () => {
+      const msg = $('bcPendMsg'), btn = $('bcPend'), nk = c => { c = String(c || ''); return c.startsWith('01') ? c.slice(0, 31) : c; };
+      btn.disabled = true; let ow; const until2 = Date.now() + 10 * 60e3;
+      try {
+        for (;;) { ow = await api('owned', { method: 'POST', body: JSON.stringify({ gtin: r.gtin, series: r.series }) });
+          if (!document.body.contains(msg)) return; if (!ow.pending || Date.now() > until2) break;
+          msg.textContent = '⏳ ' + (ow.total ? L(`Asl Belgisi’дан кодларнинг ҳозирги эгаси сўралмоқда: ${num(ow.done)} / ${num(ow.total)}…`, `Запрашивается текущий владелец кодов: ${num(ow.done)} / ${num(ow.total)}…`, `Asking Asl Belgisi for the present owner: ${num(ow.done)} / ${num(ow.total)}…`) : L('Asl Belgisi рўйхатни тайёрламоқда…', 'Asl Belgisi готовит список…', 'Asl Belgisi is preparing the list…'));
+          await wait(ow.total ? 600 : 5000); }
+      } catch { msg.textContent = L('Asl Belgisi’дан жавоб олиб бўлмади. Бироздан кейин қайта уриниб кўринг.', 'Не удалось получить ответ Asl Belgisi. Повторите позже.', 'No answer from Asl Belgisi. Try again later.'); btn.disabled = false; return; }
+      if (ow.pending) { msg.textContent = L('Рўйхат ҳали тайёр эмас: бир неча дақиқадан кейин қайта босинг.', 'Список ещё не готов: нажмите снова через несколько минут.', 'Not ready yet: press again in a few minutes.'); btn.disabled = false; return; }
+      const mine = new Set((ow.codes || []).filter(c => !c.pack || c.pack === 'UNIT').map(c => nk(c.code))), hit = [];
+      out.forEach((o, i) => { const n = o.mine.filter(p => mine.has(nk(p))).length, td = box.querySelector(`[data-pend="${i}"]`);
+        if (td) td.innerHTML = n ? `<span class="b rd">${esc(num(n))}</span>` : '<span class="mut">0</span>';
+        if (n) hit.push([o, n]); });
+      btn.disabled = false;
+      msg.textContent = !hit.length ? L('Ҳамма фактураларнинг кодлари харидорларга ўтган: қабул қилинмаган фактура йўқ.', 'Коды всех счетов-фактур перешли к покупателям: непринятых счетов нет.', 'Every invoice’s codes have passed to the buyers: none is pending.')
+        : L(`${hit.length} та фактуранинг кодлари ҳали бизда: харидор қабул қилмаган ёки қайтарган.`, `У ${hit.length} счетов-фактур коды ещё у нас: покупатель не принял или вернул.`, `${hit.length} invoices still have codes with us: not accepted, or returned.`)
+          + (r.back ? ' ' + L('Бу серияда қайтариш бор: қайтарилган кодлар ҳам бизда кўринади.', 'В этой серии есть возврат: возвращённые коды тоже числятся за нами.', 'This batch has returns: returned codes show as ours too.') : '');
+      if (hit.length) $('bcPendL').innerHTML = `<div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Рақами', 'Номер', 'Number')}</th><th>${L('Харидор', 'Покупатель', 'Buyer')}</th><th class="r">${L('Фактурада', 'В счёте', 'On the invoice')}</th><th class="r">${L('Ҳали бизда', 'Ещё у нас', 'Still ours')}</th></tr></thead><tbody>`
+        + hit.map(([o, n]) => `<tr data-d="${esc(o.v.id)}" class="lk"><td>${esc(dmy(o.v.date))}</td><td class="mono">${esc(o.v.no || '')}</td><td>${esc(o.v.buyer || '')}</td><td class="r">${esc(num(o.v.n))}</td><td class="r"><b>${esc(num(n))}</b></td></tr>`).join('') + '</tbody></table></div>';
+    });
     const rows = [...out.flatMap(o => o.list.map(x => [x[0], x[1], o.v.no || '', o.v.date, o.v.buyer || '', x[1] === 'dup' ? (out[x[3]]?.v.no || '') : ''])), ...left.map(p => [p, 'left', '', '', '', ''])];
     const RS = { dup: L('Икки марта жўнатилган', 'Отгружен повторно', 'Sent twice'), other: L('Бошқа сериянинг коди', 'Код другой серии', 'Another batch'), left: L('Жўнатилмаган (қолдиқ)', 'Не отгружен (остаток)', 'Not sent (left)') };
     clShow($('bcDl'), { title: L(`Фарқдаги кодлар: ${num(rows.length)} та`, `Коды в разнице: ${num(rows.length)}`, `Codes in the difference: ${num(rows.length)}`),
