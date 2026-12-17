@@ -33,6 +33,7 @@ h2 { font-size: 17px; margin: 0 0 2px; }
 .k { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
 .k b { display: block; font-size: 22px; }
 .k span { font-size: 12px; color: var(--muted); }
+.tag { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11.5px; font-weight: 700; } .tag.bad { background: #fee2e2; color: #b91c1c; }
 .k { position: relative; transition: transform .12s, box-shadow .12s; } .k:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgba(15,27,45,.5); }
 /* the tile whose filter is on (Alex, 2026-12-17: «босилганда билиниб турсин»): thick frame, tint, a tick in the corner */
 .k.on { border: 2px solid var(--b1) !important; box-shadow: 0 0 0 3px rgba(42,22,112,.15), 0 8px 18px -10px rgba(42,22,112,.6); background: #f3efff !important; }
@@ -992,11 +993,14 @@ nav small { display: none; }
 
   // Batches: codes applied (utilisation reports) against packs sent out by invoice, per medicine and batch.
   let ser = null, sFilter = 'all', sSort = ['last', -1];
-  const left = r => r.marked > 0 ? r.marked - r.sold : null;
+  // A batch made before the period began was marked (partly) before it too: its utilisation reports are not all in the list, so
+  // «marked − sold» says nothing (Alex, 2026-12-17: 2351025 made 01.10.2025 showed 5 845 marked against 13 330 sold).
+  const early = r => !!(r.made && ser?.from && String(r.made).slice(0, 10) < String(ser.from).slice(0, 10));
+  const left = r => r.marked > 0 && !early(r) ? r.marked - r.sold + (r.back || 0) : null;
   const SF = [['all', L('Ҳаммаси', 'Все', 'All'), () => true], ['left', L('Қолдиғи бор', 'Есть остаток', 'With a remainder'), r => left(r) > 0],
     ['out', L('Тўлиқ жўнатилган', 'Отгружены полностью', 'Fully sent out'), r => r.marked > 0 && left(r) <= 0],
     ['exp', L('Муддати 6 ойдан кам', 'Срок менее 6 месяцев', 'Under 6 months left'), r => { const d = daysTo(r.exp); return d !== null && d < 183 && left(r) > 0; }],
-    ['nou', L('Қўллаш ҳисоботи даврдан олдин', 'Нанесение до начала периода', 'Applied before the period'), r => !r.marked]];
+    ['nou', L('Қўллаш ҳисоботи даврдан олдин', 'Нанесение до начала периода', 'Applied before the period'), r => !r.marked || early(r)]];
   const SCOLS = [['name', L('Дори', 'Препарат', 'Medicine')], ['series', L('Серия', 'Серия', 'Batch')], ['made', L('Ишлаб чиқарилган', 'Произведено', 'Made')], ['exp', L('Яроқлилик муддати', 'Годен до', 'Expires')],
     ['marked', L('Кодланган қадоқ', 'Нанесено кодов', 'Codes applied')], ['sold', L('Жўнатилган қадоқ', 'Отгружено упаковок', 'Packs sent out')], ['left', L('Фарқ (қолдиқ)', 'Разница (остаток)', 'Difference (left)')],
     ['buyers', L('Харидорлар', 'Покупатели', 'Buyers')], ['last', L('Охирги ҳаракат', 'Последнее движение', 'Last movement')]];
@@ -1030,7 +1034,9 @@ nav small { display: none; }
     $('dHead').innerHTML = `<b style="font-size:15px">${esc(sName(r) || r.series)}</b>${an(sAlt(r))}<div class="mut">${L('Серия', 'Серия', 'Batch')} <span class="mono">${esc(r.series)}</span>${r.gtin ? ' · GTIN <span class="mono">' + esc(r.gtin) + '</span>' : ''}</div>`;
     $('dBody').innerHTML = '<div class="grid">' + kv(L('Ишлаб чиқарилган', 'Дата производства', 'Made'), esc(dmy(r.made))) + kv(L('Яроқлилик муддати', 'Годен до', 'Expires'), expCell(r))
       + kv(L('Кодланган қадоқ', 'Нанесено кодов', 'Codes applied'), r.marked ? esc(num(r.marked)) : L('шу даврда қўллаш ҳисоботи йўқ', 'нет отчёта о нанесении за период', 'no utilisation report in the period'))
-      + kv(L('Жўнатилган қадоқ', 'Отгружено упаковок', 'Packs sent out'), esc(num(r.sold))) + kv(L('Фарқ (қолдиқ)', 'Разница (остаток)', 'Difference (left)'), l === null ? '' : esc(num(l))) + kv(L('Харидорлар сони', 'Покупателей', 'Buyers'), esc(num(r.buyers)))
+      + kv(L('Жўнатилган қадоқ', 'Отгружено упаковок', 'Packs sent out'), esc(num(r.sold))) + (r.back ? kv(L('Қайтиб келган қадоқ', 'Возвращено упаковок', 'Packs returned'), esc(num(r.back))) : '')
+      + (r.nocode ? kv(L('Кодсиз жўнатилган (фактурада маркировка коди йўқ)', 'Отгружено без кодов (в счёте-фактуре нет кодов)', 'Sent without codes'), esc(num(r.nocode))) : '')
+      + kv(L('Фарқ (қолдиқ)', 'Разница (остаток)', 'Difference (left)'), l === null ? (early(r) ? L('ҳисобланмайди: серия давр бошланишидан олдин ишлаб чиқарилган', 'не считается: серия выпущена до начала периода', 'not counted: made before the period') : '') : esc(num(l))) + kv(L('Харидорлар сони', 'Покупателей', 'Buyers'), esc(num(r.buyers)))
       + kv(L('Дори карточкаси', 'Карточка препарата', 'Medicine card'), r.gtin && pOf(r.gtin) ? prodLink(r.gtin) : '') + '</div>'
       + (r.gtin ? `<h3>${L('Шу сериянинг маркировка кодлари', 'Коды маркировки этой серии', 'Marking codes of this batch')}</h3><div class="row">`
         + (r.inv.length ? `<button type="button" class="btn" data-bc="shipped">📤 ${L('Жўнатилган кодлар', 'Отгруженные коды', 'Codes sent out')}</button>` : '')
@@ -1040,7 +1046,9 @@ nav small { display: none; }
       + (r.util.length ? `<h3>${L(`Қўллаш ҳисоботлари (${r.nUtil ?? r.util.length} та)`, `Отчёты о нанесении (${r.nUtil ?? r.util.length})`, `Utilisation reports (${r.nUtil ?? r.util.length})`)}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th class="r">${L('Кодлар сони', 'Кодов', 'Codes')}</th></tr></thead><tbody>`
         + r.util.map(u => `<tr data-d="${esc(u.id)}" class="lk"><td>${esc(dmyhm(u.date))}</td><td class="r">${esc(num(u.n))}</td></tr>`).join('') + '</tbody></table></div>' : '')
       + (r.inv.length ? `<h3>${L(`Ҳисоб-фактуралар (${r.nInv ?? r.inv.length} та)`, `Счета-фактуры (${r.nInv ?? r.inv.length})`, `Invoices (${r.nInv ?? r.inv.length})`)}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Рақами', 'Номер', 'Number')}</th><th>${L('Харидор', 'Покупатель', 'Buyer')}</th><th class="r">${L('Қадоқ', 'Упаковок', 'Packs')}</th></tr></thead><tbody>`
-        + r.inv.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.buyer || '')}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '');
+        + r.inv.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.buyer || '')}${'pk' in i && !i.pk && !i.bx ? ` <span class="tag bad">${L('кодсиз', 'без кодов', 'no codes')}</span>` : ''}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '')
+      + (r.ret?.length ? `<h3>${L(`Қайтарилган (${r.nRet ?? r.ret.length} та фактура)`, `Возвраты (${r.nRet ?? r.ret.length})`, `Returns (${r.nRet ?? r.ret.length})`)}</h3><div class="tw"><table class="st"><tbody>`
+        + r.ret.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.seller || '')}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '');
     if (!dlg.open) dlg.showModal();
   };
   $('sTitle').textContent = L('Сериялар ҳисоботи', 'Отчёт по сериям', 'Batch report');
