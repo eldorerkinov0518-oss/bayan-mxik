@@ -1223,6 +1223,44 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .invbox label { display: grid; gap: 4px; font-size: 12.5px; color: #334155; } .invbox input { padding: 9px 10px; border: 1px solid #bfdbfe; border-radius: 9px; font: inherit; min-width: 0; }
   .invbox > div { grid-column: 1 / -1; display: flex; gap: 8px; } .invbox .go { padding: 9px 16px; }
   html.mob .invbox { grid-template-columns: 1fr; }
+  .whmodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin: 10px 0 8px; }
+  .whmodes button { border: 2px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 10px 6px; font: 700 13.5px var(--font), sans-serif; cursor: pointer; }
+  .whmodes button.on { border-color: var(--b2, #0a8ee0); background: #e0f2fe; color: #075985; }
+  .whmodes .m-lab.on { border-color: #7c3aed; background: #ede9fe; color: #6d28d9; } .whmodes .m-brak.on { border-color: #b91c1c; background: #fee2e2; color: #b91c1c; }
+  .whmodes .m-exp.on { border-color: #be185d; background: #fce7f3; color: #9d174d; } .whmodes .m-bad.on { border-color: #b45309; background: #fef3c7; color: #b45309; }
+  .whloc { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 13.5px; } .whloc b { color: var(--b1); } .whloc span { color: var(--muted); } .whloc .copy { margin-left: auto; }
+  .whcur { margin: 6px 0; font-size: 13px; } .whcur summary { cursor: pointer; color: var(--muted); padding: 4px 2px; } .whcur summary b { color: var(--text); }
+  .whcf { display: grid; grid-template-columns: 2fr 1fr 1fr auto auto; gap: 6px; margin-top: 6px; } html.mob .whcf { grid-template-columns: 1fr 1fr; } html.mob .whcf input[name=prod] { grid-column: 1 / -1; }
+  .whcf input, .whform input, .whf input[type=search] { padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; font: 13.5px var(--font), sans-serif; background: var(--card); color: var(--text); min-width: 0; }
+  .whform { display: grid; gap: 6px; margin: 6px 0; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); } .whform label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+  .whchips { display: flex; flex-wrap: wrap; gap: 5px; } .whchips button { border: 1px solid var(--line); background: var(--soft); color: var(--text); border-radius: 99px; padding: 6px 10px; font: 12.5px var(--font), sans-serif; cursor: pointer; } .whchips button.on { background: #fef3c7; border-color: #b45309; color: #92400e; font-weight: 700; }
+  .whfrom { font-size: 13px; padding: 6px 8px; border-radius: 9px; background: #e0f2fe; color: #075985; display: flex; align-items: center; gap: 8px; } .whfrom .copy { margin-left: auto; }
+  .whpaste { margin: 4px 0 8px; font-size: 13px; } .whpaste summary { cursor: pointer; color: var(--muted); } .whpaste textarea { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 8px; border: 1px solid var(--line); border-radius: 9px; font: 12.5px ui-monospace, monospace; background: var(--card); color: var(--text); }
+  .chkres.lab { background: #6d28d9; } .whask { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; } .whask button { width: auto; padding: 9px 14px; font-size: 14px; }
+  .whsum { margin: 10px 0 6px; font-size: 13.5px; color: var(--muted); } .whsum b { color: var(--text); }
+  .whmed { margin: 6px 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); } .whmed h4 { margin: 0 0 6px; font-size: 14px; } .whmed h4 small { color: var(--muted); font-weight: 500; }
+  .whts { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; } .whts.big { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); margin: 8px 0 12px; }
+  .wht { display: grid; gap: 1px; text-align: left; border: 0; border-radius: 10px; padding: 8px 9px; font: 12px var(--font), sans-serif; cursor: pointer; } .wht b { font-size: 19px; line-height: 1.1; } .whts.big .wht b { font-size: 24px; } .wht:not([data-v]) { cursor: default; }
+  .wht.c0 { background: #e0f2fe; color: #075985; } .wht.c1 { background: #f1f5f9; color: #334155; } .wht.c2 { background: #e2e8f0; color: #475569; } .wht.c3 { background: #ede9fe; color: #6d28d9; } .wht.c4 { background: #fee2e2; color: #b91c1c; } .wht.c5 { background: #fef3c7; color: #b45309; } .wht.c6 { background: #fce7f3; color: #9d174d; }
+  .whtag { border-radius: 99px; padding: 2px 8px; font-size: 11.5px; font-weight: 700; white-space: nowrap; } .whtag.ex { background: #fce7f3; color: #9d174d; } .whtag.nx { background: #fef3c7; color: #b45309; }
+  .whbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 10px 0 6px; } .whbar small { color: var(--muted); }
+  .whrows .wha { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; } .whrows .wha button { border: 1px solid var(--line); background: var(--soft); color: var(--text); border-radius: 7px; padding: 3px 7px; font: 12px var(--font), sans-serif; cursor: pointer; }
+  .whcard { display: grid; gap: 4px; margin: 6px 0; padding: 12px; border-radius: 12px; background: #dcfce7; color: #14532d; font-size: 13.5px; } .whcard code { overflow-wrap: anywhere; font-size: 12px; opacity: .8; } .whcard b { font-size: 15px; }
+  .whtl { border-left: 3px solid var(--line); margin: 6px 0 0 6px; padding-left: 10px; display: grid; gap: 6px; font-size: 13px; } .whtl small { display: block; color: var(--muted); }
+  .whf { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 4px; } .whf input[type=search] { flex: 1 1 220px; } .whfile { cursor: pointer; }
+  .whtbl { overflow: auto; max-height: 420px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); } .whtbl table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .whtbl th { position: sticky; top: 0; background: var(--soft); text-align: left; padding: 6px; color: var(--muted); font-weight: 600; } .whtbl td { padding: 5px 6px; border-top: 1px solid var(--line); } .whtbl td small { color: var(--muted); }
+  .whtbl .er { color: #b91c1c; font-weight: 700; margin: 0; } .whtbl .okk { color: #0b7a55; font-weight: 700; } .whtbl .z { color: var(--muted); opacity: .6; }
+  .whn { border: 0; background: transparent; color: var(--b2, #0a8ee0); font: 700 12.5px var(--font), sans-serif; text-decoration: underline; cursor: pointer; padding: 0; }
+  .whh { margin: 14px 0 4px; font-size: 14px; color: var(--b1); }
+  .whlocs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; margin-top: 8px; } .whlocs > div { display: flex; gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 4px; }
+  .whlocs > div > button { flex: 1; text-align: left; display: grid; gap: 2px; border: 0; background: transparent; color: var(--text); font: 13px var(--font), sans-serif; padding: 6px 8px; cursor: pointer; } .whlocs small { color: var(--muted); } .whlocs code { font-size: 11px; }
+  .whlocs span button { border: 0; background: transparent; cursor: pointer; font-size: 16px; padding: 6px; }
+  .whmc { display: flex; gap: 14px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); } .whmc > div:first-child { flex: 1; min-width: 0; } .whmc h3 { margin: 0 0 2px; font-size: 17px; color: var(--b1); } .whmc p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+  .whqr { display: grid; gap: 6px; justify-items: center; width: 120px; flex: none; } .whqr svg { width: 110px; height: 110px; } html.mob .whmc { flex-direction: column; } html.mob .whqr { width: 100%; }
+  .whmed h4 .whn { font-size: 14px; }
+  html.mob .whts { grid-template-columns: repeat(3, 1fr); } html.mob .wht b { font-size: 17px; }
+  .whp { color: var(--muted); } html.mob .whmodes { grid-template-columns: 1fr 1fr; }
   .chk .s { margin: 6px 0; font-size: 12.5px; color: var(--muted); } .chk .er { color: #b91c1c; font-size: 13px; margin: 6px 0; }
   .chk .bt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; } .chk .bt button { width: auto; padding: 8px 14px; font-size: 14px; }
   .chkup { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; align-items: end; margin: 6px 0 10px; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; background: var(--card); }
@@ -1504,7 +1542,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
       <div class="chips"><span class="chip" id="cBar">Штрих код: 8–14</span><span class="chip" id="cIkpu">МХИК: 17</span><button type="button" class="chip infob" id="infob" aria-expanded="false">ℹ Кодлар ҳақида</button></div>
       <span id="cnt">0 рақам</span>
     </div>
-    <div class="invbar"><button type="button" class="invbtn" id="invbtn" hidden>📦 Инвентаризация <small class="invtr">Хатлов · Inventory</small></button> <button type="button" class="invbtn" id="chkbtn" hidden>✅ Серия текшируви <small class="invtr">Проверка серии · Series check</small></button> <button type="button" class="invbtn" id="invadmbtn" hidden></button></div>
+    <div class="invbar"><button type="button" class="invbtn" id="invbtn" hidden>📦 Инвентаризация <small class="invtr">Хатлов · Inventory</small></button> <button type="button" class="invbtn" id="chkbtn" hidden>✅ Серия текшируви <small class="invtr">Проверка серии · Series check</small></button> <button type="button" class="invbtn" id="whbtn" hidden>🏬 Омбор <small class="invtr">Склад · Warehouse</small></button> <button type="button" class="invbtn" id="invadmbtn" hidden></button></div>
     <a class="aslcard" id="aslbtn" href="asl.html" hidden data-noi18n><span class="ai"><svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><path d="M7 5v36h36" fill="none" stroke="#064e3b" stroke-width="5"/><g fill="#064e3b"><rect x="14" y="5" width="5" height="5"/><rect x="24" y="5" width="5" height="5"/><rect x="34" y="5" width="5" height="5"/><rect x="14" y="14" width="10" height="5"/><rect x="29" y="14" width="5" height="5"/><rect x="38" y="14" width="5" height="5"/><rect x="19" y="23" width="5" height="5"/><rect x="14" y="28" width="5" height="5"/></g><circle cx="34" cy="32" r="12.5" fill="#fff"/><circle cx="34" cy="32" r="10" fill="#10b981"/><path d="M28.8 32.3l3.6 3.6 6.9-7.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="at"><b>Asl Belgisi</b><small></small></span><span class="ag"></span></a>
     <div class="invadm" id="invadm" hidden>
       <div class="atabs" role="tablist"><button type="button" data-tab="admO" class="on">📊 Умумий</button><button type="button" data-tab="admA">📦 Хатлов ва базалар</button><button type="button" data-tab="admB">🌐 Сайт ва чат</button><button type="button" data-tab="admC">👥 Фойдаланувчилар</button><button type="button" data-tab="admK">🧾 Каталог</button><button type="button" data-tab="admS">🏷 Asl Belgisi</button></div>
@@ -1524,6 +1562,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
       <div class="apane" id="admS" hidden></div>
     </div>
     <div class="inv chk" id="chk" hidden></div>
+    <div class="inv chk wh" id="wh" hidden data-noi18n></div>
     <div class="inv" id="inv" hidden>
       <div class="invh"><b>📦 Инвентаризация <small class="invtr">Хатлов · Inventory</small></b><span id="invsum"></span><button type="button" class="invfold" id="invfold" title="Йиғиб қўйиш">▴ Йиғиш</button></div>
       <form class="invstart" id="invstart">
@@ -1576,7 +1615,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v17.12-0620</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v17.12-0800</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -2807,6 +2846,7 @@ function ssccOf(raw) {
   let buf = '', last = 0, tm = 0;
   const editable = el => el && (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !/^(button|submit|reset|checkbox|radio|file|range|color)$/.test(el.type)));
   const go = () => { clearTimeout(tm); const v = buf; buf = ''; if (v.length < 6) return;
+    if (window.whSink?.(v)) return;
     if (window.chkSink?.(v)) return;
     q.value = v; q.dispatchEvent(new Event('input')); document.getElementById('f').requestSubmit();
     document.getElementById('f').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
@@ -2822,6 +2862,7 @@ function ssccOf(raw) {
 })();
 document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();
+  if (/^\s*BAYAN-(LOC|MED):/i.test(q.value) && window.whSink?.(q.value)) { q.value = ''; return; }
   if (window.invMode?.()) {
     // The field is emptied at once, so the scanner's next code is not lost while this one is being saved.
     const v = q.value, p = window.invAdd(v);
@@ -5928,6 +5969,532 @@ document.addEventListener('click', e => {
   if (!document.documentElement.classList.contains('locked')) checkRole();
 }
 
+</script>
+<script>
+// Warehouse («🏬 Омбор»): a lasting register of marking codes. Each code (a pack DataMatrix or a box SSCC) keeps its
+// state (in stock, laboratory sample, defect, expired, problem, written off) and its place (warehouse › zone › rack ›
+// shelf). Shelves carry big QR labels (BAYAN-LOC:<id>) printed here: scanning a label opens that shelf with its numbers,
+// and the codes scanned next are put on it. The report compares the stock with the 1C balance sheet by series (1C has no
+// codes, only quantities) and takes the expiry dates from it. Who may do what is set by the admin (whUsers/<uid> = role).
+{
+  const L = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz;
+  const ADMIN_ID = 'DmRe67o0qvYrhB6Ti9YuwvoX9Ib2';
+  const ADM = () => { try { return !!JSON.parse(localStorage.getItem('bayan-admin-rt') || 'null'); } catch { return false; } };
+  const me = () => { try { return JSON.parse(localStorage.getItem('bayan-user-name')) || ''; } catch { return ''; } };
+  const db = async (p, method = 'GET', body) => {
+    const [a, qs] = p.split('?');
+    const r = await fetch(`${CHAT_DB}/${a}.json${qs ? '?' + qs : ''}`, body === undefined ? { method } : { method, body: JSON.stringify(body) });
+    if (!r.ok) { const e = new Error('db ' + r.status); e.status = r.status; throw e; }
+    return r.json();
+  };
+  const fk = k => String(k).replace(/[^A-Za-z0-9_-]/g, c => { const n = c.charCodeAt(0); return n < 256 ? '~' + n.toString(16).padStart(2, '0') : '~~' + n.toString(16).padStart(4, '0'); });
+  const z = n => String(n).padStart(2, '0');
+  const fmt = t => { const d = new Date(t); return isNaN(d) || !t ? '' : `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+  let uid = '';
+  const myUid = async () => {
+    if (uid) return uid;
+    const t = await window.userToken?.();
+    try { uid = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id || ''; } catch {}
+    return uid;
+  };
+  const H = s => esc(s);
+  const cellText = v => v == null ? '' : v instanceof Date ? `${z(v.getDate())}.${z(v.getMonth() + 1)}.${v.getFullYear()}` : typeof v === 'object' ? (v.richText ? v.richText.map(r => r.text).join('') : v.text ?? v.result ?? '') : String(v);
+  const codeOf = v => unLayout(cellText(v).trim()).replace(/^"|"$/g, '').replace(/^\](?:d2|C1|Q3|e0)/, '').replace(/<GS>|\\x1d|\\u001d|␝/gi, '\x1d').replace(/\((\d{2,4})\)/g, '$1');
+  const mkey = t => { const m = String(t).replace(/\s/g, '').match(/^01(\d{14})21([^\x1d]+)/); return m ? m[1] + (m[2].length > 13 && !String(t).includes('\x1d') ? m[2].slice(0, 13) : m[2]) : ''; };
+  const keyOf = raw => { const c = codeOf(raw); if (!c) return ''; const s = ssccOf(c); return s ? 'S' + s : mkey(c); };
+  const show = k => k[0] === 'S' ? k.slice(1) : '01' + k.slice(0, 14) + '21' + k.slice(14);
+  const catName = r => `${r[2] || r[1] || r[3]}${(n => n ? ` №${n}` : '')(packMatch(r[4])?.[1])}`;
+  const serNorm = t => String(t || '').replace(/\s+/g, ' ').trim().toUpperCase();
+  // Series are compared by their digits (1C keeps them as numbers, so leading zeros and letters may be lost).
+  const serKey = t => { const s = String(t ?? '').toUpperCase().replace(/\.0+$/, ''), d = s.replace(/\D/g, '').replace(/^0+/, ''); return d || s.replace(/[^A-Z0-9]/g, ''); };
+  const letters = t => String(t || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яўқғҳ0-9]/g, '');
+  const LOC_RE = /^\s*BAYAN-LOC:([A-Za-z0-9_-]{1,40})\s*$/i, MED_RE = /^\s*BAYAN-MED:(\d{8,14}):([^\s]{0,60})\s*$/i;
+  const touch = () => matchMedia('(pointer: coarse)').matches;
+
+  // Roles: lead = head of the warehouse (everything, adds staff), staff = puts codes on shelves and marks defects,
+  // lab = takes laboratory samples, view = sees the report only.
+  const ROLES = { lead: L('Бош омборчи', 'Заведующий складом', 'Head of warehouse'), staff: L('Омбор ходими', 'Кладовщик', 'Warehouse worker'), lab: L('Лаборант', 'Лаборант', 'Lab technician'), view: L('Фақат кўради', 'Только просмотр', 'View only') };
+  const PERM = { lead: 'place lab brak exp bad fix locs staff', staff: 'place brak exp bad', lab: 'lab', view: '' };
+  let role = (() => { try { return localStorage.getItem('bayan-wh-role') || ''; } catch { return ''; } })();
+  const can = a => ADM() || (PERM[role] || '').split(' ').includes(a);
+  const lead = () => ADM() || role === 'lead';
+
+  const ST = {
+    ok: ['✅', L('Омборда', 'На складе', 'In stock')],
+    lab: ['🧪', L('Намуна (лабораторияда)', 'Образец (в лаборатории)', 'Sample (in the lab)')],
+    used: ['🧫', L('Синовда сарфланди', 'Израсходован в испытании', 'Used up in testing')],
+    brak: ['🚫', L('Брак', 'Брак', 'Defect')],
+    exp: ['⌛', L('Муддати ўтган', 'Просрочен', 'Expired')],
+    bad: ['⚠', L('Муаммоли', 'Проблемный', 'Problem')],
+    out: ['🗑', L('Ҳисобдан чиқарилган', 'Списан', 'Written off')],
+  };
+  const MODES = {
+    place: ['📍', L('Жойлаш', 'Размещение', 'Put away')],
+    lab: ['🧪', L('Намуна', 'Образец', 'Sample')],
+    brak: ['🚫', L('Брак', 'Брак', 'Defect')],
+    exp: ['⌛', L('Муддати ўтган', 'Просрочен', 'Expired')],
+    bad: ['⚠', L('Муаммоли', 'Проблемный', 'Problem')],
+    where: ['🔍', L('Код қаерда?', 'Где код?', 'Where is it?')],
+  };
+  const WHY = {
+    lab: [L('ОТК назорати', 'Контроль ОТК', 'QC control'), L('Барқарорлик синови', 'Испытание стабильности', 'Stability test'), L('Архив намуна', 'Архивный образец', 'Retention sample'), L('Давлат экспертизаси', 'Госэкспертиза', 'State expertise')],
+    brak: [L('Ампула синган', 'Ампула разбита', 'Broken ampoule'), L('Эритма лойқа ёки чўкма', 'Мутность или осадок', 'Cloudy or sediment'), L('Ёрлиқ ёки қадоқ хато', 'Ошибка этикетки или упаковки', 'Label or pack error'), L('Сифатга мос эмас', 'Не соответствует качеству', 'Fails quality')],
+    exp: [L('Яроқлилик муддати тугаган', 'Истёк срок годности', 'Shelf life ended')],
+    bad: [L('Қадоқ шикастланган', 'Упаковка повреждена', 'Pack damaged'), L('Код ўқилмайди', 'Код не читается', 'Code unreadable'), L('Базада йўқ', 'Нет в базе', 'Not in the base'), L('Бошқа серия', 'Другая серия', 'Other series'), L('Қайтарилган', 'Возврат', 'Returned'), L('Фарқдан топилди', 'Найден по разнице', 'Found in the difference')],
+  };
+
+  const btn = document.getElementById('whbtn'), box = document.getElementById('wh');
+  let open = false, tab = 'scan', mode = sessionStorage.getItem('bayan-wh-mode') || 'place', loc = sessionStorage.getItem('bayan-wh-loc') || '';
+  let locs = {}, recs = new Map(), lastT = 0, timer = 0, res = null, err = '', loading = false, busy = false;
+  let cur = (() => { try { return JSON.parse(sessionStorage.getItem('bayan-wh-cur') || 'null'); } catch { return null; } })();
+  let form = { act: '', why: '', note: '' }, fromBox = null, ask = null, view = null, where = null, med = null, staff = null, staffErr = '', log = null, q = '', onec = null, locForm = false;
+
+  const showBtn = () => { btn.hidden = !ADM() && !role; if (btn.hidden && open) toggle(false); };
+  const checkRole = async () => {
+    if (ADM()) return showBtn();
+    try { await myUid(); const v = uid ? await db(`whUsers/${uid}`) : null; role = ROLES[v] ? v : ''; }
+    catch (e) { if (e.status) role = ''; }
+    try { localStorage.setItem('bayan-wh-role', role); } catch {}
+    showBtn(); draw();
+  };
+
+  // Data: shelves, the code register (read once, then only what changed) and the last 1C balance sheet.
+  const loadAll = async () => {
+    err = '';
+    try {
+      const [l, o] = await Promise.all([db('wh/locs'), db('wh/onec').catch(() => null)]);
+      locs = l || {}; onec = o?.rows ? o : null;
+      await pull(true);
+    } catch (e) { err = e.status ? L('Омбор бўлими учун Firebase’да янги қоидаларни (firebase-rules.json) Publish қилиш керак.', 'Для раздела «Склад» нужно опубликовать новые правила Firebase (firebase-rules.json → Publish).', 'Publish the new Firebase rules (firebase-rules.json) to use the warehouse.') : L('Интернет алоқаси йўқ.', 'Нет связи с интернетом.', 'No internet connection.'); }
+  };
+  const pull = async full => {
+    let s;
+    try { s = await db('wh/codes' + (full || !lastT ? '' : `?orderBy=${encodeURIComponent('"t"')}&startAt=${lastT}`)); }
+    catch (e) { if (e.status !== 400) throw e; s = await db('wh/codes'); full = true; }
+    if (full) recs = new Map();
+    let n = 0;
+    for (const v of Object.values(s || {})) { if (!v?.k) continue; const o = recs.get(v.k); if (!o || o.t !== v.t) n++; recs.set(v.k, v); lastT = Math.max(lastT, +v.t || 0); }
+    return n;
+  };
+  const tickOn = () => { clearInterval(timer); timer = setInterval(async () => { if (!open || document.hidden || busy) return; try { if (await pull(false)) draw(); } catch {} }, 5000); };
+
+  // Which medicine and series a code is: its own record, the series check lists, the box links of the inventory, else
+  // the medicine picked in the form. A pack names its GTIN itself; a box only through those sources.
+  const resolve = async k => {
+    const o = recs.get(k); if (o) return { g: o.g, n: o.n, s: o.s, q: o.q, b: o.b };
+    const bx = k[0] === 'S';
+    let g = bx ? '' : k.slice(0, 14), s = '', qn = 0;
+    try { const id = await db(`chk/idx/${fk(k)}`); if (id) { const m = await db(`chk/lists/${id}`); if (m) { s = m.ser || ''; if (!g && m.gtin) g = m.gtin; } } } catch {}
+    if (bx) {
+      try { const l = await db(`links/${fk(k)}`); if (l?.gtin) { g ||= l.gtin; s ||= l.ser || ''; qn = +l.qty || 0; } } catch {}
+      if (!g) try { const v = await db(`codes/${fk(k)}`); if (typeof v === 'string' && /^\d{8,14}$/.test(v)) g = v; } catch {}
+    }
+    if (cur && (!g || strip0(g) === strip0(cur.g))) { g ||= cur.g; s ||= cur.s; if (bx) qn ||= +cur.q || 0; }
+    const r = g && ownOf(g);
+    if (bx && !qn && r) qn = BOXCAP[r[0]] || 0;
+    if (!g) return null;
+    return { g: r ? r[0] : g, n: r ? catName(r) : '', s: serNorm(s), q: bx ? qn : 1, b: bx ? 1 : 0 };
+  };
+  const put = async (k, rec, act, extra = {}) => {
+    await myUid();
+    const v = { k, g: rec.g, n: String(rec.n || '').slice(0, 120), s: String(rec.s || '').slice(0, 40), b: rec.b ? 1 : 0, q: Math.max(0, +rec.q || 0), st: rec.st, loc: rec.loc || '', r: String(rec.r || '').slice(0, 120), a: String(rec.a || '').slice(0, 60), no: String(rec.no || '').slice(0, 200), in: rec.in || '', by: me().slice(0, 80) || '—', uid, t: { '.sv': 'timestamp' } };
+    const r = await db(`wh/codes/${fk(k)}`, 'PUT', v);
+    const saved = { ...v, t: +r?.t || Date.now() }; recs.set(k, saved); lastT = Math.max(lastT, saved.t);
+    const h = { st: v.st, loc: v.loc, r: v.r, a: v.a, act, by: v.by, uid, t: { '.sv': 'timestamp' } };
+    db(`wh/hist/${fk(k)}`, 'POST', h).catch(() => {});
+    db('wh/log', 'POST', { act, st: v.st, k, g: v.g, n: v.n, s: v.s, q: v.q, b: v.b, loc: v.loc, r: v.r, a: v.a, ...extra, by: v.by, uid, t: { '.sv': 'timestamp' } }).catch(() => {});
+    return saved;
+  };
+  const locName = id => { const l = locs[id]; return l ? [l.wh, l.zone, l.rack, l.shelf].filter(Boolean).join(' › ') : id ? id : '—'; };
+  const recTxt = (x, k) => `${x.n || x.g}${x.s ? ` · ${L('серия', 'серия', 'series')} ${x.s}` : ''} · ${k[0] === 'S' ? `📦 ${x.q}` : '▦ 1'}`;
+  const R = (c, t, s) => ({ c, t, s });
+
+  const setLoc = async id => {
+    if (!locs[id]) { try { const l = await db(`wh/locs/${id}`); if (l) locs[id] = l; } catch {} }
+    if (!locs[id]) { res = R('err', L('✗ Бундай жой базада йўқ', '✗ Такого места нет в базе', '✗ No such place in the base'), id); return draw(); }
+    loc = id; sessionStorage.setItem('bayan-wh-loc', id); view = null; where = null; med = null; tab = 'scan';
+    res = R('ok', `📍 ${locName(id)}`, mode === 'place' ? L('Энди шу жойдаги кодларни ўқитинг.', 'Теперь сканируйте коды на этом месте.', 'Now scan the codes on this place.') : '');
+    draw();
+  };
+
+  // One scan in the chosen mode.
+  const scan = async raw => {
+    const lm = LOC_RE.exec(String(raw || '')); if (lm) return setLoc(lm[1].toUpperCase());
+    const mm = MED_RE.exec(String(raw || '')); if (mm) return openMed(mm[1], decodeURIComponent(mm[2]));
+    const k = keyOf(raw);
+    if (!k) { res = R('err', L('✗ Бу маркировка коди ёки қути коди (SSCC) эмас', '✗ Это не код маркировки и не код короба (SSCC)', '✗ Not a marking code or a box code (SSCC)'), String(raw).slice(0, 80)); beep('err'); return draw(); }
+    if (mode === 'where') return showWhere(k);
+    if (!can(mode)) { res = R('err', L('Бу амал учун рухсатингиз йўқ', 'Нет доступа к этому действию', 'You may not do this'), ''); beep('err'); return draw(); }
+    busy = true;
+    try {
+      const old = recs.get(k), info = await resolve(k);
+      if (!info) { res = R('err', L('Дори аниқланмади', 'Препарат не определён', 'Medicine not found'), L('Юқорида дори ва серияни танланг, кейин қайта ўқитинг.', 'Выберите препарат и серию выше и отсканируйте снова.', 'Pick the medicine and series above and scan again.')); beep('err'); return; }
+      if (k[0] === 'S' && !info.q) { res = R('err', L('Қутидаги қадоқлар сони номаълум', 'Неизвестно число упаковок в коробе', 'Packs per box unknown'), L('Юқорида «битта қутида» сонини киритинг.', 'Укажите выше «в коробе».', 'Enter «per box» above.')); beep('err'); return; }
+      if (mode === 'place') {
+        if (!loc) { res = R('err', L('Аввал жой (полка) ёрлиғини ўқитинг', 'Сначала отсканируйте этикетку места (полки)', 'Scan the place (shelf) label first'), ''); beep('err'); return; }
+        if (old && ['used', 'out'].includes(old.st)) { res = R('warn', `${ST[old.st][0]} ${ST[old.st][1]}`, L('Бу код ҳисобдан чиқарилган, жойга қўйилмади.', 'Этот код списан, не размещён.', 'This code is written off; not placed.')); beep('warn'); return; }
+        if (old && old.loc === loc && old.st !== 'lab') { res = R('warn', L('↻ Бу код аллақачон шу жойда', '↻ Этот код уже на этом месте', '↻ Already on this place'), recTxt(old, k)); beep('warn'); return; }
+        const st = !old || old.st === 'lab' ? 'ok' : old.st;
+        const x = await put(k, { ...(old || {}), ...info, st, loc, in: old?.in || '' }, old ? (old.st === 'lab' ? 'back' : 'move') : 'place', old && old.loc !== loc ? { from: old.loc || '' } : {});
+        res = R('ok', `✓ ${recTxt(x, k)}`, `📍 ${locName(loc)}${old?.loc && old.loc !== loc ? ` ← ${locName(old.loc)}` : ''}${x.s ? '' : ' · ⚠ ' + L('серия кўрсатилмаган', 'серия не указана', 'no series')}`);
+        beep(x.s ? 'ok' : 'warn'); return;
+      }
+      // lab / brak / exp / bad: a box asks whether the whole box goes, or packs are taken out of it.
+      if (k[0] === 'S' && !fromBox) { ask = { k, info, old }; res = null; beep('warn'); return; }
+      if (old?.st === mode) { res = R('warn', `↻ ${L('Аллақачон белгиланган', 'Уже отмечен', 'Already marked')}: ${ST[mode][1]}`, `${recTxt(old, k)} · ${old.by || ''} · ${fmt(old.t)}`); beep('warn'); return; }
+      await markOne(k, info, old);
+    } catch (e) { res = R('err', L('⚠ Сақлаб бўлмади', '⚠ Не удалось сохранить', '⚠ Could not save'), e.status ? L('Рухсат ёки Firebase қоидаларини текширинг.', 'Проверьте доступ или правила Firebase.', 'Check access or the Firebase rules.') : L('Интернет алоқаси йўқ.', 'Нет связи с интернетом.', 'No internet connection.')); beep('err'); }
+    finally { busy = false; draw(); }
+  };
+  const markOne = async (k, info, old) => {
+    let inBox = old?.in || '';
+    // A pack taken out of a box that is on the register: the box holds one pack less.
+    if (!old && fromBox && k[0] !== 'S') {
+      const b = recs.get(fromBox);
+      if (b && strip0(b.g) === strip0(info.g)) { inBox = fromBox; info.s ||= b.s; if (b.q > 0) await put(fromBox, { ...b, q: b.q - 1 }, 'take', { pk: k }); }
+    }
+    const x = await put(k, { ...(old || {}), ...info, st: mode, loc: old?.loc || (inBox && recs.get(inBox)?.loc) || loc || '', r: form.why, a: form.act, no: form.note, in: inBox }, mode);
+    const bx = inBox && recs.get(inBox);
+    res = R(mode === 'lab' ? 'lab' : 'warn', `${ST[mode][0]} ${ST[mode][1]}: ${recTxt(x, k)}`, [form.why, form.act && `№ ${form.act}`, bx && `${L('қути', 'короб', 'box')} …${inBox.slice(-6)}: ${bx.q + 1} → ${bx.q}`].filter(Boolean).join(' · '));
+    beep('ok');
+  };
+  const showWhere = async k => {
+    const x = recs.get(k);
+    where = { k, x, h: null }; res = null; draw();
+    try { const h = await db(`wh/hist/${fk(k)}`); where.h = Object.values(h || {}).sort((a, b) => b.t - a.t); } catch { where.h = []; }
+    if (!x) { const i = await resolve(k).catch(() => null); where.i = i; }
+    beep(x ? 'ok' : 'warn'); draw();
+  };
+  window.whSink = v => {
+    const lm = LOC_RE.exec(String(v || ''));
+    if (open && tab === 'scan') { scan(v); return true; }
+    const mm = MED_RE.exec(String(v || ''));
+    if (mm && (ADM() || role)) { if (!open) toggle(true); (loading ? loadAll() : Promise.resolve()).then(() => openMed(mm[1], decodeURIComponent(mm[2]))); return true; }
+    if (lm && (ADM() || role)) { if (!open) toggle(true); tab = 'scan'; (loading ? loadAll() : Promise.resolve()).then(() => setLoc(lm[1].toUpperCase())); return true; }
+    return false;
+  };
+
+  let ac = null;
+  const beep = k => {
+    navigator.vibrate?.(k === 'ok' ? 60 : k === 'warn' ? [60, 60, 60] : [200, 80, 200]);
+    if (localStorage.getItem('bayan-inv-snd') === '0') return;
+    try {
+      ac ||= new (window.AudioContext || window.webkitAudioContext)();
+      let t0 = ac.currentTime;
+      for (const [f, d] of k === 'ok' ? [[1046, .09]] : k === 'warn' ? [[784, .1], [1046, .1]] : [[220, .18], [220, .18]]) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'square'; o.frequency.value = f; g.gain.value = .05; o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + d); t0 += d + .05;
+      }
+    } catch {}
+  };
+
+  // Totals: per medicine+series, the quantity in each state (a box counts its packs). 1C rows are matched by series and
+  // by the medicine name (series numbers repeat across medicines), and give the 1C balance and the expiry date.
+  const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  const dnum = s => { const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0; };
+  const daysTo = s => { const m = String(s || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? Math.round((new Date(+m[3], m[2] - 1, +m[1]) - new Date().setHours(0, 0, 0, 0)) / 864e5) : null; };
+  const brandOf = g => { const r = ownOf(g); return r ? [letters(r[2]), letters(r[1])].filter(Boolean) : []; };
+  const oneOf = x => { if (!onec) return null; const sk = serKey(x.s); if (!sk) return null; const b = brandOf(x.g);
+    const c = onec.rows.filter(r => serKey(r.s) === sk); const m = c.filter(r => b.some(n => n && letters(r.n).startsWith(n)));
+    return m.length ? m : c.length === 1 && !b.length ? c : null; };
+  const groups = filter => {
+    const G = new Map();
+    for (const x of recs.values()) {
+      if (filter && !filter(x)) continue;
+      const id = `${strip0(x.g)}|${serKey(x.s)}`;
+      let g = G.get(id); if (!g) G.set(id, g = { g: x.g, n: x.n, s: x.s, ok: 0, lab: 0, used: 0, brak: 0, exp: 0, bad: 0, out: 0, boxes: 0 });
+      g[x.st] = (g[x.st] || 0) + (+x.q || 0); if (x.b && x.st === 'ok' && x.q > 0) g.boxes++;
+    }
+    for (const g of G.values()) { const o = oneOf(g); g.c1 = o ? o.reduce((t, r) => t + (+r.q || 0), 0) : null; g.e = o?.find(r => r.e)?.e || ''; g.dl = g.e ? daysTo(g.e) : null; g.ex = g.e && dnum(g.e) < today(); }
+    return [...G.values()].sort((a, b) => String(a.n).localeCompare(String(b.n)) || String(a.s).localeCompare(String(b.s)));
+  };
+  const expTag = g => !g.e ? '' : g.ex ? `<span class="whtag ex">⌛ ${H(g.e)} ${H(L('ўтди', 'истёк', 'expired'))}</span>` : g.dl <= 90 ? `<span class="whtag nx">⏳ ${H(g.e)} · ${g.dl} ${H(L('кун', 'дн.', 'd'))}</span>` : `<small>${H(g.e)}</small>`;
+
+  // Reading the 1C «Остаточная ведомость по продукции» (.xls from 1C, or .xlsx/.csv): the header row has «Серия» and a
+  // balance column; the medicine name, the expiry date and the release date are taken when present.
+  const readOneC = async f => {
+    let rows = [];
+    if (/\.xls$/i.test(f.name) || /\.xlsx$/i.test(f.name)) {
+      if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: false });
+      // Text as shown (a series may carry a letter in its format, 3081026F) and numbers as stored (8 082, not «8,082»).
+      for (const n of wb.SheetNames) { const o = { header: 1, defval: '', blankrows: true }, t = XLSX.utils.sheet_to_json(wb.Sheets[n], { ...o, raw: false }), v = XLSX.utils.sheet_to_json(wb.Sheets[n], { ...o, raw: true });
+        rows.push(...t.map((r, i) => r.map((c, j) => typeof v[i]?.[j] === 'number' && !/[A-Za-zА-Яа-я]/.test(c) ? String(v[i][j]) : c))); }
+    } else rows = (await f.text()).split(/\r?\n/).map(l => l.split(/[;\t]/));
+    const hi = rows.findIndex(r => r.some(c => /^серия$/i.test(String(c).trim())) && r.some(c => /сальдо|остаток|қолдиқ|количество|кол-во/i.test(String(c))));
+    if (hi < 0) throw new Error(L('Файлда «Серия» ва қолдиқ («Сальдо на конец периода» ёки «Остаток») устунлари топилмади.', 'В файле не найдены столбцы «Серия» и остатка («Сальдо на конец периода» или «Остаток»).', 'The file has no «Серия» and balance columns.'));
+    const h = rows[hi].map(c => String(c).trim().toLowerCase()), col = re => h.findIndex(x => re.test(x));
+    const cs = col(/^серия$/), cn = col(/наименование|название|номенклатура|товар/), ce = col(/срок годн/), cd = col(/дата выпуска/);
+    let cq = col(/сальдо на конец|конечн|остаток на конец/); if (cq < 0) cq = col(/сальдо|остаток|қолдиқ|количество|кол-во/);
+    const out = [];
+    for (const r of rows.slice(hi + 1)) {
+      const s = String(r[cs] ?? '').trim(); if (!s || /итого/i.test(r.join(' '))) continue;
+      const qn = +String(r[cq] ?? '').replace(/[\s\u00a0]/g, '').replace(',', '.') || 0;
+      out.push({ n: cn < 0 ? '' : String(r[cn]).trim().slice(0, 160), s: s.replace(/\.0+$/, '').slice(0, 40), q: qn, e: ce < 0 ? '' : String(r[ce]).trim().slice(0, 12), d: cd < 0 ? '' : String(r[cd]).trim().slice(0, 12) });
+    }
+    if (!out.length) throw new Error(L('Файлда серия қаторлари йўқ.', 'В файле нет строк с сериями.', 'No series rows in the file.'));
+    const title = rows.slice(0, hi).flat().map(String).find(c => /ведомость|остат/i.test(c)) || '';
+    return { at: fmt(Date.now()), file: f.name.slice(0, 120), title: title.slice(0, 160), rows: out, by: me().slice(0, 80) };
+  };
+
+  // Excel and print of the report.
+  const reportRows = () => groups(fil()).map(g => [g.n || g.g, g.g, g.s, g.e, g.ok, g.boxes, g.lab + g.used, g.brak, g.exp, g.bad, g.out, g.c1 ?? '', g.c1 == null ? '' : g.ok - g.c1]);
+  const HEAD = () => [L('Дори', 'Препарат', 'Medicine'), 'GTIN', L('Серия', 'Серия', 'Series'), L('Яроқлилик (1С)', 'Срок годности (1С)', 'Expiry (1C)'), L('Омборда', 'На складе', 'In stock'), L('Қути', 'Коробов', 'Boxes'), L('Намуна', 'Образцы', 'Samples'), L('Брак', 'Брак', 'Defect'), L('Муддати ўтган', 'Просрочен', 'Expired'), L('Муаммоли', 'Проблемные', 'Problem'), L('Ҳисобдан чиқарилган', 'Списано', 'Written off'), L('1С қолдиғи', 'Остаток 1С', '1C balance'), L('Фарқ (скан − 1С)', 'Разница (скан − 1С)', 'Difference (scan − 1C)')];
+  const fil = () => { const t = letters(q); return t ? x => letters(`${x.n} ${x.s} ${x.g}`).includes(t) : null; };
+  const exportX = async () => {
+    const wb = new ExcelJS.Workbook(), head = (ws, cols) => { const h = ws.addRow(cols); h.font = { bold: true }; h.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0E7FF' } }; }); ws.views = [{ state: 'frozen', ySplit: 1 }]; };
+    const w1 = wb.addWorksheet(L('Жами', 'Итого', 'Summary')); head(w1, HEAD()); reportRows().forEach(r => w1.addRow(r)); w1.columns.forEach((c, i) => { c.width = i ? 14 : 44; });
+    w1.getColumn(2).numFmt = '@';
+    const w2 = wb.addWorksheet(L('Кодлар', 'Коды', 'Codes')); head(w2, [L('Код', 'Код', 'Code'), L('Тури', 'Тип', 'Kind'), L('Дори', 'Препарат', 'Medicine'), L('Серия', 'Серия', 'Series'), L('Сони', 'Кол-во', 'Qty'), L('Ҳолати', 'Состояние', 'State'), L('Жой', 'Место', 'Place'), L('Сабаби', 'Причина', 'Reason'), L('Акт', 'Акт', 'Act'), L('Изоҳ', 'Примечание', 'Note'), L('Ким', 'Кто', 'By'), L('Вақт', 'Время', 'Time')]);
+    const f = fil();
+    for (const x of [...recs.values()].filter(x => !f || f(x))) w2.addRow([show(x.k), x.b ? L('қути', 'короб', 'box') : L('қадоқ', 'упаковка', 'pack'), x.n, x.s, x.q, ST[x.st]?.[1] || x.st, locName(x.loc), x.r, x.a, x.no, x.by, fmt(x.t)]);
+    w2.columns.forEach((c, i) => { c.width = [40, 8, 36, 12, 7, 20, 34, 24, 12, 24, 16, 17][i]; }); w2.getColumn(1).numFmt = '@';
+    if (onec) { const w3 = wb.addWorksheet('1С'); head(w3, [L('Номи (1С)', 'Наименование (1С)', 'Name (1C)'), L('Серия', 'Серия', 'Series'), L('Ишлаб чиқарилган', 'Дата выпуска', 'Released'), L('Яроқлилик', 'Срок годности', 'Expiry'), L('1С қолдиғи', 'Остаток 1С', '1C balance'), L('Сканда (омборда)', 'По скану (на складе)', 'Scanned (in stock)'), L('Фарқ', 'Разница', 'Difference')]);
+      const G = groups(); for (const r of onec.rows) { const m = G.filter(g => (oneOf(g) || []).includes(r)), sc = m.reduce((t, g) => t + g.ok, 0); w3.addRow([r.n, r.s, r.d, r.e, r.q, sc, sc - r.q]); }
+      w3.columns.forEach((c, i) => { c.width = i ? 14 : 52; }); }
+    if (log) { const w4 = wb.addWorksheet(L('Журнал', 'Журнал', 'Log')); head(w4, [L('Вақт', 'Время', 'Time'), L('Ходим', 'Сотрудник', 'By'), L('Амал', 'Действие', 'Action'), L('Дори', 'Препарат', 'Medicine'), L('Серия', 'Серия', 'Series'), L('Код', 'Код', 'Code'), L('Сони', 'Кол-во', 'Qty'), L('Жой', 'Место', 'Place'), L('Сабаби', 'Причина', 'Reason'), L('Акт', 'Акт', 'Act')]);
+      for (const x of log) w4.addRow([fmt(x.t), x.by, actName(x), x.n, x.s, x.k ? show(x.k) : '', x.q, locName(x.loc), x.r, x.a]); w4.columns.forEach((c, i) => { c.width = [17, 16, 22, 36, 12, 40, 7, 30, 24, 12][i]; }); }
+    const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    a.download = `Ombor-hisoboti-${new Date().toISOString().slice(0, 10)}.xlsx`; document.body.append(a); a.click(); a.remove();
+  };
+  const printWin = (title, body, css = '') => {
+    const w = window.open('', '_blank'); if (!w) return alert(L('Браузер янги ойнани очишга рухсат бермади.', 'Браузер не разрешил открыть новое окно.', 'The browser blocked the new window.'));
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${H(title)}</title><style>body{font:12px Arial,sans-serif;margin:14mm}h1{font-size:17px;margin:0 0 4px}p{margin:0 0 10px;color:#555}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:4px 5px;text-align:left}th{background:#eef}td.n{text-align:right}.r{color:#b91c1c;font-weight:700}${css}</style></head><body>${body}<script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);
+    w.document.close();
+  };
+  const printReport = () => {
+    const rows = reportRows(), hd = HEAD();
+    printWin(L('Омбор ҳисоботи', 'Отчёт склада', 'Warehouse report'), `<h1>BAYAN MEDICAL · ${H(L('Омбор ҳисоботи', 'Отчёт склада', 'Warehouse report'))}</h1><p>${H(fmt(Date.now()))}${onec ? ` · 1С: ${H(onec.title || onec.file)}` : ''}${q ? ` · ${H(q)}` : ''}</p><table><tr>${hd.filter((_, i) => i !== 1).map(h => `<th>${H(h)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.filter((_, i) => i !== 1).map((c, i) => `<td class="${i > 2 ? 'n' : ''}${i === 11 && c !== '' && c !== 0 ? ' r' : ''}">${H(c)}</td>`).join('')}</tr>`).join('')}</table><p style="margin-top:24px">${H(L('Тузди', 'Составил', 'Prepared by'))}: ____________ ${H(me())}　　${H(L('Текширди', 'Проверил', 'Checked by'))}: ____________</p>`);
+  };
+  const printLabels = ids => {
+    const lab = id => { const l = locs[id], qr = qrcode(0, 'M'); qr.addData(`BAYAN-LOC:${id}`); qr.make();
+      return `<div class="lb"><div class="co">BAYAN MEDICAL · ${H(l.wh || L('ОМБОР', 'СКЛАД', 'WAREHOUSE'))}</div>${qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}<div class="z">${H([l.zone, l.rack].filter(Boolean).join(' · '))}</div><div class="s">${H(l.shelf || l.zone || '')}</div><div class="id">BAYAN-LOC:${H(id)}</div></div>`; };
+    printWin(L('Жой ёрлиқлари', 'Этикетки мест', 'Place labels'), ids.map(lab).join(''), '@page{size:A5 portrait;margin:8mm}body{margin:0}.lb{page-break-after:always;text-align:center;padding:6mm 4mm;border:1px dashed #999;border-radius:6mm;height:178mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm}.lb svg{width:95mm;height:95mm}.co{font-weight:700;letter-spacing:.08em;color:#281274;font-size:15px}.z{font-size:26px;font-weight:700;color:#281274}.s{font-size:44px;font-weight:900;color:#281274}.id{font:13px monospace;color:#555}');
+  };
+  const actName = x => ({ place: '📍 ' + L('Жойланди', 'Размещён', 'Put away'), move: '↔ ' + L('Кўчирилди', 'Перемещён', 'Moved'), back: '↩ ' + L('Лабораториядан қайтди', 'Вернулся из лаборатории', 'Back from the lab'), take: '📦 ' + L('Қутидан олинди', 'Взят из короба', 'Taken from a box'), fix: '✓ ' + L('Ҳал қилинди', 'Решено', 'Resolved') })[x.act] || `${ST[x.st]?.[0] || ''} ${ST[x.st]?.[1] || x.act}`;
+
+  // A medicine+series card: its numbers on every place, and its own QR label (BAYAN-MED:<gtin>:<series>) for a pallet.
+  const openMed = (g, sr) => { const r = ownOf(g); med = { g: r ? r[0] : g, s: serNorm(sr) }; view = null; where = null; tab = tab === 'locs' || tab === 'staff' ? 'rep' : tab; draw(); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  const medQR = m => `BAYAN-MED:${strip0(m.g).padStart(13, '0')}:${encodeURIComponent(m.s || '')}`;
+  const medHtml = () => {
+    const id = `${strip0(med.g)}|${serKey(med.s)}`, r = ownOf(med.g), nm = r ? catName(r) : med.g, f = x => `${strip0(x.g)}|${serKey(x.s)}` === id;
+    const g = groups(f)[0] || { g: med.g, n: nm, s: med.s, ok: 0, lab: 0, used: 0, brak: 0, exp: 0, bad: 0, out: 0, boxes: 0, ...(() => { const o = oneOf({ g: med.g, s: med.s }); return { c1: o ? o.reduce((t, x) => t + (+x.q || 0), 0) : null, e: o?.find(x => x.e)?.e || '' }; })() };
+    if (g.e && g.dl == null) { g.dl = daysTo(g.e); g.ex = dnum(g.e) < today(); }
+    const P = new Map(); for (const x of recs.values()) if (f(x)) { const p = P.get(x.loc) || { ok: 0, b: 0, o: 0 }; if (x.st === 'ok') { p.ok += +x.q || 0; if (x.b) p.b++; } else if (!['used', 'out'].includes(x.st)) p.o += +x.q || 0; P.set(x.loc, p); }
+    const qr = qrcode(0, 'M'); qr.addData(medQR(med)); qr.make();
+    return `<div class="whbar"><button type="button" class="copy" data-back>← ${H(L('Ортга', 'Назад', 'Back'))}</button></div><div class="whmc"><div><h3>💊 ${H(nm)}</h3><p>${H(L('Серия', 'Серия', 'Series'))} <b>${H(med.s || '—')}</b> · GTIN ${H(med.g)} ${expTag(g)}</p><div class="whts">${tilesOf(g, { id, name: `${nm} · ${med.s}` })}</div></div><div class="whqr">${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<button type="button" class="copy" data-prmed>🖨 ${H(L('QR ёрлиқ', 'QR-этикетка', 'QR label'))}</button></div></div>`
+      + `<h4 class="whh">📍 ${H(L('Қайси жойда', 'Где лежит', 'Where it is'))}</h4>` + (P.size ? `<div class="whtbl"><table><tr><th>${H(L('Жой', 'Место', 'Place'))}</th><th>${H(L('Омборда', 'На складе', 'In stock'))}</th><th>${H(L('Қути', 'Коробов', 'Boxes'))}</th><th>${H(L('Бошқа ҳолатда', 'В другом состоянии', 'Other states'))}</th></tr>${[...P].sort((a, b) => b[1].ok - a[1].ok).map(([l, p]) => `<tr><td>${l ? `<button type="button" class="whn" data-go="${H(l)}">${H(locName(l))}</button>` : '—'}</td><td>${p.ok}</td><td>${p.b}</td><td>${p.o || ''}</td></tr>`).join('')}</table></div>` : `<p class="s">${H(L('Бу дори ва серия ҳали омбор рўйхатида йўқ.', 'Этого препарата и серии пока нет в реестре склада.', 'This medicine and series are not in the register yet.'))}</p>`);
+  };
+  const printMed = () => { const r = ownOf(med.g), nm = r ? catName(r) : med.g, qr = qrcode(0, 'M'); qr.addData(medQR(med)); qr.make();
+    printWin(nm, `<div class="lb"><div class="co">BAYAN MEDICAL</div>${qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}<div class="z">${H(nm)}</div><div class="s">${H(L('Серия', 'Серия', 'Series'))} ${H(med.s || '—')}</div><div class="id">GTIN ${H(med.g)}</div></div>`, '@page{size:A5 portrait;margin:8mm}body{margin:0}.lb{text-align:center;padding:6mm 4mm;border:1px dashed #999;border-radius:6mm;height:178mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm}.lb svg{width:95mm;height:95mm}.co{font-weight:700;letter-spacing:.08em;color:#281274;font-size:15px}.z{font-size:26px;font-weight:700;color:#281274}.s{font-size:34px;font-weight:900;color:#281274}.id{font:13px monospace;color:#555}'); };
+  // Drawing.
+  const tile = (cls, n, t, d) => `<button type="button" class="wht ${cls}"${d ? ` data-v='${H(JSON.stringify(d))}'` : ''}><b>${n}</b><span>${H(t)}</span></button>`;
+  const tilesOf = (g, d) => tile('c0', g.ok, L(`омборда${g.boxes ? ` (${g.boxes} қути)` : ''}`, `на складе${g.boxes ? ` (${g.boxes} кор.)` : ''}`, `in stock${g.boxes ? ` (${g.boxes} boxes)` : ''}`), { ...d, st: 'ok' })
+    + (g.c1 != null ? tile('c1', g.c1, L('1С қолдиғи', 'остаток 1С', '1C balance'), null) : '')
+    + tile('c3', g.lab + g.used, L('намуна', 'образцы', 'samples'), { ...d, st: 'lab' }) + tile('c4', g.brak, L('брак', 'брак', 'defect'), { ...d, st: 'brak' })
+    + tile('c6', g.exp, L('муддати ўтган', 'просрочено', 'expired'), { ...d, st: 'exp' }) + tile('c5', g.bad, L('муаммоли', 'проблемные', 'problem'), { ...d, st: 'bad' });
+  const listHtml = () => {
+    const d = view, f = x => (!d.loc || x.loc === d.loc) && (!d.id || `${strip0(x.g)}|${serKey(x.s)}` === d.id) && (d.st === 'lab' ? ['lab', 'used'].includes(x.st) : x.st === d.st) && (!fil() || fil()(x));
+    const l = [...recs.values()].filter(f).sort((a, b) => b.t - a.t), MAX = 300;
+    const acts = x => !can('fix') ? '' : x.st === 'lab' ? `<button type="button" data-fx="ok" data-k="${H(x.k)}">↩ ${H(L('Қайтди', 'Вернулся', 'Returned'))}</button><button type="button" data-fx="used" data-k="${H(x.k)}">🧫 ${H(L('Сарфланди', 'Израсходован', 'Used up'))}</button>`
+      : ['brak', 'exp', 'bad'].includes(x.st) ? `<button type="button" data-fx="ok" data-k="${H(x.k)}">✓ ${H(L('Ҳал қилинди', 'Решено', 'Resolved'))}</button><button type="button" data-fx="out" data-k="${H(x.k)}">🗑 ${H(L('Ҳисобдан чиқариш', 'Списать', 'Write off'))}</button>` : '';
+    return `<div class="whbar"><button type="button" class="copy" data-back>← ${H(L('Ортга', 'Назад', 'Back'))}</button><b>${ST[d.st][0]} ${H(d.st === 'lab' ? L('Намуналар', 'Образцы', 'Samples') : ST[d.st][1])} · ${l.length}</b><small>${H([d.name, d.loc && locName(d.loc)].filter(Boolean).join(' · '))}</small></div>`
+      + (l.length ? `<div class="chkrows whrows">${l.slice(0, MAX).map(x => `<div><code>${H(show(x.k))}</code><span>${x.b ? `📦 ${x.q}` : '▦'} · ${H(x.n)}${x.s ? ` · ${H(x.s)}` : ''}${x.st !== d.st ? ` · ${ST[x.st][0]} ${H(ST[x.st][1])}` : ''}</span><span>📍 ${H(locName(x.loc))}${x.r ? ` · ${H(x.r)}` : ''}${x.a ? ` · № ${H(x.a)}` : ''}${x.no ? ` · ${H(x.no)}` : ''}</span><small>${H(x.by || '')} · ${H(fmt(x.t))}</small><span class="wha"><button type="button" data-wk="${H(x.k)}">🔍</button>${acts(x)}</span></div>`).join('')}</div>${l.length > MAX ? `<p class="s">${H(L(`Яна ${l.length - MAX} та — тўлиқ рўйхат Excel’да.`, `Ещё ${l.length - MAX} — полный список в Excel.`, `${l.length - MAX} more — the full list is in Excel.`))}</p>` : ''}`
+        : `<p class="s">${H(L('Ҳозирча йўқ.', 'Пока нет.', 'None yet.'))}</p>`);
+  };
+  const whereHtml = () => {
+    const { k, x, h, i } = where;
+    let s = `<div class="whbar"><button type="button" class="copy" data-back>← ${H(L('Ортга', 'Назад', 'Back'))}</button><b>🔍 ${H(L('Код қаерда?', 'Где код?', 'Where is it?'))}</b></div><div class="whcard"><code>${H(show(k))}</code>`;
+    if (x) { const b = x.in && recs.get(x.in);
+      s += `<b>${H(x.n || x.g)}${x.s ? ` · ${H(L('серия', 'серия', 'series'))} ${H(x.s)}` : ''}</b><span>${ST[x.st][0]} ${H(ST[x.st][1])}${x.b ? ` · 📦 ${x.q} ${H(L('та', 'шт', 'pcs'))}` : ''}</span><span>📍 ${H(locName(x.loc))}</span>${x.in ? `<span>📦 ${H(L('қути', 'короб', 'box'))} ${H(x.in.slice(1))}${b ? '' : ''}</span>` : ''}${x.r || x.a ? `<span>${H([x.r, x.a && '№ ' + x.a, x.no].filter(Boolean).join(' · '))}</span>` : ''}`; }
+    else s += `<b>${H(L('Бу код омбор рўйхатида йўқ', 'Этого кода нет в реестре склада', 'This code is not in the warehouse register'))}</b>${i ? `<span>${H(i.n || i.g)}${i.s ? ` · ${H(i.s)}` : ''}</span>` : ''}`;
+    s += `</div>`;
+    if (h == null) s += `<p class="s">${H(L('Тарих юкланмоқда…', 'Загрузка истории…', 'Loading history…'))}</p>`;
+    else if (h.length) s += `<div class="whtl">${h.map(e => `<div>${H(actName(e))}${e.loc ? ` · 📍 ${H(locName(e.loc))}` : ''}${e.r ? ` · ${H(e.r)}` : ''}<small>${H(e.by || '')} · ${H(fmt(e.t))}</small></div>`).join('')}</div>`;
+    return s;
+  };
+  const scanHtml = () => {
+    let s = `<div class="whmodes">${Object.entries(MODES).filter(([m]) => m === 'where' || can(m)).map(([m, [i, t]]) => `<button type="button" data-mode="${m}" class="m-${m}${mode === m ? ' on' : ''}">${i} ${H(t)}</button>`).join('')}</div>`;
+    s += `<div class="whloc">📍 ${loc ? `<b>${H(locName(loc))}</b>` : `<span>${H(L('Жой танланмаган. Полка ёрлиғидаги QR кодни ўқитинг.', 'Место не выбрано. Отсканируйте QR на этикетке полки.', 'No place yet. Scan the QR on the shelf label.'))}</span>`}${loc ? `<button type="button" class="copy" data-noloc>✕</button>` : ''}</div>`;
+    if (mode !== 'where') s += `<details class="whcur"${cur ? '' : ''}><summary>💊 ${cur ? `<b>${H(cur.n)}</b> · ${H(cur.s || '—')}${cur.q ? ` · 📦 ${cur.q}` : ''}` : H(L('Дори ва серия (код ўзи айтмаса)', 'Препарат и серия (если код не скажет сам)', 'Medicine and series (if the code does not tell)'))}</summary><form class="whcf"><input name="prod" list="ibprods" autocomplete="off" placeholder="${H(L('Дори номи', 'Название препарата', 'Medicine name'))}" value="${H(cur ? prodLbl(ownOf(cur.g)) : '')}"><input name="ser" maxlength="40" placeholder="${H(L('Серия', 'Серия', 'Series'))}" value="${H(cur?.s || '')}"><input name="qty" type="number" min="1" max="10000" placeholder="${H(L('Битта қутида', 'В коробе', 'Per box'))}" value="${H(cur?.q || '')}"><button type="submit" class="copy">✓</button>${cur ? `<button type="button" class="copy" data-nocur>✕</button>` : ''}</form></details>`;
+    if (['lab', 'brak', 'exp', 'bad'].includes(mode)) {
+      s += `<div class="whform">${mode === 'lab' || mode === 'brak' ? `<label><span>${H(L('Акт рақами', 'Номер акта', 'Act number'))}</span><input name="act" maxlength="60" value="${H(form.act)}"></label>` : ''}<div class="whchips">${WHY[mode].map(w => `<button type="button" data-why="${H(w)}" class="${form.why === w ? 'on' : ''}">${H(w)}</button>`).join('')}</div><label><span>${H(L('Сабаби ёки изоҳ', 'Причина или примечание', 'Reason or note'))}</span><input name="note" maxlength="200" value="${H(form.note)}"></label>`
+        + (fromBox ? `<div class="whfrom">📦 ${H(L('Шу қутидан олинмоқда', 'Берём из короба', 'Taking from box'))} …${H(fromBox.slice(-8))} · ${recs.get(fromBox)?.q ?? '?'} ${H(L('та қолди', 'осталось', 'left'))} <button type="button" class="copy" data-nobox>✕</button></div>` : '') + `</div>`;
+    }
+    s += `<form class="chkin whin"><input name="c" autocomplete="off" spellcheck="false" placeholder="${H(L('Кодни ёки жой QR’ини ўқитинг', 'Сканируйте код или QR места', 'Scan a code or a place QR'))}"><button type="button" class="go" data-cam>📷</button><button type="submit" class="copy">${H(L('Қўшиш', 'Добавить', 'Add'))}</button></form>`;
+    if (can(mode) && mode !== 'where' && mode !== 'place') s += `<details class="whpaste"><summary>📋 ${H(L('Кодларни рўйхат билан киритиш', 'Ввести коды списком', 'Enter codes as a list'))}</summary><textarea rows="4" spellcheck="false" placeholder="0104780090865883217XlWGnGLwE4Ex&#10;147800908603816735"></textarea><button type="button" class="copy" data-paste>✓ ${H(L('Белгилаш', 'Отметить', 'Mark'))}</button></details>`;
+    if (ask) s += `<div class="chkres warn"><b>📦 ${H(L('Бу қути', 'Это короб', 'This is a box'))}: ${H(recTxt({ ...ask.info, ...(ask.old || {}) }, ask.k))}</b><small>${H(L('Бутун қути белгилансинми ёки ундан қадоқлар олинадими?', 'Отметить весь короб или брать из него упаковки?', 'Mark the whole box, or take packs out of it?'))}</small><span class="whask"><button type="button" class="go" data-whole>${ST[mode][0]} ${H(L('Бутун қути', 'Весь короб', 'Whole box'))}</button><button type="button" class="copy" data-from>▦ ${H(L('Ундан қадоқ оламан', 'Беру из него упаковки', 'Take packs from it'))}</button></span></div>`;
+    else if (res) s += `<div class="chkres ${res.c}"><b>${H(res.t)}</b><small>${H(res.s || '')}</small></div>`;
+    if (where) return s + whereHtml();
+    if (loc) {
+      const G = groups(x => x.loc === loc);
+      s += G.length ? `<div class="whsum">${H(L('Бу жойда ҳозир', 'Сейчас на этом месте', 'On this place now'))}: <b>${G.length} ${H(L('дори', 'преп.', 'items'))} · ${G.reduce((t, g) => t + g.boxes, 0)} ${H(L('қути', 'кор.', 'boxes'))} · ${G.reduce((t, g) => t + g.ok, 0)} ${H(L('та', 'шт', 'pcs'))}</b></div>`
+        + G.map(g => { const id = `${strip0(g.g)}|${serKey(g.s)}`; return `<div class="whmed"><h4><button type="button" class="whn" data-med='${H(JSON.stringify([g.g, g.s]))}'>${H(g.n || g.g)}</button> <small>· ${H(L('серия', 'серия', 'series'))} ${H(g.s || '—')}</small> ${expTag(g)}</h4><div class="whts">${tilesOf(g, { loc, id, name: `${g.n} · ${g.s}` })}</div></div>`; }).join('')
+        : `<p class="s">${H(L('Бу жойда ҳали код йўқ.', 'На этом месте пока нет кодов.', 'No codes on this place yet.'))}</p>`;
+    }
+    return s;
+  };
+  const reportHtml = () => {
+    const G = groups(fil()), T = k => G.reduce((t, g) => t + (k === 'lab' ? g.lab + g.used : g[k]), 0);
+    const exQ = G.filter(g => g.ex).reduce((t, g) => t + g.ok, 0);
+    let s = `<div class="whf"><input type="search" name="q" value="${H(q)}" placeholder="${H(L('Дори, серия ёки GTIN бўйича саралаш', 'Фильтр: препарат, серия или GTIN', 'Filter: medicine, series or GTIN'))}"><label class="copy whfile">📎 ${H(L('1С файлини бириктириш', 'Прикрепить файл 1С', 'Attach the 1C file'))}<input type="file" name="onec" accept=".xls,.xlsx,.csv" hidden></label><button type="button" class="copy" data-xl>⬇ Excel</button><button type="button" class="copy" data-print>🖨 ${H(L('Чоп этиш', 'Печать', 'Print'))}</button><button type="button" class="copy" data-rel>↻</button></div>`;
+    if (onec) s += `<p class="s">📎 1С: <b>${H(onec.title || onec.file)}</b> · ${onec.rows.length} ${H(L('қатор', 'строк', 'rows'))} · ${H(onec.at)}${onec.by ? ` · ${H(onec.by)}` : ''}</p>`;
+    s += `<div class="whts big">${tile('c0', T('ok'), L('омборда', 'на складе', 'in stock'), { st: 'ok' })}${onec ? tile('c1', onec.rows.reduce((t, r) => t + r.q, 0), L('1С қолдиғи', 'остаток 1С', '1C balance'), null) : ''}${tile('c3', T('lab'), L('намуна', 'образцы', 'samples'), { st: 'lab' })}${tile('c4', T('brak'), L('брак', 'брак', 'defect'), { st: 'brak' })}${tile('c6', T('exp') + exQ, L('муддати ўтган', 'просрочено', 'expired'), { st: 'exp' })}${tile('c5', T('bad'), L('муаммоли', 'проблемные', 'problem'), { st: 'bad' })}${tile('c2', T('out'), L('ҳисобдан чиқарилган', 'списано', 'written off'), { st: 'out' })}</div>`;
+    s += G.length ? `<div class="whtbl"><table><tr><th>${H(L('Дори · серия', 'Препарат · серия', 'Medicine · series'))}</th><th>${H(L('Яроқлилик', 'Срок', 'Expiry'))}</th><th>${H(L('Омборда', 'Склад', 'Stock'))}</th><th>${H(L('Намуна', 'Обр.', 'Smpl'))}</th><th>${H(L('Брак', 'Брак', 'Def.'))}</th><th>${H(L('Муддати ўтган', 'Проср.', 'Exp.'))}</th><th>${H(L('Муаммоли', 'Пробл.', 'Probl.'))}</th>${onec ? `<th>1С</th><th>${H(L('Фарқ', 'Разн.', 'Diff'))}</th>` : ''}</tr>`
+      + G.map(g => { const id = `${strip0(g.g)}|${serKey(g.s)}`, d = { id, name: `${g.n} · ${g.s}` }, c = (k, v) => v ? `<button type="button" class="whn" data-v='${H(JSON.stringify({ ...d, st: k }))}'>${v}</button>` : '<span class="z">0</span>', df = g.c1 == null ? null : g.ok - g.c1;
+        return `<tr><td><button type="button" class="whn" data-med='${H(JSON.stringify([g.g, g.s]))}'>${H(g.n || g.g)}</button> <small>· ${H(g.s || '—')}</small></td><td>${expTag(g)}</td><td>${c('ok', g.ok)}</td><td>${c('lab', g.lab + g.used)}</td><td>${c('brak', g.brak)}</td><td>${c('exp', g.exp)}</td><td>${c('bad', g.bad)}</td>${onec ? `<td>${g.c1 ?? '—'}</td><td class="${df ? 'er' : 'okk'}">${df == null ? '—' : df ? (df > 0 ? '+' : '') + df : '✓'}</td>` : ''}</tr>`; }).join('') + `</table></div>`
+      : `<p class="s">${H(L('Омбор рўйхатида ҳали код йўқ. «📍 Жойлаш» режимида кодларни ўқитинг.', 'В реестре склада пока нет кодов. Сканируйте их в режиме «📍 Размещение».', 'The register is empty. Scan codes in «📍 Put away» mode.'))}</p>`;
+    if (onec) { const G2 = groups(), miss = onec.rows.filter(r => r.q > 0 && !G2.some(g => (oneOf(g) || []).includes(r)) && (!q || letters(`${r.n} ${r.s}`).includes(letters(q))));
+      if (miss.length) s += `<h4 class="whh">📎 ${H(L('1С’да бор, сканда йўқ', 'Есть в 1С, нет в скане', 'In 1C, not scanned'))} · ${miss.length}</h4><div class="whtbl"><table>${miss.slice(0, 200).map(r => `<tr><td>${H(r.n)}</td><td>${H(r.s)}</td><td>${H(r.e)}</td><td>${r.q}</td></tr>`).join('')}</table></div>`; }
+    s += `<h4 class="whh">🕘 ${H(L('Амаллар журнали', 'Журнал действий', 'Action log'))}</h4>`;
+    s += log == null ? `<p class="s">${H(L('Юкланмоқда…', 'Загрузка…', 'Loading…'))}</p>` : log.length ? `<div class="chkrows whrows">${log.slice(0, 150).map(x => `<div><span>${H(actName(x))}</span><span>${H(x.n || '')}${x.s ? ` · ${H(x.s)}` : ''}${x.k ? ` · ${x.b ? '📦 ' + x.q : '▦'}` : ''}${x.loc ? ` · 📍 ${H(locName(x.loc))}` : ''}${x.r ? ` · ${H(x.r)}` : ''}</span><small>${H(x.by || '')} · ${H(fmt(x.t))}</small></div>`).join('')}</div>` : `<p class="s">${H(L('Ҳозирча йўқ.', 'Пока нет.', 'None yet.'))}</p>`;
+    return s;
+  };
+  const locsHtml = () => {
+    const ids = Object.keys(locs).sort((a, b) => locName(a).localeCompare(locName(b), undefined, { numeric: true }));
+    let s = can('locs') ? `<div class="bt"><button type="button" class="go" data-addloc>➕ ${H(L('Жой қўшиш', 'Добавить место', 'Add a place'))}</button>${ids.length ? `<button type="button" class="copy" data-prall>🖨 ${H(L('Ҳамма ёрлиқларни чоп этиш', 'Печать всех этикеток', 'Print all labels'))}</button>` : ''}</div>` : '';
+    if (locForm && can('locs')) s += `<form class="chkup whlf"><label><span>${H(L('Омбор', 'Склад', 'Warehouse'))}</span><input name="wh" maxlength="40" required value="${H(locs[ids[ids.length - 1]]?.wh || L('Асосий омбор', 'Основной склад', 'Main warehouse'))}"></label><label><span>${H(L('Зона', 'Зона', 'Zone'))}</span><input name="zone" maxlength="30" placeholder="Б зона"></label><label><span>${H(L('Стеллаж', 'Стеллаж', 'Rack'))}</span><input name="rack" maxlength="30" placeholder="${H(L('Стеллаж 3', 'Стеллаж 3', 'Rack 3'))}"></label><label><span>${H(L('Полка (бир нечтасини вергул билан)', 'Полка (несколько через запятую)', 'Shelf (several with commas)'))}</span><input name="shelf" maxlength="200" placeholder="${H(L('Полка 1, Полка 2, Полка 3', 'Полка 1, Полка 2, Полка 3', 'Shelf 1, Shelf 2, Shelf 3'))}"></label><div class="w bt"><button type="submit" class="go">✓ ${H(L('Сақлаш', 'Сохранить', 'Save'))}</button></div></form>`;
+    const G = new Map(); for (const x of recs.values()) if (x.loc && x.st === 'ok') G.set(x.loc, (G.get(x.loc) || 0) + (+x.q || 0));
+    s += ids.length ? `<div class="whlocs">${ids.map(id => `<div><button type="button" data-go="${H(id)}"><b>📍 ${H(locName(id))}</b><small>${G.get(id) || 0} ${H(L('та омборда', 'шт на месте', 'pcs here'))} · <code>BAYAN-LOC:${H(id)}</code></small></button><span>${`<button type="button" data-pr="${H(id)}" title="${H(L('Ёрлиқни чоп этиш', 'Печать этикетки', 'Print the label'))}">🖨</button>`}${can('locs') ? `<button type="button" data-dl="${H(id)}" title="${H(L('Ўчириш', 'Удалить', 'Delete'))}">🗑</button>` : ''}</span></div>`).join('')}</div>`
+      : `<p class="s">${H(L('Ҳали жой йўқ. «➕ Жой қўшиш» билан омбор, зона, стеллаж ва полкаларни киритинг, кейин ёрлиқларни чоп этиб, полкаларга ёпиштиринг.', 'Мест пока нет. Добавьте склад, зону, стеллаж и полки через «➕ Добавить место», затем распечатайте этикетки и наклейте на полки.', 'No places yet. Add them with «➕ Add a place», then print the labels and stick them on the shelves.'))}</p>`;
+    return s;
+  };
+  const staffHtml = () => {
+    if (staffErr) return `<p class="er">${H(staffErr)}</p>`;
+    if (!staff) return `<p class="s">${H(L('Юкланмоқда…', 'Загрузка…', 'Loading…'))}</p>`;
+    const ul = Object.entries(staff.u).filter(([id]) => id !== ADMIN_ID && id !== uid).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+    const perm = r => (PERM[r] || '').split(' ').filter(p => MODES[p] || p === 'fix').map(p => p === 'fix' ? '✓' : MODES[p][0]).join(' ');
+    return `<div class="chkstaff"><p class="s">${H(L('Ходим аввал сайтга ўз ҳисоби билан кирган бўлиши керак, шунда у шу рўйхатда чиқади. Бош омборчи ҳамма амалларни бажаради ва ходим қўша олади; омбор ходими жойлайди ва брак/муаммоли белгилайди; лаборант намуна олади; «фақат кўради» ҳисоботни кўради.', 'Сотрудник должен хотя бы раз войти на сайт, тогда он появится в списке. Заведующий делает всё и добавляет сотрудников; кладовщик размещает и отмечает брак/проблемы; лаборант берёт образцы; «только просмотр» видит отчёт.', 'A person must sign in to the site once to appear here. The head does everything and adds staff; a worker puts away and marks defects/problems; a lab technician takes samples; «view only» sees the report.'))}</p><div class="ul">`
+      + (ul.map(([id, u]) => { const v = staff.c[id], lock = !ADM() && v === 'lead';
+        return `<label><b>${H(u.name || '—')}</b> <small>${H(u.email || '')}</small>${v ? ` <small class="whp">${perm(v)}</small>` : ''}<select data-role="${H(id)}"${lock ? ' disabled' : ''}><option value="">—</option>${Object.entries(ROLES).filter(([r]) => ADM() || r !== 'lead' || v === 'lead').map(([r, t]) => `<option value="${r}"${v === r ? ' selected' : ''}>${H(t)}</option>`).join('')}</select></label>`; }).join('') || `<p class="s">${H(L('Ҳали рўйхатдан ўтган ходим йўқ.', 'Зарегистрированных сотрудников пока нет.', 'No staff have registered yet.'))}</p>`) + `</div></div>`;
+  };
+  const loadStaff = async () => {
+    staffErr = '';
+    try { const [u, c] = await Promise.all([db('users'), db('whUsers')]); staff = { u: u || {}, c: c || {} }; }
+    catch { staff = null; staffErr = L('Ходимлар рўйхатини ўқиб бўлмади. Firebase’да янги қоидаларни (firebase-rules.json) Publish қилинг.', 'Не удалось прочитать список сотрудников. Опубликуйте новые правила Firebase (firebase-rules.json).', 'Could not read the staff list. Publish the new Firebase rules (firebase-rules.json).'); }
+    draw();
+  };
+  const loadLog = async () => { try { const l = await db(`wh/log?orderBy=${encodeURIComponent('"t"')}&limitToLast=300`); log = Object.values(l || {}).sort((a, b) => b.t - a.t); } catch { log = []; } draw(); };
+
+  const draw = () => {
+    if (!open) return;
+    const T = (id, t) => `<button type="button" data-tab="${id}" class="${tab === id ? 'on' : ''}">${t}</button>`;
+    let h = `<div class="invh"><b>🏬 ${H(L('Омбор', 'Склад', 'Warehouse'))} <small class="invtr">${H(L('кодлар, жойлар, намуна, брак', 'коды, места, образцы, брак', 'codes, places, samples, defects'))}</small></b><span>${role || ADM() ? H(ADM() ? L('Админ', 'Админ', 'Admin') : ROLES[role]) : ''}</span></div>`;
+    h += `<div class="atabs chkt">${T('scan', '📷 ' + H(L('Скан', 'Скан', 'Scan')))}${T('rep', '📊 ' + H(L('Омбор ҳисоботи', 'Отчёт склада', 'Warehouse report')))}${T('locs', '📍 ' + H(L('Жойлар', 'Места', 'Places')))}${lead() ? T('staff', '👷 ' + H(L('Ходимлар', 'Сотрудники', 'Staff'))) : ''}</div>`;
+    if (err) h += `<p class="er">${H(err)}</p>`;
+    if (loading) h += `<p class="s">${H(L('Юкланмоқда…', 'Загрузка…', 'Loading…'))}</p>`;
+    else if (view) h += listHtml();
+    else if (med && tab !== 'locs' && tab !== 'staff') h += medHtml();
+    else if (tab === 'scan') h += scanHtml();
+    else if (tab === 'rep') h += reportHtml();
+    else if (tab === 'locs') h += locsHtml();
+    else if (tab === 'staff') h += staffHtml();
+    const ae = document.activeElement, keep = ae && box.contains(ae) && ['c', 'q', 'act', 'note'].includes(ae.name) ? ae.name : '', pos = keep && ae.selectionStart;
+    const lf = box.querySelector('.whlf'), lv = lf && Object.fromEntries(['wh', 'zone', 'rack', 'shelf'].map(n => [n, lf[n].value]));
+    const pa = box.querySelector('.whpaste'), pv = pa && { o: pa.open, v: pa.querySelector('textarea').value };
+    const cd = box.querySelector('.whcur'), co = cd?.open;
+    box.innerHTML = h;
+    const lf2 = box.querySelector('.whlf'); if (lv && lf2) for (const n in lv) lf2[n].value = lv[n];
+    const pa2 = box.querySelector('.whpaste'); if (pv && pa2) { pa2.open = pv.o; pa2.querySelector('textarea').value = pv.v; }
+    if (co) { const c2 = box.querySelector('.whcur'); if (c2) c2.open = true; }
+    if (keep) { const i = box.querySelector(`[name="${keep}"]`); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch {} } }
+  };
+  const focusIn = () => { const i = box.querySelector('.whin input'); if (i && !touch()) i.focus(); };
+  const toggle = on => {
+    open = on; box.hidden = !on; btn.classList.toggle('on', on);
+    if (on) { const dl = document.getElementById('ibprods'); if (dl && !dl.children.length) dl.innerHTML = CATALOG.map(r => `<option value="${esc(prodLbl(r))}">`).join('');
+      loading = !recs.size; draw(); loadAll().then(() => { loading = false; draw(); focusIn(); }); tickOn(); }
+    else clearInterval(timer);
+  };
+  btn.addEventListener('click', () => toggle(!open));
+
+  const fixRec = async (k, st) => {
+    const x = recs.get(k); if (!x) return;
+    const why = st === 'out' ? prompt(L('Ҳисобдан чиқариш сабаби ёки акт рақами:', 'Причина списания или номер акта:', 'Reason or act number for the write-off:'), x.a || '') : '';
+    if (why === null) return;
+    try { await put(k, { ...x, st, ...(st === 'out' ? { no: why } : {}) }, st === 'ok' ? (x.st === 'lab' ? 'back' : 'fix') : st); }
+    catch { alert(L('Сақлаб бўлмади.', 'Не удалось сохранить.', 'Could not save.')); }
+    draw();
+  };
+  box.addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.tab) { tab = t.dataset.tab; view = null; where = null; med = null; if (tab === 'rep') { log = null; draw(); return loadLog(); } if (tab === 'staff') { staff = null; draw(); return loadStaff(); } return draw(); }
+    if (t.dataset.mode) { mode = t.dataset.mode; sessionStorage.setItem('bayan-wh-mode', mode); res = null; ask = null; where = null; if (!['lab', 'brak', 'exp', 'bad'].includes(mode)) fromBox = null; form = { act: '', why: '', note: '' }; draw(); return focusIn(); }
+    if (t.dataset.v) { view = JSON.parse(t.dataset.v); where = null; return draw(); }
+    if (t.matches('[data-back]')) { if (view || where) { view = null; where = null; } else med = null; return draw(); }
+    if (t.dataset.med) { const [g, sr] = JSON.parse(t.dataset.med); return openMed(g, sr); }
+    if (t.matches('[data-prmed]')) return printMed();
+    if (t.dataset.wk) { view = null; tab = 'scan'; return showWhere(t.dataset.wk); }
+    if (t.dataset.fx) return fixRec(t.dataset.k, t.dataset.fx);
+    if (t.dataset.why) { form.why = form.why === t.dataset.why ? '' : t.dataset.why; return draw(); }
+    if (t.matches('[data-noloc]')) { loc = ''; sessionStorage.removeItem('bayan-wh-loc'); return draw(); }
+    if (t.matches('[data-nocur]')) { cur = null; sessionStorage.removeItem('bayan-wh-cur'); return draw(); }
+    if (t.matches('[data-nobox]')) { fromBox = null; return draw(); }
+    if (t.matches('[data-whole]') && ask) { const a = ask; ask = null; busy = true; try { if (a.old?.st === mode) res = R('warn', `↻ ${ST[mode][1]}`, recTxt(a.old, a.k)); else await markOne(a.k, a.info, a.old); } catch { res = R('err', L('⚠ Сақлаб бўлмади', '⚠ Не удалось сохранить', '⚠ Could not save'), ''); } busy = false; return draw(); }
+    if (t.matches('[data-from]') && ask) { const a = ask; ask = null;
+      if (!a.old) { try { await put(a.k, { ...a.info, st: 'ok', loc: loc || '' }, 'place'); } catch {} }
+      fromBox = a.k; res = R('ok', `📦 ${L('Энди шу қутидан олинган қадоқларни ўқитинг', 'Теперь сканируйте упаковки из этого короба', 'Now scan the packs taken from this box')}`, recTxt(recs.get(a.k) || a.info, a.k)); draw(); return focusIn(); }
+    if (t.matches('[data-cam]')) return window.openCamTo?.(x => { scan(x).then(() => { const el = document.getElementById('scanlast'); if (el && res) { el.textContent = res.t + (res.s ? ' · ' + res.s : ''); el.style.color = res.c === 'err' ? '#fca5a5' : res.c === 'warn' ? '#fde68a' : '#86efac'; } }); return L('Сақланмоқда…', 'Сохранение…', 'Saving…'); });
+    if (t.matches('[data-paste]')) {
+      const ta = box.querySelector('.whpaste textarea'), ks = [...new Set(ta.value.split(/\r?\n/).map(keyOf).filter(Boolean))];
+      if (!ks.length) return alert(L('Рўйхатда код топилмади.', 'В списке нет кодов.', 'No codes in the list.'));
+      if (!confirm(L(`${ks.length} та код «${ST[mode][1]}» деб белгилансинми?`, `Отметить ${ks.length} кодов как «${ST[mode][1]}»?`, `Mark ${ks.length} codes as «${ST[mode][1]}»?`))) return;
+      busy = true; let ok = 0, bad = 0;
+      for (const k of ks) { try { const old = recs.get(k), i = await resolve(k); if (!i || old?.st === mode) { bad++; continue; } await put(k, { ...(old || {}), ...i, st: mode, loc: old?.loc || loc || '', r: form.why, a: form.act, no: form.note }, mode); ok++; } catch { bad++; } }
+      busy = false; ta.value = ''; res = R(ok ? 'warn' : 'err', `${ST[mode][0]} ${ST[mode][1]}: ${ok} ${L('та белгиланди', 'отмечено', 'marked')}`, bad ? L(`${bad} та ўтказиб юборилди (дори аниқланмади ёки аллақачон белгиланган)`, `${bad} пропущено (препарат не определён или уже отмечен)`, `${bad} skipped (medicine unknown or already marked)`) : ''); return draw();
+    }
+    if (t.matches('[data-xl]')) { if (log == null) await loadLog(); return exportX(); }
+    if (t.matches('[data-print]')) return printReport();
+    if (t.matches('[data-rel]')) { await loadAll(); log = null; draw(); return loadLog(); }
+    if (t.matches('[data-addloc]')) { locForm = !locForm; return draw(); }
+    if (t.dataset.go) { tab = 'scan'; med = null; return setLoc(t.dataset.go); }
+    if (t.dataset.pr) return printLabels([t.dataset.pr]);
+    if (t.matches('[data-prall]')) return printLabels(Object.keys(locs).sort((a, b) => locName(a).localeCompare(locName(b), undefined, { numeric: true })));
+    if (t.dataset.dl) { const id = t.dataset.dl; if (!confirm(L(`«${locName(id)}» жойи ўчирилсинми? Ундаги кодлар рўйхатда қолади.`, `Удалить место «${locName(id)}»? Коды на нём останутся в реестре.`, `Delete «${locName(id)}»? Its codes stay in the register.`))) return;
+      try { await db(`wh/locs/${id}`, 'DELETE'); delete locs[id]; if (loc === id) { loc = ''; sessionStorage.removeItem('bayan-wh-loc'); } } catch { alert(L('Ўчириб бўлмади.', 'Не удалось удалить.', 'Could not delete.')); } return draw(); }
+  });
+  box.addEventListener('change', async e => {
+    const el = e.target;
+    if (el.name === 'onec' && el.files[0]) {
+      try { const o = await readOneC(el.files[0]); onec = o; draw(); try { await db('wh/onec', 'PUT', o); } catch { alert(L('Файл ўқилди, лекин умумий базага сақланмади: у фақат шу браузерда кўринади.', 'Файл прочитан, но не сохранён в общей базе: он виден только в этом браузере.', 'Read, but not saved to the shared base: only this browser sees it.')); } }
+      catch (x) { alert(x.message || L('Файлни ўқиб бўлмади.', 'Не удалось прочитать файл.', 'Could not read the file.')); }
+      return;
+    }
+    if (el.dataset.role) {
+      const id = el.dataset.role, v = el.value || null; el.disabled = true;
+      try { await db(`whUsers/${id}`, v ? 'PUT' : 'DELETE', v || undefined); if (v) staff.c[id] = v; else delete staff.c[id]; }
+      catch { alert(L('Сақлаб бўлмади. Firebase қоидаларини текширинг.', 'Не удалось сохранить. Проверьте правила Firebase.', 'Could not save. Check the Firebase rules.')); }
+      return draw();
+    }
+  });
+  box.addEventListener('input', e => {
+    const el = e.target;
+    if (el.name === 'q') { q = el.value; return draw(); }
+    if (el.name === 'act') form.act = el.value;
+    if (el.name === 'note') form.note = el.value;
+  });
+  box.addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target;
+    if (f.matches('.whin')) { const v = f.c.value.trim(); f.c.value = ''; if (v) await scan(v); if (!touch()) focusIn(); else f.c?.blur(); return; }
+    if (f.matches('.whcf')) {
+      const r = prodOf(f.prod.value) || null;
+      if (!r) return alert(L('Дорини рўйхатдан танланг.', 'Выберите препарат из списка.', 'Pick the medicine from the list.'));
+      cur = { g: r[0], n: catName(r), s: serNorm(f.ser.value), q: +f.qty.value || BOXCAP[r[0]] || 0 };
+      sessionStorage.setItem('bayan-wh-cur', JSON.stringify(cur)); res = R('ok', `💊 ${cur.n}`, `${cur.s ? L('серия', 'серия', 'series') + ' ' + cur.s : ''}${cur.q ? ` · 📦 ${cur.q}` : ''}`); draw(); return focusIn();
+    }
+    if (f.matches('.whlf')) {
+      const sh = f.shelf.value.split(',').map(x => x.trim()).filter(Boolean), base = { wh: f.wh.value.trim(), zone: f.zone.value.trim(), rack: f.rack.value.trim() };
+      if (!base.wh) return;
+      const add = (sh.length ? sh : ['']).map((s, i) => [(Date.now() + i).toString(36).toUpperCase(), { ...base, shelf: s, by: me().slice(0, 80), at: fmt(Date.now()) }]);
+      try { await db('wh/locs', 'PATCH', Object.fromEntries(add)); for (const [id, v] of add) locs[id] = v; locForm = false; }
+      catch { alert(L('Сақлаб бўлмади. Firebase қоидаларини текширинг.', 'Не удалось сохранить. Проверьте правила Firebase.', 'Could not save. Check the Firebase rules.')); }
+      return draw();
+    }
+  });
+  showBtn();
+  if (!document.documentElement.classList.contains('locked')) checkRole();
+}
 </script>
 <script>
 // Catalog import. The admin uploads the GS1 Uzbekistan barcode list (the PDF as it is, or its text) or the Excel
