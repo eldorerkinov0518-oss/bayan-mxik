@@ -102,7 +102,10 @@ table.st tbody tr:not(.lk):hover { background: transparent; } table.st tbody tr:
 td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
 .tg { display: inline-block; border-radius: 7px; padding: 2px 9px; font-weight: 600; font-size: 12.5px; background: #eef2f7; color: #334155; }
 .tg-i { background: #e0e9ff; color: #1e3a8a; } .tg-u { background: #efe6ff; color: #5b21b6; } .tg-a { background: #d9f5f0; color: #0f5f57; } .tg-o { background: #fff0d1; color: #8a4b00; }
-.tw.cl { max-height: max(380px, calc(var(--dh, 0px) - 250px)); } .tw.cl tr.bx td, .tw.cl tr.bx:hover td { background: #e9e4fb; font-weight: 600; border-top: 2px solid #b9aee8; } .tw.cl td.in { padding-left: 26px; } .tw.cl td.e1 { max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } @container (min-width: 1100px) { .tw.cl td.e1 { max-width: none; white-space: normal; overflow: visible; } } .tw.cl table.st th { position: sticky; top: 0; } .tw.cl td { padding: 4px 11px; }
+.tw.cl { max-height: max(380px, calc(var(--dh, 0px) - 250px)); } .tw.cl tr.bx td, .tw.cl tr.bx:hover td { background: #e9e4fb; font-weight: 600; border-top: 2px solid #b9aee8; } .tw.cl td.in { padding-left: 26px; } .tw.cl td.e1 { max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } @container (min-width: 1100px) { .tw.cl td.e1 { max-width: none; white-space: normal; overflow: visible; } }
+.tw.cl tr[data-bx]:not(.nop) { cursor: pointer; } .tw.cl tr[data-bx] td.r { white-space: nowrap; } .tw.cl tr.lo td { font-weight: 600; }
+.bxt { width: 24px; height: 24px; padding: 0; margin-right: 8px; border: 1px solid #b9aee8; border-radius: 7px; background: #fff; color: var(--b1); font: 700 17px/1 var(--font); cursor: pointer; vertical-align: middle; transition: transform .15s; } .bxt[aria-expanded=true] { transform: rotate(90deg); background: var(--b1); color: #fff; border-color: var(--b1); }
+.tw.cl tr[data-of] td.r { font-weight: 400; color: var(--muted); } .tw.cl tr:not([data-of]) td.in, .tw.cl tr[data-of=L] td.in { padding-left: 11px; } .tw.cl table.st th { position: sticky; top: 0; } .tw.cl td { padding: 4px 11px; }
 .an { display: block; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--muted); } td.wh .an { overflow: hidden; text-overflow: ellipsis; } h3 + .an { margin: -2px 0 4px; }
 #tb td.pn { font-weight: 500; } #tb td.dt { font-weight: 400; }
 .mxc { font-weight: 600; letter-spacing: .2px; color: #14532d; } .mxc.inv { color: #1e3a8a; }
@@ -166,11 +169,12 @@ nav button i { font-style: normal; margin-right: 5px; }
   .tw.cl > table > tbody > tr:first-child { border-top: 0; }
   .tw.cl > table td:nth-child(n) { display: block; padding: 0; border: 0; background: transparent; max-width: 100%; min-width: 0; font-size: 11.5px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
   .tw.cl > table td.e0 { display: none; } .tw.cl > table td:first-child { order: -2; flex: none; min-width: 20px; }
+  .tw.cl > table tr[data-bx] td:first-child { overflow: visible; align-self: center; } .bxt { width: 30px; height: 30px; font-size: 20px; margin-right: 6px; } .tw.cl > table tr[data-bx] td.c1:nth-child(n) { flex-basis: calc(100% - 80px); } .tw.cl > table tr.lo td[colspan] { flex: 1 1 0; font-size: 13px; color: #3b2a8c; white-space: normal; align-self: center; } .tw.cl > table tr[data-of] td[colspan] { white-space: normal; }
   .tw.cl > table td.c1:nth-child(n) { order: -1; flex: 1 1 calc(100% - 44px); font-size: 13px; color: var(--text); overflow: visible; white-space: normal; padding-left: 0; }
   .tw.cl > table td.c1 .mono { font-size: 12.5px; font-weight: 600; } .tw.cl > table td.c2:nth-child(n) { flex: 1 1 100%; overflow: visible; white-space: normal; }
   .tw.cl > table td.c2::before { content: var(--inb, ''); } .tw.cl > table tr.pin td.c2, .tw.cl > table tr.pin td.e1, .tw.cl > table tr.pin td.ty { display: none; }
   .tw.cl > table > tbody > tr.bx:nth-child(n) { background: #e9e4fb; border-top: 2px solid #b9aee8; } .tw.cl > table tr.bx td:nth-child(n) { background: transparent; border: 0; color: #3b2a8c; font-weight: 600; }
-  .tw.cl > table > tbody > tr.pin:nth-child(n) { padding-left: 24px; box-shadow: inset 4px 0 0 #d6cff4; }
+  .tw.cl > table > tbody > tr.pin:nth-child(n) { padding-left: 40px; box-shadow: inset 4px 0 0 #d6cff4; } .tw.cl > table tr[data-of] td.ty { display: none; }
   /* the photo viewer */
   .pvb { gap: 6px; padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)); } .pvb button { min-width: 44px; padding: 10px 12px; } .pvb i { width: 4px; } .pvs img { max-width: calc(100vw - 16px); max-height: calc(100vh - 170px); }
 }
@@ -404,7 +408,7 @@ nav button i { font-style: normal; margin-right: 5px; }
     t.querySelectorAll(':scope > tbody > tr').forEach(tr => {
       if (cl && tr.classList.contains('bx')) box = [...tr.cells].map(td => td.textContent.trim());
       if (tr.dataset.lb) return;
-      tr.dataset.lb = 1; let codes = 0; const pin = cl && !!tr.querySelector('td.in');
+      tr.dataset.lb = 1; let codes = 0; const pin = cl && !!tr.querySelector('td.in') && !!tr.dataset.of && tr.dataset.of !== 'L';   // a pack under the row of its box
       if (pin) tr.classList.add('pin');
       [...tr.cells].forEach((td, i) => {
         if (td.colSpan > 1) return;
@@ -772,13 +776,44 @@ nav button i { font-style: normal; margin-right: 5px; }
   const PKN = [L('қадоқ коди', 'потребительский код', 'pack code'), L('транспорт коди (қути)', 'транспортный код (короб)', 'transport code (box)')];
   // A box row says how many packs it holds; a pack row is drawn a step to the right when it sits in a box.
   const pkn = (box, n) => PKN[box ? 1 : 0] + (box && n ? ' · ' + L(`${num(n)} та қадоқ`, `упаковок: ${num(n)}`, `${num(n)} packs`) : '');
+  // A list with transport codes shows the boxes first, each one closed: › on a box row opens the pack codes inside it, and the
+  // button over the list opens or closes all of them. Packs that stand in no box come under one row of their own at the end.
+  // A list without boxes stays a plain list (its first 300 rows; the Excel file has them all).
+  const CLN = 300, CLB = 2000, CLP = 500, CLALL = 3000;   // plain rows, box rows, packs of one box, rows «open all» may draw
+  const clRow = (o, r, n, cls, of) => `<tr${cls ? ` class="${cls}"` : ''}${of === undefined ? '' : ` data-of="${of}"`}><td class="r">${n}</td>${o.cells(r)}</tr>`;
+  const clMore = (o, k, n, of) => `<tr data-of="${of}"><td colspan="${o.head.length + 1}" class="mut">${L(`Биринчи ${num(k)} таси кўрсатилди. Ҳаммаси (${num(n)} та) Excel файлида.`, `Показаны первые ${num(k)}. Все (${num(n)}) в файле Excel.`, `The first ${num(k)} are shown. All ${num(n)} are in the Excel file.`)}</td></tr>`;
+  const clBtn = () => { const b = $('dBody').querySelector('[data-cla]'); if (!b || !CL?.G) return; const any = CL.open.size > 0;
+    b.hidden = !any && !CL.all; b.textContent = any ? L('▾ Ҳаммасини йиғиш', '▾ Свернуть все', '▾ Close all') : L('▸ Ҳаммасини очиш', '▸ Развернуть все', '▸ Open all'); };
+  const clSet = (tr, on) => {
+    const o = CL, k = tr.dataset.bx, packs = k === 'L' ? o.loose : o.G[+k]?.packs; if (!packs?.length || on === o.open.has(k)) return;
+    const bt = tr.querySelector('.bxt'), tb = tr.parentNode;
+    if (on) { const cap = k === 'L' ? CLN : CLP;
+      tr.insertAdjacentHTML('afterend', packs.slice(0, cap).map((r, i) => clRow(o, r, i + 1, '', k)).join('') + (packs.length > cap ? clMore(o, cap, packs.length, k) : '')); o.open.add(k); }
+    else { tb.querySelectorAll(`tr[data-of="${k}"]`).forEach(x => x.remove()); o.open.delete(k); }
+    tr.classList.toggle('op', on); bt?.setAttribute('aria-expanded', on);
+  };
+  const clAll = () => { if (!CL?.G) return; const on = !CL.open.size; if (on && !CL.all) return;
+    $('dBody').querySelectorAll('.tw.cl tr[data-bx]').forEach(tr => clSet(tr, on)); clBtn(); };
   const clShow = (box, o) => {
-    CL = o; const N = 300;
-    box.innerHTML = `<div class="row" style="margin-top:14px"><b>${esc(o.title)}</b><span style="flex:1"></span>${o.rows.length ? `<button type="button" class="btn s g" data-clx="1">⬇ Excel (${esc(num(o.rows.length))})</button>` : ''}</div>`
+    CL = o; o.G = null; o.open = new Set();
+    if (o.box && o.inb && o.rows.some(o.box)) { const G = [], loose = []; let g = null;
+      o.rows.forEach(r => { if (o.box(r)) G.push(g = { r, packs: [] }); else if (g && o.inb(r) && o.inb(r) === o.code(g.r)) g.packs.push(r); else loose.push(r); });
+      o.G = G; o.loose = loose; o.all = G.reduce((n, x) => n + Math.min(x.packs.length, CLP), 0) + Math.min(loose.length, CLN) <= CLALL; }
+    // packs that stand in a box whose transport code is not a row here: they were sent (or are kept) one by one
+    const one = (o.G ? o.loose : o.inb ? o.rows.filter(r => !o.box?.(r)) : []).filter(o.inb || (() => 0)).length;
+    const G = o.G, open = L('Ичидаги қадоқ кодларини очиш ёки йиғиш', 'Показать или скрыть коды упаковок внутри', 'Show or hide the pack codes inside'), bt = `<button type="button" class="bxt" aria-expanded="false" title="${esc(open)}" aria-label="${esc(open)}">›</button>`;
+    const body = !G ? o.rows.slice(0, CLN).map((r, i) => clRow(o, r, i + 1, o.box?.(r) ? 'bx' : '')).join('')
+      : G.slice(0, CLB).map((g, i) => `<tr class="bx${g.packs.length ? '' : ' nop'}" data-bx="${i}"><td class="r">${g.packs.length ? bt : ''}${i + 1}</td>${o.cells(g.r)}</tr>`).join('')
+        + (o.loose.length ? `<tr class="bx lo" data-bx="L"><td class="r">${bt}</td><td colspan="${o.head.length}">${one ? L(`Донали қадоқ кодлари (транспорт кодисиз) · ${num(o.loose.length)} та`, `Коды упаковок поштучно (без транспортного кода) · ${num(o.loose.length)}`, `Pack codes one by one (no transport code) · ${num(o.loose.length)}`) : L(`Қутига жойланмаган қадоқ кодлари · ${num(o.loose.length)} та`, `Коды упаковок без короба · ${num(o.loose.length)}`, `Pack codes in no box · ${num(o.loose.length)}`)}</td></tr>` : '');
+    box.innerHTML = `<div class="row" style="margin-top:14px"><b>${esc(o.title)}</b><span style="flex:1"></span>${G ? '<button type="button" class="btn s" data-cla="1"></button>' : ''}${o.rows.length ? `<button type="button" class="btn s g" data-clx="1">⬇ Excel (${esc(num(o.rows.length))})</button>` : ''}</div>`
       + (o.note ? `<p class="mut" style="margin:4px 0 0">${esc(o.note)}</p>` : '')
-      + (o.rows.length ? `<div class="tw cl"><table class="st"><thead><tr><th class="r">№</th>${o.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${o.rows.slice(0, N).map((r, i) => `<tr${o.box?.(r) ? ' class="bx"' : ''}><td class="r">${i + 1}</td>${o.cells(r)}</tr>`).join('')}</tbody></table></div>`
-        + (o.rows.length > N ? `<p class="mut">${L(`Экранда биринчи ${N} таси кўрсатилди. Ҳаммаси (${num(o.rows.length)} та) Excel файлида.`, `На экране первые ${N}. Все (${num(o.rows.length)}) в файле Excel.`, `The first ${N} are on the screen. All ${num(o.rows.length)} are in the Excel file.`)}</p>` : '')
+      + (G ? `<p class="mut clh" style="margin:4px 0 0">${L('Қути қаторидаги › белгисини боссангиз, ичидаги қадоқ кодлари очилади.', 'Нажмите › в строке короба, чтобы открыть коды упаковок внутри.', 'Press › on a box row to open the pack codes inside it.')}${o.all ? '' : ' ' + L('Рўйхат катта, шунинг учун қутилар биттадан очилади.', 'Список большой, поэтому короба открываются по одному.', 'The list is large, so the boxes are opened one at a time.')}</p>` : '')
+      + (one ? `<p class="mut clo" style="margin:4px 0 0">${L(`${num(one)} та қадоқ коди донали (транспорт кодисиз): ёнида қайси транспорт кодига (қутига) тегишли экани ёзилган, фақат аниқлаштириш учун. Excel файлида ҳам шу устун бор.`, `Кодов упаковок поштучно (без транспортного кода): ${num(one)}. Рядом указано, к какому транспортному коду (коробу) относится каждый, только для уточнения. В файле Excel есть такой же столбец.`, `${num(one)} pack codes one by one (no transport code): beside each is the transport code (box) it belongs to, for reference only. The Excel file has the same column.`)}</p>` : '')
+      + (o.rows.length ? `<div class="tw cl"><table class="st"><thead><tr><th class="r">№</th>${o.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`
+        + (!G && o.rows.length > CLN ? `<p class="mut">${L(`Экранда биринчи ${CLN} таси кўрсатилди. Ҳаммаси (${num(o.rows.length)} та) Excel файлида.`, `На экране первые ${CLN}. Все (${num(o.rows.length)}) в файле Excel.`, `The first ${CLN} are on the screen. All ${num(o.rows.length)} are in the Excel file.`)}</p>` : '')
+        + (G && G.length > CLB ? `<p class="mut">${L(`Экранда биринчи ${num(CLB)} та қути кўрсатилди. Ҳаммаси Excel файлида.`, `На экране первые ${num(CLB)} коробов. Все в файле Excel.`, `The first ${num(CLB)} boxes are on the screen. All are in the Excel file.`)}</p>` : '')
         : `<p class="mut">${L('Код топилмади.', 'Коды не найдены.', 'No codes found.')}</p>`);
+    clBtn();
   };
   const clXls = async () => {
     if (!CL || !await xlsx()) return;
@@ -800,21 +835,24 @@ nav button i { font-style: normal; margin-right: 5px; }
     if (!document.body.contains(box)) return;   // another dialog was opened meanwhile
     const inv = dKind(d) === 'i', rows = [];
     (c.groups || []).forEach(g => { const name = inv ? tidy(g.name) || gName(g.gtin) : gName(g.gtin || s.gtin), ser = g.series || s.series || '';
-      if (g.box) rows.push([name, ser, 1, g.box, '', (g.packs || []).length]);
+      // An invoice that names a transport code sent the whole box: the box is a row with its packs under it. Packs an invoice
+      // lists one by one stay rows of their own, and the box they sit in is only written beside each (and in the Excel file).
+      if (g.box && (!inv || g.whole !== false)) rows.push([name, ser, 1, g.box, '', (g.packs || []).length]);
       (g.boxes || []).forEach(x => rows.push([name, ser, 1, x, '', 0]));
       (g.packs || []).forEach(x => rows.push([name, ser, 0, x, g.box || '', 0])); });
     if (!rows.length && !inv) { box.innerHTML = ''; return; }
-    const inBox = rows.some(r => r[4]);
+    const inBox = rows.some(r => r[4]), nBox = rows.filter(r => r[2]).length;
     const loose = rows.filter(r => !r[2] && !r[4]).length;
-    clShow(box, { title: L(`Маркировка кодлари: ${num(c.boxes)} та транспорт коди (қути), ${num(c.packs)} та қадоқ коди`, `Коды маркировки: транспортных (коробов) ${num(c.boxes)}, потребительских ${num(c.packs)}`, `Marking codes: ${num(c.boxes)} transport codes (boxes), ${num(c.packs)} pack codes`),
+    clShow(box, { title: nBox ? L(`Маркировка кодлари: ${num(nBox)} та транспорт коди (қути), ${num(c.packs)} та қадоқ коди`, `Коды маркировки: транспортных (коробов) ${num(nBox)}, потребительских ${num(c.packs)}`, `Marking codes: ${num(nBox)} transport codes (boxes), ${num(c.packs)} pack codes`)
+        : L(`Маркировка кодлари: ${num(c.packs)} та қадоқ коди`, `Коды маркировки: потребительских ${num(c.packs)}`, `Marking codes: ${num(c.packs)} pack codes`),
       box: r => r[2],
-      note: (inBox ? L('Ҳар бир транспорт кодидан кейин шу қутидаги қадоқ кодлари келади (агрегация ҳисоботи бўйича). ', 'После каждого транспортного кода идут потребительские коды этого короба (по отчёту об агрегации). ', 'Each transport code is followed by the pack codes in that box (per the aggregation report). ') : '')
-        + (inBox && loose ? L(`${num(loose)} та қадоқ ҳали қутига жойланмаган ёки қутиси топилмади. `, `Упаковок без короба: ${num(loose)}. `, `${num(loose)} packs sit in no box. `) : '')
+      note: (loose ? L(`${num(loose)} та қадоқ ҳали қутига жойланмаган ёки қутиси топилмади. `, `Упаковок без короба: ${num(loose)}. `, `${num(loose)} packs sit in no box. `) : '')
         + (c.boxesPending ? L('Қути кодлари ҳали тўлиқ ўқилмади: ойнани бироздан кейин қайта очинг. ', 'Коды коробов прочитаны не полностью: откройте окно чуть позже. ', 'The box codes are not fully read yet: open the window again a little later. ') : '')
         + (c.capped ? L('Ҳужжат жуда катта: рўйхат қисқартирилди. ', 'Документ очень большой: список сокращён. ', 'A very large document: the list is cut. ') : '')
         + (rows.length ? L('Кодга боссангиз, унинг ҳолати ва ҳаракати очилади.', 'Нажмите на код, чтобы увидеть его статус и движение.', 'Click a code to see its status and movement.') : ''),
       file: `Asl-Belgisi-hujjat-kodlari-${fileKey(s.no || id.slice(0, 8))}-${day()}.xlsx`,
       head: [L('Маҳсулот', 'Товар', 'Product'), L('Серия', 'Серия', 'Batch'), L('Тури', 'Тип', 'Kind'), L('Код', 'Код', 'Code')].concat(inBox ? [L('Қайси қутида (транспорт коди)', 'В каком коробе (транспортный код)', 'In box (transport code)')] : []),
+      code: r => r[3], inb: r => r[4],
       rows, cells: r => `<td class="e1" title="${esc(r[0])}">${esc(r[0])}</td><td class="mono">${esc(r[1])}</td><td class="ty">${esc(pkn(r[2], r[5]))}</td><td${r[4] ? ' class="in"' : ''}>${codeLink(r[3])}</td>` + (inBox ? `<td>${codeLink(r[4])}</td>` : ''),
       xrow: r => [r[0], r[1], PKN[r[2]], r[3]].concat(inBox ? [r[4]] : []) });
   };
@@ -847,10 +885,10 @@ nav button i { font-style: normal; margin-right: 5px; }
       clShow(box, { title: L(`Жўнатилган кодлар: ${num(o.boxes)} та транспорт коди (қути), ${num(o.packs)} та қадоқ коди`, `Отгруженные коды: транспортных (коробов) ${num(o.boxes)}, потребительских ${num(o.packs)}`, `Codes sent out: ${num(o.boxes)} transport codes (boxes), ${num(o.packs)} pack codes`),
         box: c => c[1],
         note: L(`${num(o.read)} та ҳисоб-фактурадан олинди.`, `Взято из счетов-фактур: ${num(o.read)}.`, `Taken from ${num(o.read)} invoices.`) + (o.allDocs > o.read ? L(` Энг янги ${o.read} таси кўрсатилди (жами ${o.allDocs} та).`, ` Показаны последние ${o.read} (всего ${o.allDocs}).`, ` The latest ${o.read} are shown (${o.allDocs} in all).`) : '')
-          + (o.boxes ? L(' Ҳар бир транспорт кодидан кейин шу қутидаги қадоқ кодлари келади.', ' После каждого транспортного кода идут потребительские коды этого короба.', ' Each transport code is followed by the pack codes in that box.') : '')
           + (o.emptyBoxes ? L(` ${num(o.emptyBoxes)} та қутининг ичидаги кодлар топилмади.`, ` Не найдено содержимое коробов: ${num(o.emptyBoxes)}.`, ` The contents of ${num(o.emptyBoxes)} boxes were not found.`) : '')
           + (o.errors ? L(` ${o.errors} та ҳисоб-фактурани ўқиб бўлмади.`, ` Не удалось прочитать счетов-фактур: ${o.errors}.`, ` ${o.errors} invoices could not be read.`) : '') + cut,
         file: f('jonatilgan-kodlar'), head: [L('Код', 'Код', 'Code'), L('Тури', 'Тип', 'Kind'), L('Қайси қутида (транспорт коди)', 'В каком коробе (транспортный код)', 'In box (transport code)'), L('Ҳисоб-фактура', 'Счёт-фактура', 'Invoice'), L('Сана', 'Дата', 'Date'), L('Харидор', 'Покупатель', 'Buyer')],
+        code: c => c[0], inb: c => c[6],
         rows, cells: c => `<td${c[6] ? ' class="in"' : ''}>${codeLink(c[0])}</td><td class="ty">${esc(pkn(c[1], c[7]))}</td><td>${codeLink(c[6])}</td><td><a href="#" data-d="${esc(c[5])}">№ ${esc(c[2])}</a></td><td class="dt">${esc(dmy(c[3]))}</td><td class="e1" title="${esc(c[4])}">${esc(c[4])}</td>`,
         xrow: c => [c[0], PKN[c[1]], c[6], c[2], dmy(c[3]), c[4]] });
     } else if (kind === 'applied') {
@@ -858,9 +896,10 @@ nav button i { font-style: normal; margin-right: 5px; }
       const loose = rows.filter(c => !c[2] && !c[3]).length;
       clShow(box, { title: L(`Қўлланган кодлар: ${num(o.packs)} та қадоқ коди, ${num(o.boxes)} та транспорт коди (қути)`, `Нанесённые коды: потребительских ${num(o.packs)}, транспортных (коробов) ${num(o.boxes)}`, `Codes applied: ${num(o.packs)} pack codes, ${num(o.boxes)} transport codes (boxes)`),
         box: c => c[2],
-        note: L(`${num(o.read)} та қўллаш ҳисоботидан олинди; қутилар агрегация ҳисоботларидан. Ҳар бир транспорт кодидан кейин шу қутидаги қадоқ кодлари келади.`, `Взято из отчётов о нанесении: ${num(o.read)}; короба из отчётов об агрегации. После каждого транспортного кода идут потребительские коды этого короба.`, `Taken from ${num(o.read)} utilisation reports; the boxes from the aggregation reports. Each transport code is followed by the pack codes in that box.`)
+        note: L(`${num(o.read)} та қўллаш ҳисоботидан олинди; қутилар агрегация ҳисоботларидан.`, `Взято из отчётов о нанесении: ${num(o.read)}; короба из отчётов об агрегации.`, `Taken from ${num(o.read)} utilisation reports; the boxes from the aggregation reports.`)
           + (loose ? L(` ${num(loose)} та қадоқ қутига жойланмаган ёки қутиси топилмади.`, ` Упаковок без короба: ${num(loose)}.`, ` ${num(loose)} packs sit in no box.`) : '') + cut,
         file: f('qollangan-kodlar'), head: [L('Код', 'Код', 'Code'), L('Тури', 'Тип', 'Kind'), L('Қайси қутида (транспорт коди)', 'В каком коробе (транспортный код)', 'In box (transport code)'), L('Қўллаш ҳисоботи санаси', 'Дата отчёта о нанесении', 'Utilisation report date')],
+        code: c => c[0], inb: c => c[3],
         rows, cells: c => `<td${c[3] ? ' class="in"' : ''}>${codeLink(c[0])}</td><td class="ty">${esc(pkn(c[2], c[4]))}</td><td>${codeLink(c[3])}</td><td class="dt">${esc(c[2] ? '' : dmy(c[1]))}</td>`,
         xrow: c => [c[0], PKN[c[2]], c[3], c[2] ? '' : dmy(c[1])] });
     } else {
@@ -870,6 +909,7 @@ nav button i { font-style: normal; margin-right: 5px; }
         note: by + (by ? '. ' : '') + (o.asked ? L(`Қўлланган ${num(o.asked)} та коддан ${num(o.gone)} таси бошқа эгага ўтган. `, `Из ${num(o.asked)} нанесённых кодов ${num(o.gone)} перешли к другому владельцу. `, `Of ${num(o.asked)} codes applied, ${num(o.gone)} have passed to another owner. `) : '') + L(`Рўйхат ${dmyhm(o.at)} ҳолатига.`, `Список по состоянию на ${dmyhm(o.at)}.`, `The list is as of ${dmyhm(o.at)}.`) + cut,
         file: f('qoldiq-kodlar'), head: [L('Код', 'Код', 'Code'), L('Тури', 'Тип', 'Kind'), L('Ҳолати', 'Статус', 'Status'), L('Қайси қутида (транспорт коди)', 'В каком коробе (транспортный код)', 'In box (transport code)')],
         box: c => c[4],
+        code: c => c[0], inb: c => c[3],
         rows, cells: c => `<td${c[3] ? ' class="in"' : ''}>${codeLink(c[0])}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td>${codeLink(c[3])}</td>`, xrow: c => c.slice(0, 4) });
     }
   };
@@ -886,7 +926,9 @@ nav button i { font-style: normal; margin-right: 5px; }
     const g = e.target.closest('[data-g]'); if (g) { e.preventDefault(); return openCard(g.dataset.g); }
     const d = e.target.closest('[data-d]'); if (d) { e.preventDefault(); return openDoc(d.dataset.d); }
     const bc = e.target.closest('[data-bc]'); if (bc && serCur) return batchCodes(serCur, bc.dataset.bc);
-    if (e.target.closest('[data-clx]')) clXls();
+    if (e.target.closest('[data-clx]')) return clXls();
+    if (e.target.closest('[data-cla]')) return clAll();
+    const bx = e.target.closest('.tw.cl tr[data-bx]'); if (bx && CL?.G) { clSet(bx, !CL.open.has(bx.dataset.bx)); clBtn(); }
   });
   const xlsx = async () => {
     if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).catch(() => {});
