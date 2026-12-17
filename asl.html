@@ -33,6 +33,10 @@ h2 { font-size: 17px; margin: 0 0 2px; }
 .k { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
 .k b { display: block; font-size: 22px; }
 .k span { font-size: 12px; color: var(--muted); }
+.k { position: relative; transition: transform .12s, box-shadow .12s; } .k:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgba(15,27,45,.5); }
+/* the tile whose filter is on (Alex, 2026-12-17: «босилганда билиниб турсин»): thick frame, tint, a tick in the corner */
+.k.on { border: 2px solid var(--b1) !important; box-shadow: 0 0 0 3px rgba(42,22,112,.15), 0 8px 18px -10px rgba(42,22,112,.6); background: #f3efff !important; }
+.k.on b { color: var(--b1); } .k.on::after { content: "✓"; position: absolute; top: 8px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--b1); color: #fff; font: 700 13px/22px var(--font); text-align: center; }
 .k.new { border-color: var(--ok); background: #effaf3; } .k.warn { border-color: #d97706; background: #fff8ec; } .k.appl { border-color: #2563eb; background: #eff6ff; } .k.bad { border-color: #dc2626; background: #fef2f2; }
 #q, .q { flex: 1; min-width: 220px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font: 14px var(--font); background: var(--card); color: var(--text); }
 .tw { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-top: 10px; }
@@ -386,7 +390,7 @@ nav small { display: none; }
       ['appl', 'appl', n('appl'), L('📨 Тасниф’га ариза юборилган', '📨 Заявка в Тасниф отправлена', '📨 Applied to Tasnif')],
       ['ru', 'bad', n('ru'), L('РУ муддати 90 кундан кам', 'РУ истекает менее чем через 90 дней', 'RC expires in under 90 days')],
       ['other', '', n('other'), L('Модерацияда, қоралама ва бошқалар', 'На модерации, черновики и прочие', 'In moderation, drafts and others')]]
-      .map(([k, c, v, t]) => `<button type="button" class="k ${c}" data-f="${k}"><b>${v}</b><span>${t}</span></button>`).join('');
+      .map(([k, c, v, t], i) => `<button type="button" class="k ${c}${k === filter && (k !== 'all' || !i) ? ' on' : ''}" data-f="${k}" aria-pressed="${k === filter && (k !== 'all' || !i)}"><b>${v}</b><span>${t}</span></button>`).join('');
     $('chips').innerHTML = FILTERS.map(([k, t]) => `<button type="button" class="chip${k === filter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
     $('th').innerHTML = '<tr>' + COLS.map(([k, t]) => `<th data-k="${k}">${esc(t)}${sort[0] === k ? (sort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
     const R = rows();
@@ -751,7 +755,7 @@ nav small { display: none; }
       D.some(d => !d.s && ['SUCCESS', 'ERROR', 'PARTIALLY_PROCESSED'].includes(d.status)) ? '⏳ ' + L('мазмуни ҳали ўқилмоқда, бироздан кейин саҳифани янгиланг', 'содержание ещё читается, обновите страницу чуть позже', 'the contents are still being read, reload the page a little later') : ''].filter(Boolean).join(' · ');
     $('dKp').innerHTML = [['i', '', L('Ҳисоб-фактуралар', 'Счета-фактуры', 'Invoices')], ['u', '', L('Қўллаш ҳисоботлари', 'Отчёты о нанесении', 'Utilisation reports')], ['a', '', L('Агрегация ҳужжатлари', 'Документы агрегации', 'Aggregation documents')],
       ['o', '', L('Кодлар буюртмалари', 'Заказы кодов', 'Code orders')], ['err', n('err') ? 'bad' : '', L('Хатолик ёки огоҳлантириш билан', 'С ошибкой или предупреждением', 'With an error or a warning')]]
-      .map(([k, c, t]) => `<button type="button" class="k ${c}" data-f="${k}"><b>${n(k)}</b><span>${t}</span></button>`).join('');
+      .map(([k, c, t]) => `<button type="button" class="k ${c}${k === dFilter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === dFilter}"><b>${n(k)}</b><span>${t}</span></button>`).join('');
     $('dChips').innerHTML = DF.map(([k, t]) => `<button type="button" class="chip${k === dFilter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
     $('dTh').innerHTML = '<tr>' + DCOLS.map(([k, t]) => `<th data-k="${k}"${k === 'n' || k === 'total' ? ' class="r"' : ''}>${esc(t)}${dSort[0] === k ? (dSort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
     const R = dRows();
@@ -1009,7 +1013,7 @@ nav small { display: none; }
     $('sKp').innerHTML = [['all', '', S.length, L('Серия (дори бўйича)', 'Серий (по препаратам)', 'Batches (by medicine)')], ['all', '', sum(r => r.marked), L('Кодланган қадоқ', 'Нанесено кодов', 'Codes applied')],
       ['all', '', sum(r => r.sold), L('Ҳисоб-фактура билан жўнатилган', 'Отгружено по счетам-фактурам', 'Sent out by invoice')], ['left', 'new', sum(r => Math.max(0, left(r) || 0)), L('Фарқ: ҳали жўнатилмаган қадоқ', 'Разница: ещё не отгружено', 'Difference: not sent out yet')],
       ['exp', S.some(SF[3][2]) ? 'warn' : '', S.filter(SF[3][2]).length, L('Қолдиғи бор, муддати 6 ойдан кам', 'Есть остаток, срок менее 6 месяцев', 'With a remainder, under 6 months left')]]
-      .map(([k, c, v, t]) => `<button type="button" class="k ${c}" data-f="${k}"><b>${esc(num(v))}</b><span>${t}</span></button>`).join('');
+      .map(([k, c, v, t], i) => `<button type="button" class="k ${c}${k === sFilter && (k !== 'all' || !i) ? ' on' : ''}" data-f="${k}" aria-pressed="${k === sFilter && (k !== 'all' || !i)}"><b>${esc(num(v))}</b><span>${t}</span></button>`).join('');
     $('sChips').innerHTML = SF.map(([k, t]) => `<button type="button" class="chip${k === sFilter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
     $('sTh').innerHTML = '<tr>' + SCOLS.map(([k, t]) => `<th data-k="${k}"${['marked', 'sold', 'left', 'buyers'].includes(k) ? ' class="r"' : ''}>${esc(t)}${sSort[0] === k ? (sSort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
     const R = sRows();
