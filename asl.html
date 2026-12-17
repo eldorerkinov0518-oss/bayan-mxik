@@ -288,8 +288,8 @@ nav button i, nav a.tl i { font-style: normal; margin-right: 5px; } nav a.tl { m
     ['tS', L('📊 Сериялар', '📊 Серии', '📊 Batches')], ['tD', L('📄 Ҳужжатлар', '📄 Документы', '📄 Documents')]];
   const show = id => { TABS.forEach(([t]) => { $(t).hidden = t !== id; }); if (id === 'tC' && !matchMedia('(pointer: coarse)').matches) setTimeout(() => $('cq').focus(), 0); if (id === 'tS' || id === 'tD') dsLoad(); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id)); try { history.replaceState(null, '', '#' + id.slice(1).toLowerCase()); } catch {} };
   $('tabs').innerHTML = TABS.map(([t, n]) => { const k = n.indexOf(' '); return `<button type="button" data-t="${t}"><i>${n.slice(0, k)}</i><span>${n.slice(k + 1)}</span></button>`; }).join('')
-    // The warehouse (shelves, samples, defects, certificates) lives on the main site; this tab opens it there (Alex, 2026-12-17).
-    + `<a class="tl" href="./?open=wh"><i>🏬</i><span>${L('Омбор', 'Склад', 'Warehouse')}</span></a>`;
+    // The warehouse (shelves, samples, defects, certificates) lives on the main site; this tab opens it alone in its own window (Alex, 2026-12-17).
+    + `<a class="tl" href="./?only=wh" target="bayan-wh"><i>🏬</i><span>${L('Омбор', 'Склад', 'Warehouse')}</span></a>`;
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show(b.dataset.t); if (matchMedia('(max-width: 700px)').matches) scrollTo(0, 0); });   // on a phone a tab opens from its top
 
   // ---- Products ----
