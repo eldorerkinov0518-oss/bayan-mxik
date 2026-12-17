@@ -33,7 +33,8 @@ h2 { font-size: 17px; margin: 0 0 2px; }
 .k { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
 .k b { display: block; font-size: 22px; }
 .k span { font-size: 12px; color: var(--muted); }
-.tag { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11.5px; font-weight: 700; } .tag.bad { background: #fee2e2; color: #b91c1c; }
+.gbar { border: 1px solid #f59e0b; background: #fffbeb; border-radius: 12px; padding: 10px 14px; margin: 10px 0 0; } .gbar b { display: block; color: #92400e; } .gbar span { display: block; font-size: 13px; color: #78350f; margin: 2px 0 6px; } .gbar div { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: #eef2f7; color: #475569; } .tag.bad { background: #fee2e2; color: #b91c1c; }
 .fbt { margin-left: 6px; width: 20px; height: 20px; padding: 0; border: 1px solid rgba(255,255,255,.45); border-radius: 5px; background: transparent; color: #fff; font-size: 12px; line-height: 18px; cursor: pointer; vertical-align: middle; }
 .fbt:hover, .fbt.on { background: #fff; color: var(--b1); } .fbt.on { box-shadow: 0 0 0 2px #fbbf24; }
 .fpop { position: absolute; z-index: 60; width: 290px; background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px -12px rgba(15,27,45,.45); padding: 10px; font-size: 13px; }
@@ -1139,6 +1140,12 @@ nav small { display: none; }
     const S = ser?.series || [], sum = f => S.reduce((a, r) => a + (f(r) || 0), 0);
     $('sInfo').textContent = [L(`Ҳисоб ${since(ser?.from)} дан бери Asl Belgisi’да рўйхатга олинган ҳужжатлар бўйича`, `Расчёт по документам, зарегистрированным в Asl Belgisi с ${since(ser?.from)}`, `Counted from the documents registered in Asl Belgisi since ${since(ser?.from)}`),
       ser?.built ? L(`ҳисобланган: ${dmyhm(ser.built)}`, `рассчитано: ${dmyhm(ser.built)}`, `built: ${dmyhm(ser.built)}`) : ''].filter(Boolean).join(' · ');
+    // a recount that moved a batch's «sent out» a lot with no new invoice (server guard): shown until it is checked
+    const gd = $('sGuard') || Object.assign(document.createElement('div'), { id: 'sGuard', className: 'gbar' }), gl = ser?.guard?.list || [];
+    if (!gd.isConnected) $('sKp').before(gd);
+    gd.hidden = !gl.length;
+    gd.innerHTML = !gl.length ? '' : `<b>⚠ ${L(`Қайта ҳисобда ${num(ser.guard.count || gl.length)} та сериянинг «жўнатилган» сони янги фактурасиз кескин ўзгарди`, `При пересчёте у ${num(ser.guard.count || gl.length)} серий «отгружено» резко изменилось без новых счетов-фактур`, `On the recount ${num(ser.guard.count || gl.length)} batches changed their "sent out" sharply with no new invoice`)} (${esc(dmyhm(ser.guard.at))})</b><span>${L('Ҳисоблаш қоидаси ўзгарган бўлиши мумкин. Серияни очиб, «Ҳисобга олинмаган фактуралар» қисмини текширинг.', 'Возможно, изменилось правило подсчёта. Откройте серию и проверьте «Неучтённые счета-фактуры».', 'A counting rule may have changed. Open the batch and check "Invoices left out".')}</span><div>`
+      + gl.slice(0, 12).map(c => `<button type="button" class="chip" data-gs="${esc(c.gtin + '|' + c.series)}">${esc(c.series)}: ${esc(num(c.was))} → ${esc(num(c.now))}</button>`).join('') + '</div>';
     $('sKp').innerHTML = [['all', '', S.length, L('Серия (дори бўйича)', 'Серий (по препаратам)', 'Batches (by medicine)')], ['all', '', sum(r => r.marked), L('Кодланган қадоқ', 'Нанесено кодов', 'Codes applied')],
       ['all', '', sum(r => r.sold), L('Ҳисоб-фактура билан жўнатилган', 'Отгружено по счетам-фактурам', 'Sent out by invoice')], ['left', 'new', sum(r => Math.max(0, left(r) || 0)), L('Фарқ: ҳали жўнатилмаган қадоқ', 'Разница: ещё не отгружено', 'Difference: not sent out yet')],
       ['exp', S.some(SF[3][2]) ? 'warn' : '', S.filter(SF[3][2]).length, L('Қолдиғи бор, муддати 6 ойдан кам', 'Есть остаток, срок менее 6 месяцев', 'With a remainder, under 6 months left')]]
@@ -1156,6 +1163,9 @@ nav small { display: none; }
       `Показано: ${R.length}. «Разница» = нанесено кодов − отгружено по счетам-фактурам. Это не складской остаток: списания, образцы и возвраты не учтены. «—»: серия промаркирована до начала периода.`,
       `Shown: ${R.length}. "Difference" = codes applied − packs sent out by invoice. It is not the stock balance: write-offs, samples and returns are not counted. "—": the batch was marked before the period.`);
   };
+  const dropWhy = i => i.why === 'replaced' ? L(`№ ${i.by?.no || '?'} (${dmy(i.by?.date)}) билан алмаштирилган`, `заменён счётом № ${i.by?.no || '?'} (${dmy(i.by?.date)})`, `replaced by № ${i.by?.no || '?'} (${dmy(i.by?.date)})`)
+    : i.why === 'dup' ? L('шу фактура Asl Belgisi’да икки марта келган, бир марта санади', 'тот же счёт пришёл в Asl Belgisi дважды, учтён один раз', 'the same invoice came twice, counted once')
+    : i.why === 'cancelled_invoice' ? L('бекор қилиш ҳужжати', 'документ об отмене', 'a cancellation') : String(i.ty || i.why || '');
   const openSer = key => {
     const r = (ser?.series || []).find(x => x.gtin + '|' + x.series === key); if (!r) return;
     const l = left(r); serCur = r;
@@ -1176,8 +1186,10 @@ nav small { display: none; }
         + r.util.map(u => `<tr data-d="${esc(u.id)}" class="lk"><td>${esc(dmyhm(u.date))}</td><td class="r">${esc(num(u.n))}</td></tr>`).join('') + '</tbody></table></div>' : '')
       + (r.inv.length ? `<h3>${L(`Ҳисоб-фактуралар (${r.nInv ?? r.inv.length} та)`, `Счета-фактуры (${r.nInv ?? r.inv.length})`, `Invoices (${r.nInv ?? r.inv.length})`)}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Рақами', 'Номер', 'Number')}</th><th>${L('Харидор', 'Покупатель', 'Buyer')}</th><th class="r">${L('Қадоқ', 'Упаковок', 'Packs')}</th></tr></thead><tbody>`
         + r.inv.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.buyer || '')}${'pk' in i && !i.pk && !i.bx ? ` <span class="tag bad">${L('кодсиз', 'без кодов', 'no codes')}</span>` : ''}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '')
+      + (r.drop?.length ? `<h3>${L(`Ҳисобга олинмаган фактуралар (${r.drop.length} та)`, `Неучтённые счета-фактуры (${r.drop.length})`, `Invoices left out (${r.drop.length})`)}</h3><p class="mut" style="margin:0 0 6px">${L('Бу фактуралар жўнатилган қадоқлар сонига қўшилмаган. Сабаби нотўғри бўлса, хабар беринг.', 'Эти счета-фактуры не вошли в «Отгружено». Если причина неверна, сообщите нам.', 'These invoices are not in "Packs sent out". Tell us if the reason is wrong.')}</p><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Рақами', 'Номер', 'Number')}</th><th>${L('Харидор', 'Покупатель', 'Buyer')}</th><th class="r">${L('Қадоқ', 'Упаковок', 'Packs')}</th><th>${L('Сабаби', 'Причина', 'Reason')}</th></tr></thead><tbody>`
+        + r.drop.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.buyer || '')}</td><td class="r">${esc(num(i.n))}</td><td>${esc(dropWhy(i))}</td></tr>`).join('') + '</tbody></table></div>' : '')
       + (r.ret?.length ? `<h3>${L(`Қайтарилган (${r.nRet ?? r.ret.length} та фактура)`, `Возвраты (${r.nRet ?? r.ret.length})`, `Returns (${r.nRet ?? r.ret.length})`)}</h3><div class="tw"><table class="st"><tbody>`
-        + r.ret.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.seller || '')}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '');
+        + r.ret.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.seller || '')}${i.ty === 'ADDITIONAL_INVOICE' ? ` <span class="tag">${L('қўшимча фактура (−)', 'доп. счёт-фактура (−)', 'additional invoice (−)')}</span>` : ''}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '');
     if (!dlg.open) dlg.showModal();
   };
   $('sTitle').textContent = L('Сериялар ҳисоботи', 'Отчёт по сериям', 'Batch report');
@@ -1188,6 +1200,7 @@ nav small { display: none; }
   $('sTh').addEventListener('click', e => { const fb = e.target.closest('[data-fk]'); if (fb) { e.stopPropagation(); return fpop?.dataset.k === fb.dataset.fk ? fpClose() : fpOpen(fb.dataset.fk, fb.closest('th')); }
     const k = e.target.closest('th')?.dataset.k; if (k) { sSort = [k, sSort[0] === k ? -sSort[1] : 1]; sDraw(); } });
   $('sTb').addEventListener('click', e => { const k = e.target.closest('tr')?.dataset.s; if (k) openSer(k); });
+  document.addEventListener('click', e => { const g = e.target.closest('[data-gs]'); if (g) openSer(g.dataset.gs); });
   $('sXls').addEventListener('click', async () => {
     if (!await xlsx()) return;
     const R = sRows();
