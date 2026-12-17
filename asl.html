@@ -1096,7 +1096,21 @@ nav button i { font-style: normal; margin-right: 5px; }
   const MXLS = 'bayan-asl-mx', MXAGE = 12 * 3600e3;
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const own = () => { const o = ls(MXLS); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; };
-  try { for (const [g, [st, code]] of Object.entries(own())) if (!mx.has(g) || mx.get(g) === 'err') { mx.set(g, st); mxt.set(g, st === 'yes' && code ? [{ code, name: '' }] : []); } } catch {}
+  // Every answer carries the time it was got, and the newest one wins, wherever it was saved (Alex, 2026-12-17: the github.io
+  // copy and the server copy are two sites for the browser, each with its own saved answers, and showed 17 and 19).
+  // Answers of one day: a code found wins over «no». The main site's saved answers have no time, so any dated answer beats them.
+  const mxAt = new Map(), dayN = t => Math.floor(t / 864e5);
+  const setAns = (g, st, list, at) => {
+    if (st !== 'yes' && st !== 'no') { if (!mx.has(g)) mx.set(g, st); return; }
+    const m = mx.get(g), o = mxAt.get(g);
+    if ((m === 'yes' || m === 'no') && o !== undefined) {
+      const a = dayN(at), b = dayN(o);
+      if (a < b || (a === b && ((st === 'no' && m === 'yes') || (st === m && at < o)))) return;
+    }
+    mx.set(g, st); mxt.set(g, list); mxAt.set(g, at);
+  };
+  const codeList = (st, code) => st === 'yes' && code ? [{ code: String(code), name: '' }] : [];
+  try { for (const [g, [st, code, t]] of Object.entries(own())) setAns(g, st, codeList(st, code), +t || 0); } catch {}
   const checkTasnif = async () => {
     if (tasRun) return;
     const mine = own(), now = Date.now();
@@ -1116,7 +1130,7 @@ nav button i { font-style: normal; margin-right: 5px; }
           let it = await tasFind(g);
           if (!it.length && mx.get(g) === 'yes') { await new Promise(r => setTimeout(r, 2000)); it = await tasFind(g); }   // a «yes» turning empty is asked once more
           const st = it.length ? 'yes' : 'no', code = it.length ? String(it[0].mxikCode || '') : '';
-          mx.set(g, st); mxt.set(g, it.filter(i => i.mxikCode).map(i => ({ code: String(i.mxikCode), name: i.mxikName || i.name || '' })));
+          setAns(g, st, it.filter(i => i.mxikCode).map(i => ({ code: String(i.mxikCode), name: i.mxikName || i.name || '' })), Date.now());
           mine[g] = [st, code, Date.now()]; share[g] = { state: st, ...(code ? { code } : {}), t: new Date().toISOString().slice(0, 10) };
         } catch { fail++; }
         done++;
@@ -1141,16 +1155,12 @@ nav button i { font-style: normal; margin-right: 5px; }
     // Tasnif answers the MXIK ariza program saved for everyone (mxikCheck/<barcode>), so the «no code» list
     // is the same in every browser. A code found here or by the program always wins over an older «no».
     // The main site's admin check is shared the same way (settings/mxikCheck/<gtin>); both lists are read.
-    Promise.all(['settings/mxikCheck', 'mxikCheck'].map(p => fdb(p).catch(() => null))).then(([a, b]) => {
-      const d = Object.assign({}, a && typeof a === 'object' ? a : {});
-      for (const [g, r] of Object.entries(b && typeof b === 'object' ? b : {})) if (!(d[g]?.state === 'yes' && r?.state === 'no')) d[g] = r;
-      for (const [g, r] of Object.entries(d)) {
+    Promise.all(['settings/mxikCheck', 'mxikCheck'].map(p => fdb(p).catch(() => null))).then(lists => {
+      for (const d of lists) for (const [g, r] of Object.entries(d && typeof d === 'object' ? d : {})) {
         if (!r || (r.state !== 'yes' && r.state !== 'no')) continue;
-        const mine = mx.get(g);
-        if (mine === 'yes' && r.state === 'no') continue;
-        mx.set(g, r.state);
-        if (r.state === 'yes' && r.code) mxt.set(g, [{ code: String(r.code), name: '' }]);
-        else if (r.state === 'no') mxt.set(g, []);
+        const at = Date.parse(r.t || r.checkedAt || r.at || '') || 0;
+        // A «yes» without its code keeps the code list this browser already has.
+        setAns(g, r.state, r.state === 'yes' && !r.code ? mxt.get(g) || [] : codeList(r.state, r.code), at);
       }
       draw();
     }).catch(() => {}).finally(() => checkTasnif());
@@ -1175,7 +1185,7 @@ nav button i { font-style: normal; margin-right: 5px; }
     try { const c = await fetch('catalog.json', { cache: 'no-cache' }).then(r => r.json()); (c.catalog || []).forEach(r => cat.add(String(r[0]))); } catch {}
     try { Object.keys(ls('bayan-cat-extra') || {}).forEach(g => cat.add(g)); } catch {}
     try { const t = await token(); const r = t && await fetch(`${DB}/settings/catalog.json?shallow=true&auth=${encodeURIComponent(t)}`); if (r && r.ok) Object.keys(await r.json() || {}).forEach(g => cat.add(g)); } catch {}
-    try { for (const [g, r] of ls('bayan-ikpu-results') || []) { mx.set(String(g), r.state); mxt.set(String(g), (r.items || []).filter(i => i && i.mxikCode).map(i => ({ code: String(i.mxikCode), name: i.mxikName || '' }))); } } catch {}
+    try { for (const [g, r] of ls('bayan-ikpu-results') || []) setAns(String(g), r.state, (r.items || []).filter(i => i && i.mxikCode).map(i => ({ code: String(i.mxikCode), name: i.mxikName || '' })), 0); } catch {}
     try {
       await load();
       $('tabs').hidden = false;
