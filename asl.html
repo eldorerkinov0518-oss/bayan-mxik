@@ -33,6 +33,19 @@ h2 { font-size: 17px; margin: 0 0 2px; }
 .k { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
 .k b { display: block; font-size: 22px; }
 .k span { font-size: 12px; color: var(--muted); }
+.tag { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11.5px; font-weight: 700; } .tag.bad { background: #fee2e2; color: #b91c1c; }
+.fbt { margin-left: 6px; width: 20px; height: 20px; padding: 0; border: 1px solid rgba(255,255,255,.45); border-radius: 5px; background: transparent; color: #fff; font-size: 12px; line-height: 18px; cursor: pointer; vertical-align: middle; }
+.fbt:hover, .fbt.on { background: #fff; color: var(--b1); } .fbt.on { box-shadow: 0 0 0 2px #fbbf24; }
+.fpop { position: absolute; z-index: 60; width: 290px; background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px -12px rgba(15,27,45,.45); padding: 10px; font-size: 13px; }
+.fpop .fq, .fpop .fr input { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.fpop .fa { display: block; margin: 8px 2px 4px; } .fpop .fl { max-height: 260px; overflow: auto; border-top: 1px solid var(--line); padding-top: 4px; }
+.fpop .fl label { display: flex; gap: 6px; align-items: center; padding: 3px 2px; cursor: pointer; } .fpop .fl label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fpop .fl i { font-style: normal; color: var(--muted); font-size: 11.5px; }
+.fpop .fr { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 6px; margin-bottom: 6px; } .fpop .fq2 { display: flex; gap: 6px; margin: 4px 0; } .fpop .fq2 .chip { padding: 4px 10px; }
+.fpop .fb { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.k { position: relative; transition: transform .12s, box-shadow .12s; } .k:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgba(15,27,45,.5); }
+/* the tile whose filter is on (Alex, 2026-12-17: «босилганда билиниб турсин»): thick frame, tint, a tick in the corner */
+.k.on { border: 2px solid var(--b1) !important; box-shadow: 0 0 0 3px rgba(42,22,112,.15), 0 8px 18px -10px rgba(42,22,112,.6); background: #f3efff !important; }
+.k.on b { color: var(--b1); } .k.on::after { content: "✓"; position: absolute; top: 8px; right: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--b1); color: #fff; font: 700 13px/22px var(--font); text-align: center; }
 .k.new { border-color: var(--ok); background: #effaf3; } .k.warn { border-color: #d97706; background: #fff8ec; } .k.appl { border-color: #2563eb; background: #eff6ff; } .k.bad { border-color: #dc2626; background: #fef2f2; }
 #q, .q { flex: 1; min-width: 220px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font: 14px var(--font); background: var(--card); color: var(--text); }
 .tw { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-top: 10px; }
@@ -386,7 +399,7 @@ nav small { display: none; }
       ['appl', 'appl', n('appl'), L('📨 Тасниф’га ариза юборилган', '📨 Заявка в Тасниф отправлена', '📨 Applied to Tasnif')],
       ['ru', 'bad', n('ru'), L('РУ муддати 90 кундан кам', 'РУ истекает менее чем через 90 дней', 'RC expires in under 90 days')],
       ['other', '', n('other'), L('Модерацияда, қоралама ва бошқалар', 'На модерации, черновики и прочие', 'In moderation, drafts and others')]]
-      .map(([k, c, v, t]) => `<button type="button" class="k ${c}" data-f="${k}"><b>${v}</b><span>${t}</span></button>`).join('');
+      .map(([k, c, v, t], i) => `<button type="button" class="k ${c}${k === filter && (k !== 'all' || !i) ? ' on' : ''}" data-f="${k}" aria-pressed="${k === filter && (k !== 'all' || !i)}"><b>${v}</b><span>${t}</span></button>`).join('');
     $('chips').innerHTML = FILTERS.map(([k, t]) => `<button type="button" class="chip${k === filter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
     $('th').innerHTML = '<tr>' + COLS.map(([k, t]) => `<th data-k="${k}">${esc(t)}${sort[0] === k ? (sort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
     const R = rows();
@@ -751,7 +764,7 @@ nav small { display: none; }
       D.some(d => !d.s && ['SUCCESS', 'ERROR', 'PARTIALLY_PROCESSED'].includes(d.status)) ? '⏳ ' + L('мазмуни ҳали ўқилмоқда, бироздан кейин саҳифани янгиланг', 'содержание ещё читается, обновите страницу чуть позже', 'the contents are still being read, reload the page a little later') : ''].filter(Boolean).join(' · ');
     $('dKp').innerHTML = [['i', '', L('Ҳисоб-фактуралар', 'Счета-фактуры', 'Invoices')], ['u', '', L('Қўллаш ҳисоботлари', 'Отчёты о нанесении', 'Utilisation reports')], ['a', '', L('Агрегация ҳужжатлари', 'Документы агрегации', 'Aggregation documents')],
       ['o', '', L('Кодлар буюртмалари', 'Заказы кодов', 'Code orders')], ['err', n('err') ? 'bad' : '', L('Хатолик ёки огоҳлантириш билан', 'С ошибкой или предупреждением', 'With an error or a warning')]]
-      .map(([k, c, t]) => `<button type="button" class="k ${c}" data-f="${k}"><b>${n(k)}</b><span>${t}</span></button>`).join('');
+      .map(([k, c, t]) => `<button type="button" class="k ${c}${k === dFilter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === dFilter}"><b>${n(k)}</b><span>${t}</span></button>`).join('');
     $('dChips').innerHTML = DF.map(([k, t]) => `<button type="button" class="chip${k === dFilter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
     $('dTh').innerHTML = '<tr>' + DCOLS.map(([k, t]) => `<th data-k="${k}"${k === 'n' || k === 'total' ? ' class="r"' : ''}>${esc(t)}${dSort[0] === k ? (dSort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
     const R = dRows();
@@ -988,18 +1001,64 @@ nav small { display: none; }
 
   // Batches: codes applied (utilisation reports) against packs sent out by invoice, per medicine and batch.
   let ser = null, sFilter = 'all', sSort = ['last', -1];
-  const left = r => r.marked > 0 ? r.marked - r.sold : null;
+  // A batch made before the period began was marked (partly) before it too: its utilisation reports are not all in the list, so
+  // «marked − sold» says nothing (Alex, 2026-12-17: 2351025 made 01.10.2025 showed 5 845 marked against 13 330 sold).
+  const early = r => !!(r.made && ser?.from && String(r.made).slice(0, 10) < String(ser.from).slice(0, 10));
+  const left = r => r.marked > 0 && !early(r) ? r.marked - r.sold + (r.back || 0) : null;
   const SF = [['all', L('Ҳаммаси', 'Все', 'All'), () => true], ['left', L('Қолдиғи бор', 'Есть остаток', 'With a remainder'), r => left(r) > 0],
     ['out', L('Тўлиқ жўнатилган', 'Отгружены полностью', 'Fully sent out'), r => r.marked > 0 && left(r) <= 0],
     ['exp', L('Муддати 6 ойдан кам', 'Срок менее 6 месяцев', 'Under 6 months left'), r => { const d = daysTo(r.exp); return d !== null && d < 183 && left(r) > 0; }],
-    ['nou', L('Қўллаш ҳисоботи даврдан олдин', 'Нанесение до начала периода', 'Applied before the period'), r => !r.marked]];
+    ['nou', L('Қўллаш ҳисоботи даврдан олдин', 'Нанесение до начала периода', 'Applied before the period'), r => !r.marked || early(r)]];
   const SCOLS = [['name', L('Дори', 'Препарат', 'Medicine')], ['series', L('Серия', 'Серия', 'Batch')], ['made', L('Ишлаб чиқарилган', 'Произведено', 'Made')], ['exp', L('Яроқлилик муддати', 'Годен до', 'Expires')],
     ['marked', L('Кодланган қадоқ', 'Нанесено кодов', 'Codes applied')], ['sold', L('Жўнатилган қадоқ', 'Отгружено упаковок', 'Packs sent out')], ['left', L('Фарқ (қолдиқ)', 'Разница (остаток)', 'Difference (left)')],
     ['buyers', L('Харидорлар', 'Покупатели', 'Buyers')], ['last', L('Охирги ҳаракат', 'Последнее движение', 'Last movement')]];
   const sName = r => gName(r.gtin, r.name), sAlt = r => gAlt(r.gtin, r.name);
   const sVal = (r, k) => k === 'name' ? sName(r).toLowerCase() : k === 'left' ? (left(r) ?? -1e15) : ['marked', 'sold', 'buyers'].includes(k) ? +r[k] || 0 : String(r[k] || '');
+  // Column filters like Excel (Alex, 2026-12-17: «фильтрлашни қўш»): ▾ in a column head opens a list of its values with ticks
+  // (medicine, batch) or a range (numbers, dates). Several columns combine; «✕ Фильтрларни тозалаш» clears them.
+  const sFil = {}, SFT = { name: 'set', series: 'set', made: 'date', exp: 'date', last: 'date', marked: 'num', sold: 'num', left: 'num', buyers: 'num' };
+  const sFv = (r, k) => k === 'name' ? (sName(r) || '—') : k === 'series' ? String(r.series || '') : k === 'left' ? left(r) : SFT[k] === 'num' ? +r[k] || 0 : String(r[k] || '').slice(0, 10);
+  const sFok = (r, skip) => Object.entries(sFil).every(([k, f]) => { if (k === skip) return true; const v = sFv(r, k);
+    if (f.set) return f.set.has(v);
+    if (SFT[k] === 'num') return v !== null && (f.min === '' || f.min == null || v >= +f.min) && (f.max === '' || f.max == null || v <= +f.max);
+    return (!f.from || (v && v >= f.from)) && (!f.to || (v && v <= f.to)); });
+  let fpop = null;
+  const fpClose = () => { fpop?.remove(); fpop = null; };
+  const fpOpen = (k, th) => {
+    fpClose(); const t = SFT[k], f = sFil[k] || {}, base = (ser?.series || []).filter(r => SF.find(x => x[0] === sFilter)[2](r) && sFok(r, k));
+    fpop = document.createElement('div'); fpop.className = 'fpop'; fpop.dataset.k = k;
+    if (t === 'set') {
+      const cnt = new Map(); base.forEach(r => { const v = sFv(r, k); cnt.set(v, (cnt.get(v) || 0) + 1); });
+      const vals = [...cnt.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      fpop.innerHTML = `<input type="search" class="fq" placeholder="${esc(L('Қидириш…', 'Поиск…', 'Search…'))}"><label class="fa"><input type="checkbox" data-all checked> <b>${L('Ҳаммасини белгилаш', 'Выделить все', 'Select all')}</b></label><div class="fl">`
+        + vals.map(v => `<label><input type="checkbox" value="${esc(v)}"${!f.set || f.set.has(v) ? ' checked' : ''}> <span>${esc(v)}</span><i>${cnt.get(v)}</i></label>`).join('') + '</div>';
+    } else {
+      const ty = t === 'num' ? 'number' : 'date', a = t === 'num' ? 'min' : 'from', b = t === 'num' ? 'max' : 'to';
+      fpop.innerHTML = `<label class="fr"><span>${L('дан', 'от', 'from')}</span><input type="${ty}" name="a" value="${esc(f[a] ?? '')}"></label><label class="fr"><span>${L('гача', 'до', 'to')}</span><input type="${ty}" name="b" value="${esc(f[b] ?? '')}"></label>`
+        + (t === 'num' ? `<div class="fq2"><button type="button" class="chip" data-q="neg">&lt; 0</button><button type="button" class="chip" data-q="pos">&gt; 0</button><button type="button" class="chip" data-q="zero">= 0</button></div>` : '');
+    }
+    fpop.innerHTML += `<div class="fb"><button type="button" class="btn s" data-fx>${L('Тозалаш', 'Сбросить', 'Clear')}</button><button type="button" class="btn s p" data-fo>${L('Қўллаш', 'Применить', 'Apply')}</button></div>`;
+    document.body.append(fpop);
+    const rc = th.getBoundingClientRect(); fpop.style.top = (rc.bottom + scrollY + 4) + 'px'; fpop.style.left = Math.max(8, Math.min(rc.left + scrollX, innerWidth - fpop.offsetWidth - 12)) + 'px';
+    fpop.querySelector('input')?.focus();
+  };
+  const fpApply = () => {
+    const k = fpop.dataset.k, t = SFT[k];
+    if (t === 'set') { const all = [...fpop.querySelectorAll('.fl input')], on = all.filter(i => i.checked).map(i => i.value); if (on.length === all.length) delete sFil[k]; else sFil[k] = { set: new Set(on) }; }
+    else { const a = fpop.querySelector('[name=a]').value, b = fpop.querySelector('[name=b]').value; if (!a && !b) delete sFil[k]; else sFil[k] = t === 'num' ? { min: a, max: b } : { from: a, to: b }; }
+    fpClose(); sDraw();
+  };
+  document.addEventListener('click', e => {
+    if (!fpop) return; if (!fpop.contains(e.target) && !e.target.closest('[data-fk]')) return fpClose();
+    if (e.target.closest('[data-fo]')) return fpApply();
+    if (e.target.closest('[data-fx]')) { delete sFil[fpop.dataset.k]; fpClose(); return sDraw(); }
+    const q = e.target.closest('[data-q]'); if (q) { const a = fpop.querySelector('[name=a]'), b = fpop.querySelector('[name=b]'); a.value = q.dataset.q === 'pos' ? 1 : q.dataset.q === 'zero' ? 0 : ''; b.value = q.dataset.q === 'neg' ? -1 : q.dataset.q === 'zero' ? 0 : ''; return; }
+    if (e.target.matches('[data-all]')) fpop.querySelectorAll('.fl label:not([hidden]) input').forEach(i => { i.checked = e.target.checked; });
+  });
+  document.addEventListener('input', e => { if (!fpop || !e.target.matches('.fq')) return; const q = e.target.value.trim().toLowerCase(); fpop.querySelectorAll('.fl label').forEach(l => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); }); });
+  document.addEventListener('keydown', e => { if (!fpop) return; if (e.key === 'Escape') fpClose(); else if (e.key === 'Enter') { e.preventDefault(); fpApply(); } });
   const sRows = () => { const f = SF.find(x => x[0] === sFilter)[2], q = $('sq').value.trim().toLowerCase();
-    return (ser?.series || []).filter(r => f(r) && (!q || [sName(r), sAlt(r), r.series, r.gtin].some(v => String(v || '').toLowerCase().includes(q))))
+    return (ser?.series || []).filter(r => f(r) && sFok(r) && (!q || [sName(r), sAlt(r), r.series, r.gtin].some(v => String(v || '').toLowerCase().includes(q))))
       .sort((a, b) => { const x = sVal(a, sSort[0]), y = sVal(b, sSort[0]); return (x < y ? -1 : x > y ? 1 : 0) * sSort[1]; }); };
   const expCell = r => { const d = daysTo(r.exp); return !r.exp ? '' : esc(dmy(r.exp)) + (d < 0 ? ` <span class="b rd">${L('тугаган', 'истёк', 'expired')}</span>` : d < 183 ? ` <span class="b or">${L(`${Math.max(1, Math.round(d / 30))} ой қолди`, `осталось ${Math.max(1, Math.round(d / 30))} мес.`, `${Math.max(1, Math.round(d / 30))} months left`)}</span>` : ''); };
   const sDraw = () => {
@@ -1009,9 +1068,12 @@ nav small { display: none; }
     $('sKp').innerHTML = [['all', '', S.length, L('Серия (дори бўйича)', 'Серий (по препаратам)', 'Batches (by medicine)')], ['all', '', sum(r => r.marked), L('Кодланган қадоқ', 'Нанесено кодов', 'Codes applied')],
       ['all', '', sum(r => r.sold), L('Ҳисоб-фактура билан жўнатилган', 'Отгружено по счетам-фактурам', 'Sent out by invoice')], ['left', 'new', sum(r => Math.max(0, left(r) || 0)), L('Фарқ: ҳали жўнатилмаган қадоқ', 'Разница: ещё не отгружено', 'Difference: not sent out yet')],
       ['exp', S.some(SF[3][2]) ? 'warn' : '', S.filter(SF[3][2]).length, L('Қолдиғи бор, муддати 6 ойдан кам', 'Есть остаток, срок менее 6 месяцев', 'With a remainder, under 6 months left')]]
-      .map(([k, c, v, t]) => `<button type="button" class="k ${c}" data-f="${k}"><b>${esc(num(v))}</b><span>${t}</span></button>`).join('');
+      .map(([k, c, v, t], i) => `<button type="button" class="k ${c}${k === sFilter && (k !== 'all' || !i) ? ' on' : ''}" data-f="${k}" aria-pressed="${k === sFilter && (k !== 'all' || !i)}"><b>${esc(num(v))}</b><span>${t}</span></button>`).join('');
     $('sChips').innerHTML = SF.map(([k, t]) => `<button type="button" class="chip${k === sFilter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
-    $('sTh').innerHTML = '<tr>' + SCOLS.map(([k, t]) => `<th data-k="${k}"${['marked', 'sold', 'left', 'buyers'].includes(k) ? ' class="r"' : ''}>${esc(t)}${sSort[0] === k ? (sSort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+    $('sTh').innerHTML = '<tr>' + SCOLS.map(([k, t]) => `<th data-k="${k}"${['marked', 'sold', 'left', 'buyers'].includes(k) ? ' class="r"' : ''}>${esc(t)}${sSort[0] === k ? (sSort[1] > 0 ? ' ▲' : ' ▼') : ''}<button type="button" class="fbt${sFil[k] ? ' on' : ''}" data-fk="${k}" title="${esc(L('Фильтр', 'Фильтр', 'Filter'))}" aria-label="${esc(L('Фильтр', 'Фильтр', 'Filter'))}">${sFil[k] ? '⏷' : '▾'}</button></th>`).join('') + '</tr>';
+    const nf = Object.keys(sFil).length, fc = $('sFclr') || Object.assign(document.createElement('button'), { id: 'sFclr', type: 'button', className: 'chip' });
+    if (!fc.isConnected) { $('sChips').after(fc); fc.addEventListener('click', () => { Object.keys(sFil).forEach(k => delete sFil[k]); sDraw(); }); }
+    fc.hidden = !nf; fc.textContent = '✕ ' + L(`Фильтрларни тозалаш (${nf})`, `Сбросить фильтры (${nf})`, `Clear filters (${nf})`);
     const R = sRows();
     $('sTb').innerHTML = R.slice(0, 1500).map(r => { const l = left(r);
       return `<tr data-s="${esc(r.gtin + '|' + r.series)}"><td class="wh" title="${esc([sName(r), sAlt(r)].filter(Boolean).join('\n'))}">${sName(r) ? `<b>${esc(sName(r))}</b>${an(sAlt(r))}` : `<span class="mut">${L('дори аниқланмади', 'препарат не определён', 'medicine not identified')}</span>`}${r.gtin && sName(r) ? `<i> · </i><span>GTIN ${esc(r.gtin)}</span>` : ''}</td><td class="nm">${esc(r.series)}</td><td class="dt"><span>${esc(dmy(r.made))}</span></td><td class="dt"><span>${expCell(r)}</span></td><td class="r">${r.marked ? esc(num(r.marked)) : '<span class="mut">—</span>'}</td><td class="r">${esc(num(r.sold))}</td><td class="r">${l === null ? '<span class="mut">—</span>' : l < 0 ? `<span class="b rd">${esc(num(l))}</span>` : `<b>${esc(num(l))}</b>`}</td><td class="r">${esc(num(r.buyers))}</td><td class="dt"><span>${esc(dmy(r.last))}</span></td></tr>`; }).join('')
@@ -1026,7 +1088,9 @@ nav small { display: none; }
     $('dHead').innerHTML = `<b style="font-size:15px">${esc(sName(r) || r.series)}</b>${an(sAlt(r))}<div class="mut">${L('Серия', 'Серия', 'Batch')} <span class="mono">${esc(r.series)}</span>${r.gtin ? ' · GTIN <span class="mono">' + esc(r.gtin) + '</span>' : ''}</div>`;
     $('dBody').innerHTML = '<div class="grid">' + kv(L('Ишлаб чиқарилган', 'Дата производства', 'Made'), esc(dmy(r.made))) + kv(L('Яроқлилик муддати', 'Годен до', 'Expires'), expCell(r))
       + kv(L('Кодланган қадоқ', 'Нанесено кодов', 'Codes applied'), r.marked ? esc(num(r.marked)) : L('шу даврда қўллаш ҳисоботи йўқ', 'нет отчёта о нанесении за период', 'no utilisation report in the period'))
-      + kv(L('Жўнатилган қадоқ', 'Отгружено упаковок', 'Packs sent out'), esc(num(r.sold))) + kv(L('Фарқ (қолдиқ)', 'Разница (остаток)', 'Difference (left)'), l === null ? '' : esc(num(l))) + kv(L('Харидорлар сони', 'Покупателей', 'Buyers'), esc(num(r.buyers)))
+      + kv(L('Жўнатилган қадоқ', 'Отгружено упаковок', 'Packs sent out'), esc(num(r.sold))) + (r.back ? kv(L('Қайтиб келган қадоқ', 'Возвращено упаковок', 'Packs returned'), esc(num(r.back))) : '')
+      + (r.nocode ? kv(L('Кодсиз жўнатилган (фактурада маркировка коди йўқ)', 'Отгружено без кодов (в счёте-фактуре нет кодов)', 'Sent without codes'), esc(num(r.nocode))) : '')
+      + kv(L('Фарқ (қолдиқ)', 'Разница (остаток)', 'Difference (left)'), l === null ? (early(r) ? L('ҳисобланмайди: серия давр бошланишидан олдин ишлаб чиқарилган', 'не считается: серия выпущена до начала периода', 'not counted: made before the period') : '') : esc(num(l))) + kv(L('Харидорлар сони', 'Покупателей', 'Buyers'), esc(num(r.buyers)))
       + kv(L('Дори карточкаси', 'Карточка препарата', 'Medicine card'), r.gtin && pOf(r.gtin) ? prodLink(r.gtin) : '') + '</div>'
       + (r.gtin ? `<h3>${L('Шу сериянинг маркировка кодлари', 'Коды маркировки этой серии', 'Marking codes of this batch')}</h3><div class="row">`
         + (r.inv.length ? `<button type="button" class="btn" data-bc="shipped">📤 ${L('Жўнатилган кодлар', 'Отгруженные коды', 'Codes sent out')}</button>` : '')
@@ -1036,7 +1100,9 @@ nav small { display: none; }
       + (r.util.length ? `<h3>${L(`Қўллаш ҳисоботлари (${r.nUtil ?? r.util.length} та)`, `Отчёты о нанесении (${r.nUtil ?? r.util.length})`, `Utilisation reports (${r.nUtil ?? r.util.length})`)}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th class="r">${L('Кодлар сони', 'Кодов', 'Codes')}</th></tr></thead><tbody>`
         + r.util.map(u => `<tr data-d="${esc(u.id)}" class="lk"><td>${esc(dmyhm(u.date))}</td><td class="r">${esc(num(u.n))}</td></tr>`).join('') + '</tbody></table></div>' : '')
       + (r.inv.length ? `<h3>${L(`Ҳисоб-фактуралар (${r.nInv ?? r.inv.length} та)`, `Счета-фактуры (${r.nInv ?? r.inv.length})`, `Invoices (${r.nInv ?? r.inv.length})`)}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Рақами', 'Номер', 'Number')}</th><th>${L('Харидор', 'Покупатель', 'Buyer')}</th><th class="r">${L('Қадоқ', 'Упаковок', 'Packs')}</th></tr></thead><tbody>`
-        + r.inv.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.buyer || '')}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '');
+        + r.inv.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.buyer || '')}${'pk' in i && !i.pk && !i.bx ? ` <span class="tag bad">${L('кодсиз', 'без кодов', 'no codes')}</span>` : ''}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '')
+      + (r.ret?.length ? `<h3>${L(`Қайтарилган (${r.nRet ?? r.ret.length} та фактура)`, `Возвраты (${r.nRet ?? r.ret.length})`, `Returns (${r.nRet ?? r.ret.length})`)}</h3><div class="tw"><table class="st"><tbody>`
+        + r.ret.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.seller || '')}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '');
     if (!dlg.open) dlg.showModal();
   };
   $('sTitle').textContent = L('Сериялар ҳисоботи', 'Отчёт по сериям', 'Batch report');
@@ -1044,7 +1110,8 @@ nav small { display: none; }
   $('sq').addEventListener('input', sDraw);
   const sPick = e => { const b = e.target.closest('[data-f]'); if (b) { sFilter = b.dataset.f; sDraw(); } };
   $('sKp').addEventListener('click', sPick); $('sChips').addEventListener('click', sPick);
-  $('sTh').addEventListener('click', e => { const k = e.target.closest('th')?.dataset.k; if (k) { sSort = [k, sSort[0] === k ? -sSort[1] : 1]; sDraw(); } });
+  $('sTh').addEventListener('click', e => { const fb = e.target.closest('[data-fk]'); if (fb) { e.stopPropagation(); return fpop?.dataset.k === fb.dataset.fk ? fpClose() : fpOpen(fb.dataset.fk, fb.closest('th')); }
+    const k = e.target.closest('th')?.dataset.k; if (k) { sSort = [k, sSort[0] === k ? -sSort[1] : 1]; sDraw(); } });
   $('sTb').addEventListener('click', e => { const k = e.target.closest('tr')?.dataset.s; if (k) openSer(k); });
   $('sXls').addEventListener('click', async () => {
     if (!await xlsx()) return;
