@@ -1260,6 +1260,9 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .whqr { display: grid; gap: 6px; justify-items: center; width: 120px; flex: none; } .whqr svg { width: 110px; height: 110px; } html.mob .whmc { flex-direction: column; } html.mob .whqr { width: 100%; }
   .whmed h4 .whn { font-size: 14px; }
   html.mob .whts { grid-template-columns: repeat(3, 1fr); } html.mob .wht b { font-size: 17px; }
+  .whwarn { display: block; width: 100%; text-align: left; margin: 8px 0 0; padding: 9px 12px; border: 1px solid #fca5a5; border-radius: 12px; background: #fee2e2; color: #991b1b; font: 700 13px var(--font), sans-serif; cursor: pointer; }
+  .whws { display: grid; gap: 4px; margin: 8px 0; } .whws div { padding: 7px 10px; border-radius: 9px; font-size: 13px; } .whws .e { background: #fee2e2; color: #991b1b; } .whws .w { background: #fef3c7; color: #92400e; } .whok { color: #0b7a55; font-weight: 700; }
+  .whtbl tr.bad td { background: #fff1f2; } #whbtn[data-w]:not([data-w=""])::after { content: attr(data-w); margin-left: 6px; background: #dc2626; color: #fff; border-radius: 99px; padding: 0 7px; font-size: 12px; }
   .whp { color: var(--muted); } html.mob .whmodes { grid-template-columns: 1fr 1fr; }
   .chk .s { margin: 6px 0; font-size: 12.5px; color: var(--muted); } .chk .er { color: #b91c1c; font-size: 13px; margin: 6px 0; }
   .chk .bt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; } .chk .bt button { width: auto; padding: 8px 14px; font-size: 14px; }
@@ -1615,7 +1618,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v17.12-0830</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v17.12-0900</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -6004,7 +6007,8 @@ document.addEventListener('click', e => {
   const keyOf = raw => { const c = codeOf(raw); if (!c) return ''; const s = ssccOf(c); return s ? 'S' + s : mkey(c); };
   const show = k => k[0] === 'S' ? k.slice(1) : '01' + k.slice(0, 14) + '21' + k.slice(14);
   const catName = r => `${r[2] || r[1] || r[3]}${(n => n ? ` №${n}` : '')(packMatch(r[4])?.[1])}`;
-  const serNorm = t => String(t || '').replace(/\s+/g, ' ').trim().toUpperCase();
+  // Cyrillic letters that look Latin are written Latin, as Asl Belgisi keeps them (2980926А → 2980926A).
+  const serNorm = t => String(t || '').replace(/\s+/g, ' ').trim().toUpperCase().replace(/[АВЕКМНОРСТХ]/g, c => 'ABEKMHOPCTX'['АВЕКМНОРСТХ'.indexOf(c)]);
   // Series are compared by their digits (1C keeps them as numbers, so leading zeros and letters may be lost).
   const serKey = t => { const s = String(t ?? '').toUpperCase().replace(/\.0+$/, ''), d = s.replace(/\D/g, '').replace(/^0+/, ''); return d || s.replace(/[^A-Z0-9]/g, ''); };
   const letters = t => String(t || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яўқғҳ0-9]/g, '');
@@ -6013,15 +6017,15 @@ document.addEventListener('click', e => {
 
   // Roles: lead = head of the warehouse (everything, adds staff), staff = puts codes on shelves and marks defects,
   // lab = takes laboratory samples, view = sees the report only.
-  const ROLES = { lead: L('Бош омборчи', 'Заведующий складом', 'Head of warehouse'), staff: L('Омбор ходими', 'Кладовщик', 'Warehouse worker'), lab: L('Лаборант', 'Лаборант', 'Lab technician'), view: L('Фақат кўради', 'Только просмотр', 'View only') };
-  const PERM = { lead: 'place lab brak exp bad fix locs staff', staff: 'place brak exp bad', lab: 'lab', view: '' };
+  const ROLES = { lead: L('Бош омборчи', 'Заведующий складом', 'Head of warehouse'), staff: L('Омбор ходими', 'Кладовщик', 'Warehouse worker'), lab: L('Лаборант', 'Лаборант', 'Lab technician'), okk: L('ОКК (сифат назорати)', 'ОКК (контроль качества)', 'QC (quality control)'), view: L('Фақат кўради', 'Только просмотр', 'View only') };
+  const PERM = { lead: 'place lab brak exp bad fix locs staff cert', staff: 'place lab brak exp bad', lab: 'lab', okk: 'lab cert', view: '' };
   let role = (() => { try { return localStorage.getItem('bayan-wh-role') || ''; } catch { return ''; } })();
   const can = a => ADM() || (PERM[role] || '').split(' ').includes(a);
   const lead = () => ADM() || role === 'lead';
 
   const ST = {
     ok: ['✅', L('Омборда', 'На складе', 'In stock')],
-    lab: ['🧪', L('Намуна (лабораторияда)', 'Образец (в лаборатории)', 'Sample (in the lab)')],
+    lab: ['🧪', L('Отбор (ОКК’да)', 'Отбор (в ОКК)', 'Отбор (at QC)')],
     used: ['🧫', L('Синовда сарфланди', 'Израсходован в испытании', 'Used up in testing')],
     brak: ['🚫', L('Брак', 'Брак', 'Defect')],
     exp: ['⌛', L('Муддати ўтган', 'Просрочен', 'Expired')],
@@ -6030,14 +6034,14 @@ document.addEventListener('click', e => {
   };
   const MODES = {
     place: ['📍', L('Жойлаш', 'Размещение', 'Put away')],
-    lab: ['🧪', L('Намуна', 'Образец', 'Sample')],
+    lab: ['🧪', L('Отбор ОКК', 'Отбор ОКК', 'Отбор (QC)')],
     brak: ['🚫', L('Брак', 'Брак', 'Defect')],
     exp: ['⌛', L('Муддати ўтган', 'Просрочен', 'Expired')],
     bad: ['⚠', L('Муаммоли', 'Проблемный', 'Problem')],
     where: ['🔍', L('Код қаерда?', 'Где код?', 'Where is it?')],
   };
   const WHY = {
-    lab: [L('ОТК назорати', 'Контроль ОТК', 'QC control'), L('Барқарорлик синови', 'Испытание стабильности', 'Stability test'), L('Архив намуна', 'Архивный образец', 'Retention sample'), L('Давлат экспертизаси', 'Госэкспертиза', 'State expertise')],
+    lab: [L('Отбор для ОКК', 'Отбор для ОКК', 'Отбор для ОКК'), L('ОТК назорати', 'Контроль ОТК', 'QC control'), L('Барқарорлик синови', 'Испытание стабильности', 'Stability test'), L('Архив намуна', 'Архивный образец', 'Retention sample'), L('Давлат экспертизаси', 'Госэкспертиза', 'State expertise')],
     brak: [L('Ампула синган', 'Ампула разбита', 'Broken ampoule'), L('Эритма лойқа ёки чўкма', 'Мутность или осадок', 'Cloudy or sediment'), L('Ёрлиқ ёки қадоқ хато', 'Ошибка этикетки или упаковки', 'Label or pack error'), L('Сифатга мос эмас', 'Не соответствует качеству', 'Fails quality')],
     exp: [L('Яроқлилик муддати тугаган', 'Истёк срок годности', 'Shelf life ended')],
     bad: [L('Қадоқ шикастланган', 'Упаковка повреждена', 'Pack damaged'), L('Код ўқилмайди', 'Код не читается', 'Code unreadable'), L('Базада йўқ', 'Нет в базе', 'Not in the base'), L('Бошқа серия', 'Другая серия', 'Other series'), L('Қайтарилган', 'Возврат', 'Returned'), L('Фарқдан топилди', 'Найден по разнице', 'Found in the difference')],
@@ -6047,7 +6051,8 @@ document.addEventListener('click', e => {
   let open = false, tab = 'scan', mode = sessionStorage.getItem('bayan-wh-mode') || 'place', loc = sessionStorage.getItem('bayan-wh-loc') || '';
   let locs = {}, recs = new Map(), lastT = 0, timer = 0, res = null, err = '', loading = false, busy = false;
   let cur = (() => { try { return JSON.parse(sessionStorage.getItem('bayan-wh-cur') || 'null'); } catch { return null; } })();
-  let form = { act: '', why: '', note: '' }, fromBox = null, ask = null, view = null, where = null, med = null, staff = null, staffErr = '', log = null, q = '', onec = null, locForm = false;
+  let form = { act: '', why: '', note: '' }, fromBox = null, ask = null, view = null, where = null, med = null, certs = {}, certForm = null, aslS = null, aslSt = '', staff = null, staffErr = '', log = null, q = '', onec = null, locForm = false;
+  if (mode === 'lab') form.why = WHY.lab[0];
 
   const showBtn = () => { btn.hidden = !ADM() && !role; if (btn.hidden && open) toggle(false); };
   const checkRole = async () => {
@@ -6062,8 +6067,9 @@ document.addEventListener('click', e => {
   const loadAll = async () => {
     err = '';
     try {
-      const [l, o] = await Promise.all([db('wh/locs'), db('wh/onec').catch(() => null)]);
-      locs = l || {}; onec = o?.rows ? o : null;
+      const [l, o, c] = await Promise.all([db('wh/locs'), db('wh/onec').catch(() => null), db('wh/certs').catch(() => null)]);
+      locs = l || {}; onec = o?.rows ? o : null; certs = c || {};
+      loadAsl();
       await pull(true);
     } catch (e) { err = e.status ? L('Омбор бўлими учун Firebase’да янги қоидаларни (firebase-rules.json) Publish қилиш керак.', 'Для раздела «Склад» нужно опубликовать новые правила Firebase (firebase-rules.json → Publish).', 'Publish the new Firebase rules (firebase-rules.json) to use the warehouse.') : L('Интернет алоқаси йўқ.', 'Нет связи с интернетом.', 'No internet connection.'); }
   };
@@ -6097,7 +6103,7 @@ document.addEventListener('click', e => {
   };
   const put = async (k, rec, act, extra = {}) => {
     await myUid();
-    const v = { k, g: rec.g, n: String(rec.n || '').slice(0, 120), s: String(rec.s || '').slice(0, 40), b: rec.b ? 1 : 0, q: Math.max(0, +rec.q || 0), st: rec.st, loc: rec.loc || '', r: String(rec.r || '').slice(0, 120), a: String(rec.a || '').slice(0, 60), no: String(rec.no || '').slice(0, 200), in: rec.in || '', by: me().slice(0, 80) || '—', uid, t: { '.sv': 'timestamp' } };
+    const v = { k, g: rec.g, n: String(rec.n || '').slice(0, 120), s: String(rec.s || '').slice(0, 40), b: rec.b ? 1 : 0, q: Math.max(0, +rec.q || 0), st: rec.st, loc: rec.loc || '', r: String(rec.r || '').slice(0, 120), a: String(rec.a || '').slice(0, 60), no: String(rec.no || '').slice(0, 200), in: rec.in || '', ...(rec.from ? { from: String(rec.from).slice(0, 40) } : {}), by: me().slice(0, 80) || '—', uid, t: { '.sv': 'timestamp' } };
     const r = await db(`wh/codes/${fk(k)}`, 'PUT', v);
     const saved = { ...v, t: +r?.t || Date.now() }; recs.set(k, saved); lastT = Math.max(lastT, saved.t);
     const h = { st: v.st, loc: v.loc, r: v.r, a: v.a, act, by: v.by, uid, t: { '.sv': 'timestamp' } };
@@ -6105,7 +6111,7 @@ document.addEventListener('click', e => {
     db('wh/log', 'POST', { act, st: v.st, k, g: v.g, n: v.n, s: v.s, q: v.q, b: v.b, loc: v.loc, r: v.r, a: v.a, ...extra, by: v.by, uid, t: { '.sv': 'timestamp' } }).catch(() => {});
     return saved;
   };
-  const locName = id => { const l = locs[id]; return l ? [l.wh, l.zone, l.rack, l.shelf].filter(Boolean).join(' › ') : id ? id : '—'; };
+  const locName = id => { if (id === 'OKK') return L('ОКК (сифат назорати)', 'ОКК (контроль качества)', 'QC (quality control)'); const l = locs[id]; return l ? [l.wh, l.zone, l.rack, l.shelf].filter(Boolean).join(' › ') : id ? id : '—'; };
   const recTxt = (x, k) => `${x.n || x.g}${x.s ? ` · ${L('серия', 'серия', 'series')} ${x.s}` : ''} · ${k[0] === 'S' ? `📦 ${x.q}` : '▦ 1'}`;
   const R = (c, t, s) => ({ c, t, s });
 
@@ -6153,7 +6159,7 @@ document.addEventListener('click', e => {
       const b = recs.get(fromBox);
       if (b && strip0(b.g) === strip0(info.g)) { inBox = fromBox; info.s ||= b.s; if (b.q > 0) await put(fromBox, { ...b, q: b.q - 1 }, 'take', { pk: k }); }
     }
-    const x = await put(k, { ...(old || {}), ...info, st: mode, loc: old?.loc || (inBox && recs.get(inBox)?.loc) || loc || '', r: form.why, a: form.act, no: form.note, in: inBox }, mode);
+    const x = await put(k, { ...(old || {}), ...info, st: mode, loc: mode === 'lab' ? 'OKK' : old?.loc || (inBox && recs.get(inBox)?.loc) || loc || '', from: mode === 'lab' ? old?.loc || (inBox && recs.get(inBox)?.loc) || loc || '' : '', r: form.why, a: form.act, no: form.note, in: inBox }, mode);
     const bx = inBox && recs.get(inBox);
     res = R(mode === 'lab' ? 'lab' : 'warn', `${ST[mode][0]} ${ST[mode][1]}: ${recTxt(x, k)}`, [form.why, form.act && `№ ${form.act}`, bx && `${L('қути', 'короб', 'box')} …${inBox.slice(-6)}: ${bx.q + 1} → ${bx.q}`].filter(Boolean).join(' · '));
     beep('ok');
@@ -6188,6 +6194,85 @@ document.addEventListener('click', e => {
     } catch {}
   };
 
+  // Asl Belgisi per batch (only for the admin and the people ticked for it): marked (packs made), sold, made and expiry
+  // dates. It comes from the reader on the company's server, as on the series check and asl.html.
+  const ASLB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  const loadAsl = async () => {
+    if (aslS || aslSt === 'busy') return;
+    const ok = ADM() || localStorage.getItem('bayan-asl-ok') === '1'; if (!ok) { aslSt = 'no'; return; }
+    aslSt = 'busy';
+    try { const t = await window.userToken?.(); const r = await fetch(ASLB + '/asl/series.json', { headers: { Authorization: 'Bearer ' + t } }); if (!r.ok) throw new Error(r.status);
+      const m = new Map(); for (const x of (await r.json()).series || []) m.set(`${strip0(x.gtin)}|${serKey(x.series)}`, x); aslS = m; aslSt = 'ok'; }
+    catch { aslSt = 'err'; }
+    draw();
+  };
+  const dmy = v => { if (!v) return ''; const s = String(v), m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[3]}.${m[2]}.${m[1]}`; if (/^\d{10,13}$/.test(s)) { const d = new Date(+s < 1e12 ? +s * 1000 : +s); return `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`; } return s; };
+  const ym = v => { const m = String(v || '').match(/(?:(\d{1,2})\.)?(\d{1,2})\.(\d{4})/); return m ? `${z(m[2])}.${m[3]}` : ''; };
+  const certOf = id => Object.values(certs).filter(c => `${strip0(c.g)}|${serKey(c.s)}` === id).sort((a, b) => b.t - a.t)[0] || null;
+  // Certificate check: the quantity in the certificate equals the batch without its samples — the packs Asl Belgisi
+  // has marked for it minus the samples on the register; without Asl Belgisi, the register's own total.
+  const certCheck = g => {
+    const c = certOf(`${strip0(g.g)}|${serKey(g.s)}`); if (!c) return null;
+    const smp = g.lab + g.used, base = g.mk != null ? g.mk - smp : g.ok + g.brak + g.exp + g.bad + g.out, src = g.mk != null ? 'asl' : 'reg';
+    const months = [['1С', ym(g.e1)], ['Asl Belgisi', ym(g.ae)]].filter(x => x[1] && ym(c.exp) && x[1] !== ym(c.exp));
+    return { c, base, src, d: base - c.qty, months };
+  };
+  // Warnings: samples the quality control has not marked yet (made − certificate ≠ marked samples), sales over the
+  // certificate, a register total that does not match, and expiry months that differ between the sources.
+  const warnings = () => {
+    const w = [], P = d => `${d > 0 ? '+' : ''}${d}`;
+    for (const g of groups()) { const k = certCheck(g); if (!k) continue; const id = `${strip0(g.g)}|${serKey(g.s)}`, nm = `${g.n || g.g} · ${g.s}`, smp = g.lab + g.used;
+      if (g.mk != null) {
+        const need = g.mk - k.c.qty;
+        if (need > smp) w.push({ id, c: 'w', t: L(`${nm}: ${need - smp} та отбор (ОКК намунаси) ҳали белгиланмаган (маркировкаланган ${g.mk} − сертификат ${k.c.qty} = ${need}, белгиланган ${smp})`, `${nm}: отбор для ОКК: ${need - smp} шт. ещё не отмечено (маркировано ${g.mk} − сертификат ${k.c.qty} = ${need}, отмечено ${smp})`, `${nm}: ${need - smp} samples not marked yet (marked ${g.mk} − certificate ${k.c.qty} = ${need}, marked as samples ${smp})`) });
+        else if (need < smp) w.push({ id, c: 'e', t: L(`${nm}: фарқ бор — намуна ${smp} та белгиланган, лекин маркировкаланган ${g.mk} − сертификат ${k.c.qty} = ${need}`, `${nm}: есть разница — отмечено образцов ${smp}, но маркировано ${g.mk} − сертификат ${k.c.qty} = ${need}`, `${nm}: difference — ${smp} samples marked, but marked ${g.mk} − certificate ${k.c.qty} = ${need}`) });
+        if (g.sold > k.c.qty) w.push({ id, c: 'e', t: L(`${nm}: сертификатдан ${g.sold - k.c.qty} та ортиқ сотилган (сотилган ${g.sold}, сертификатда ${k.c.qty})`, `${nm}: продано на ${g.sold - k.c.qty} больше сертификата (продано ${g.sold}, в сертификате ${k.c.qty})`, `${nm}: ${g.sold - k.c.qty} sold over the certificate (sold ${g.sold}, certificate ${k.c.qty})`) });
+      } else if (k.base > k.c.qty) w.push({ id, c: 'e', t: L(`${nm}: фарқ бор — омбор рўйхатида намунасиз ${k.base} та, сертификатда ${k.c.qty} (${P(k.base - k.c.qty)})`, `${nm}: есть разница — в реестре без образцов ${k.base}, в сертификате ${k.c.qty} (${P(k.base - k.c.qty)})`, `${nm}: difference — ${k.base} on the register without samples, certificate ${k.c.qty} (${P(k.base - k.c.qty)})`) });
+      for (const [src, v] of k.months) w.push({ id, c: 'w', t: L(`${nm}: яроқлилик сертификатда ${ym(k.c.exp)}, ${src}’да ${v}`, `${nm}: срок годности в сертификате ${ym(k.c.exp)}, в ${src} ${v}`, `${nm}: expiry ${ym(k.c.exp)} in the certificate, ${v} in ${src}`) }); }
+    return w;
+  };
+  // Reading a certificate («Аналитический паспорт готовой продукции»): the file name (452-26_Бевиксан_2980926_А.pdf)
+  // and the PDF's text layer (a scanner's recognised text, with letters that look like digits) fill the form.
+  let pdfjs = null;
+  const pdfText = async buf => {
+    if (!pdfjs) { const base = new URL('vendor/pdfjs/', location.href).href; pdfjs = await import(base + 'pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs'; }
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise; let t = '';
+    for (let p = 1; p <= Math.min(doc.numPages, 4); p++) t += (await (await doc.getPage(p)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : ' ')).join('') + '\n';
+    doc.destroy?.(); return t;
+  };
+  const dig = v => String(v || '').replace(/[оОoO]/g, '0').replace(/[Зз]/g, '3').replace(/[бb]/g, '6').replace(/[|lI]/g, '1').replace(/[^\d.]/g, '');
+  const parseCert = (txt, fname) => {
+    const T = String(txt || '').replace(/\s+/g, ' '), f = String(fname || '').replace(/\.pdf$/i, ''), r = {};
+    const fm = f.match(/^(\d{1,5})[-_\/](\d{2})_+([^_]+?)_+([0-9A-Za-zА-Яа-я]+?)(?:_+([A-ZА-Яa-zа-я]))?$/);
+    if (fm) { r.no = `${fm[1]}/${fm[2]}`; r.name = fm[3].trim(); r.s = (fm[4] + (fm[5] || '')).toUpperCase(); }
+    const g = re => (T.match(re) || [])[1];
+    r.qty = +dig(g(/кол[-\s.]*во\s*упаковок[:\s]*([\dоОЗз\s]{3,12})/i) || g(/количестве\s+([\dоОЗз\s]{3,12})\s*упаков/i)).replace(/\./g, '') || 0;
+    r.exp = dig(g(/годен\s+до[:\s]*([\dоОЗз|lI]{1,2}\s*\.\s*[\dоОЗз]{4})/i));
+    r.made = dig(g(/производства[:\s]*([\dоОЗз|lI]{1,2}\s*\.\s*[\dоОЗз]{4})/i));
+    r.iss = dig(g(/выдач[аи][:\s]*([\dоОЗз|lI]{1,2}\s*\.\s*[\dоОЗз|lI]{2}\s*\.\s*[\dоОЗз]{4})/i));
+    if (!r.s) { const sm = g(/серия\s+([\dоОЗз]{5,9}\s*[A-ZА-Я]?)/i); if (sm) r.s = (dig(sm.replace(/[A-ZА-Я]$/i, '')) + (sm.match(/([A-ZА-Я])$/i)?.[1] || '')).toUpperCase(); }
+    if (!r.name) r.name = (g(/препарата\s*[«<"']+\s*([^»>"']{2,40})/i) || '').trim();
+    if (!r.no) { const n = g(/№\s*(\d{1,5}\s*\/\s*\d{2})/); if (n) r.no = n.replace(/\s/g, ''); }
+    // The medicine: catalog rows of that brand; Asl Belgisi tells which one has this series.
+    const b = letters(r.name), cand = b ? CATALOG.filter(c => [c[2], c[1]].some(n => n && letters(n) && (letters(n).startsWith(b) || b.startsWith(letters(n))))) : [];
+    const sk = serKey(r.s), inAsl = aslS && cand.filter(c => aslS.has(`${strip0(c[0])}|${sk}`));
+    r.c = inAsl?.length === 1 ? inAsl[0] : cand.length === 1 ? cand[0] : null; r.cand = cand.length;
+    if (r.c && !r.exp) { const a = aslS?.get(`${strip0(r.c[0])}|${sk}`); if (a?.exp) r.exp = ym(dmy(a.exp)); }
+    return r;
+  };
+  const saveFile = async f => {
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(f); });
+    const P = 1400000, n = Math.max(1, Math.ceil(b64.length / P)); if (n > 10) throw new Error(L('Файл жуда катта (10 МБ дан ортиқ).', 'Файл слишком большой (более 10 МБ).', 'The file is too big (over 10 MB).'));
+    for (let i = 0; i < n; i++) await db(`files/${id}/${i}`, 'PUT', b64.slice(i * P, (i + 1) * P));
+    return { id, name: f.name.slice(0, 120), size: f.size, parts: n };
+  };
+  const openFile = async (fl, w) => {
+    try { let b = ''; for (let i = 0; i < fl.parts; i++) b += await db(`files/${fl.id}/${i}`) || '';
+      const u = new Uint8Array([...atob(b)].map(c => c.charCodeAt(0))), url = URL.createObjectURL(new Blob([u], { type: 'application/pdf' }));
+      if (w) w.location.href = url; else window.open(url, '_blank'); }
+    catch { w?.close(); alert(L('Файлни очиб бўлмади.', 'Не удалось открыть файл.', 'Could not open the file.')); }
+  };
+
   // Totals: per medicine+series, the quantity in each state (a box counts its packs). 1C rows are matched by series and
   // by the medicine name (series numbers repeat across medicines), and give the 1C balance and the expiry date.
   const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
@@ -6205,7 +6290,9 @@ document.addEventListener('click', e => {
       let g = G.get(id); if (!g) G.set(id, g = { g: x.g, n: x.n, s: x.s, ok: 0, lab: 0, used: 0, brak: 0, exp: 0, bad: 0, out: 0, boxes: 0 });
       g[x.st] = (g[x.st] || 0) + (+x.q || 0); if (x.b && x.st === 'ok' && x.q > 0) g.boxes++;
     }
-    for (const g of G.values()) { const o = oneOf(g); g.c1 = o ? o.reduce((t, r) => t + (+r.q || 0), 0) : null; g.e = o?.find(r => r.e)?.e || ''; g.dl = g.e ? daysTo(g.e) : null; g.ex = g.e && dnum(g.e) < today(); }
+    for (const c of Object.values(certs)) { const id = `${strip0(c.g)}|${serKey(c.s)}`; if (!G.has(id) && (!filter || filter({ ...c, st: 'ok', loc: '' }))) G.set(id, { g: c.g, n: c.n, s: c.s, ok: 0, lab: 0, used: 0, brak: 0, exp: 0, bad: 0, out: 0, boxes: 0 }); }
+    for (const g of G.values()) { const o = oneOf(g), a = aslS?.get(`${strip0(g.g)}|${serKey(g.s)}`); g.c1 = o ? o.reduce((t, r) => t + (+r.q || 0), 0) : null; g.e1 = o?.find(r => r.e)?.e || ''; g.ae = a?.exp ? dmy(a.exp) : ''; g.mk = a ? +a.marked || 0 : null; g.sold = a ? +a.sold || 0 : null;
+      g.e = g.ae || g.e1; g.dl = g.e ? daysTo(g.e) : null; g.ex = g.e && dnum(g.e) < today(); }
     return [...G.values()].sort((a, b) => String(a.n).localeCompare(String(b.n)) || String(a.s).localeCompare(String(b.s)));
   };
   const expTag = g => !g.e ? '' : g.ex ? `<span class="whtag ex">⌛ ${H(g.e)} ${H(L('ўтди', 'истёк', 'expired'))}</span>` : g.dl <= 90 ? `<span class="whtag nx">⏳ ${H(g.e)} · ${g.dl} ${H(L('кун', 'дн.', 'd'))}</span>` : `<small>${H(g.e)}</small>`;
@@ -6239,7 +6326,7 @@ document.addEventListener('click', e => {
 
   // Excel and print of the report.
   const reportRows = () => groups(fil()).map(g => [g.n || g.g, g.g, g.s, g.e, g.ok, g.boxes, g.lab + g.used, g.brak, g.exp, g.bad, g.out, g.c1 ?? '', g.c1 == null ? '' : g.ok - g.c1]);
-  const HEAD = () => [L('Дори', 'Препарат', 'Medicine'), 'GTIN', L('Серия', 'Серия', 'Series'), L('Яроқлилик (1С)', 'Срок годности (1С)', 'Expiry (1C)'), L('Омборда', 'На складе', 'In stock'), L('Қути', 'Коробов', 'Boxes'), L('Намуна', 'Образцы', 'Samples'), L('Брак', 'Брак', 'Defect'), L('Муддати ўтган', 'Просрочен', 'Expired'), L('Муаммоли', 'Проблемные', 'Problem'), L('Ҳисобдан чиқарилган', 'Списано', 'Written off'), L('1С қолдиғи', 'Остаток 1С', '1C balance'), L('Фарқ (скан − 1С)', 'Разница (скан − 1С)', 'Difference (scan − 1C)')];
+  const HEAD = () => [L('Дори', 'Препарат', 'Medicine'), 'GTIN', L('Серия', 'Серия', 'Series'), L('Яроқлилик (1С)', 'Срок годности (1С)', 'Expiry (1C)'), L('Омборда', 'На складе', 'In stock'), L('Қути', 'Коробов', 'Boxes'), L('Отбор ОКК', 'Отбор ОКК', 'Отбор (QC)'), L('Брак', 'Брак', 'Defect'), L('Муддати ўтган', 'Просрочен', 'Expired'), L('Муаммоли', 'Проблемные', 'Problem'), L('Ҳисобдан чиқарилган', 'Списано', 'Written off'), L('1С қолдиғи', 'Остаток 1С', '1C balance'), L('Фарқ (скан − 1С)', 'Разница (скан − 1С)', 'Difference (scan − 1C)')];
   const fil = () => { const t = letters(q); return t ? x => letters(`${x.n} ${x.s} ${x.g}`).includes(t) : null; };
   const exportX = async () => {
     const wb = new ExcelJS.Workbook(), head = (ws, cols) => { const h = ws.addRow(cols); h.font = { bold: true }; h.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0E7FF' } }; }); ws.views = [{ state: 'frozen', ySplit: 1 }]; };
@@ -6272,7 +6359,7 @@ document.addEventListener('click', e => {
       return `<div class="lb"><div class="co">BAYAN MEDICAL · ${H(l.wh || L('ОМБОР', 'СКЛАД', 'WAREHOUSE'))}</div>${qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true })}<div class="z">${H([l.zone, l.rack].filter(Boolean).join(' · '))}</div><div class="s">${H(l.shelf || l.zone || '')}</div><div class="id">BAYAN-LOC:${H(id)}</div></div>`; };
     printWin(L('Жой ёрлиқлари', 'Этикетки мест', 'Place labels'), ids.map(lab).join(''), '@page{size:A5 portrait;margin:8mm}body{margin:0}.lb{page-break-after:always;text-align:center;padding:6mm 4mm;border:1px dashed #999;border-radius:6mm;height:178mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm}.lb svg{width:95mm;height:95mm}.co{font-weight:700;letter-spacing:.08em;color:#281274;font-size:15px}.z{font-size:26px;font-weight:700;color:#281274}.s{font-size:44px;font-weight:900;color:#281274}.id{font:13px monospace;color:#555}');
   };
-  const actName = x => ({ place: '📍 ' + L('Жойланди', 'Размещён', 'Put away'), move: '↔ ' + L('Кўчирилди', 'Перемещён', 'Moved'), back: '↩ ' + L('Лабораториядан қайтди', 'Вернулся из лаборатории', 'Back from the lab'), take: '📦 ' + L('Қутидан олинди', 'Взят из короба', 'Taken from a box'), fix: '✓ ' + L('Ҳал қилинди', 'Решено', 'Resolved') })[x.act] || `${ST[x.st]?.[0] || ''} ${ST[x.st]?.[1] || x.act}`;
+  const actName = x => ({ place: '📍 ' + L('Жойланди', 'Размещён', 'Put away'), move: '↔ ' + L('Кўчирилди', 'Перемещён', 'Moved'), back: '↩ ' + L('Лабораториядан қайтди', 'Вернулся из лаборатории', 'Back from the lab'), take: '📦 ' + L('Қутидан олинди', 'Взят из короба', 'Taken from a box'), fix: '✓ ' + L('Ҳал қилинди', 'Решено', 'Resolved'), cert: '📄 ' + L('Сертификат юкланди', 'Загружен сертификат', 'Certificate uploaded') })[x.act] || `${ST[x.st]?.[0] || ''} ${ST[x.st]?.[1] || x.act}`;
 
   // A medicine+series card: its numbers on every place, and its own QR label (BAYAN-MED:<gtin>:<series>) for a pallet.
   const openMed = (g, sr) => { const r = ownOf(g); med = { g: r ? r[0] : g, s: serNorm(sr) }; view = null; where = null; tab = tab === 'locs' || tab === 'staff' ? 'rep' : tab; draw(); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
@@ -6292,14 +6379,14 @@ document.addEventListener('click', e => {
   const tile = (cls, n, t, d) => `<button type="button" class="wht ${cls}"${d ? ` data-v='${H(JSON.stringify(d))}'` : ''}><b>${n}</b><span>${H(t)}</span></button>`;
   const tilesOf = (g, d) => tile('c0', g.ok, L(`омборда${g.boxes ? ` (${g.boxes} қути)` : ''}`, `на складе${g.boxes ? ` (${g.boxes} кор.)` : ''}`, `in stock${g.boxes ? ` (${g.boxes} boxes)` : ''}`), { ...d, st: 'ok' })
     + (g.c1 != null ? tile('c1', g.c1, L('1С қолдиғи', 'остаток 1С', '1C balance'), null) : '')
-    + tile('c3', g.lab + g.used, L('намуна', 'образцы', 'samples'), { ...d, st: 'lab' }) + tile('c4', g.brak, L('брак', 'брак', 'defect'), { ...d, st: 'brak' })
+    + tile('c3', g.lab + g.used, L('отбор (ОКК)', 'отбор (ОКК)', 'отбор (QC)'), { ...d, st: 'lab' }) + tile('c4', g.brak, L('брак', 'брак', 'defect'), { ...d, st: 'brak' })
     + tile('c6', g.exp, L('муддати ўтган', 'просрочено', 'expired'), { ...d, st: 'exp' }) + tile('c5', g.bad, L('муаммоли', 'проблемные', 'problem'), { ...d, st: 'bad' });
   const listHtml = () => {
     const d = view, f = x => (!d.loc || x.loc === d.loc) && (!d.id || `${strip0(x.g)}|${serKey(x.s)}` === d.id) && (d.st === 'lab' ? ['lab', 'used'].includes(x.st) : x.st === d.st) && (!fil() || fil()(x));
     const l = [...recs.values()].filter(f).sort((a, b) => b.t - a.t), MAX = 300;
     const acts = x => !can('fix') ? '' : x.st === 'lab' ? `<button type="button" data-fx="ok" data-k="${H(x.k)}">↩ ${H(L('Қайтди', 'Вернулся', 'Returned'))}</button><button type="button" data-fx="used" data-k="${H(x.k)}">🧫 ${H(L('Сарфланди', 'Израсходован', 'Used up'))}</button>`
       : ['brak', 'exp', 'bad'].includes(x.st) ? `<button type="button" data-fx="ok" data-k="${H(x.k)}">✓ ${H(L('Ҳал қилинди', 'Решено', 'Resolved'))}</button><button type="button" data-fx="out" data-k="${H(x.k)}">🗑 ${H(L('Ҳисобдан чиқариш', 'Списать', 'Write off'))}</button>` : '';
-    return `<div class="whbar"><button type="button" class="copy" data-back>← ${H(L('Ортга', 'Назад', 'Back'))}</button><b>${ST[d.st][0]} ${H(d.st === 'lab' ? L('Намуналар', 'Образцы', 'Samples') : ST[d.st][1])} · ${l.length}</b><small>${H([d.name, d.loc && locName(d.loc)].filter(Boolean).join(' · '))}</small></div>`
+    return `<div class="whbar"><button type="button" class="copy" data-back>← ${H(L('Ортга', 'Назад', 'Back'))}</button><b>${ST[d.st][0]} ${H(d.st === 'lab' ? L('Отбор (ОКК)', 'Отбор (ОКК)', 'Отбор (QC)') : ST[d.st][1])} · ${l.length}</b><small>${H([d.name, d.loc && locName(d.loc)].filter(Boolean).join(' · '))}</small></div>`
       + (l.length ? `<div class="chkrows whrows">${l.slice(0, MAX).map(x => `<div><code>${H(show(x.k))}</code><span>${x.b ? `📦 ${x.q}` : '▦'} · ${H(x.n)}${x.s ? ` · ${H(x.s)}` : ''}${x.st !== d.st ? ` · ${ST[x.st][0]} ${H(ST[x.st][1])}` : ''}</span><span>📍 ${H(locName(x.loc))}${x.r ? ` · ${H(x.r)}` : ''}${x.a ? ` · № ${H(x.a)}` : ''}${x.no ? ` · ${H(x.no)}` : ''}</span><small>${H(x.by || '')} · ${H(fmt(x.t))}</small><span class="wha"><button type="button" data-wk="${H(x.k)}">🔍</button>${acts(x)}</span></div>`).join('')}</div>${l.length > MAX ? `<p class="s">${H(L(`Яна ${l.length - MAX} та — тўлиқ рўйхат Excel’да.`, `Ещё ${l.length - MAX} — полный список в Excel.`, `${l.length - MAX} more — the full list is in Excel.`))}</p>` : ''}`
         : `<p class="s">${H(L('Ҳозирча йўқ.', 'Пока нет.', 'None yet.'))}</p>`);
   };
@@ -6336,14 +6423,14 @@ document.addEventListener('click', e => {
     return s;
   };
   const reportHtml = () => {
-    const G = groups(fil()), T = k => G.reduce((t, g) => t + (k === 'lab' ? g.lab + g.used : g[k]), 0);
+    const W2 = new Set(warnings().map(w => w.id)), G = groups(fil()), T = k => G.reduce((t, g) => t + (k === 'lab' ? g.lab + g.used : g[k]), 0);
     const exQ = G.filter(g => g.ex).reduce((t, g) => t + g.ok, 0);
     let s = `<div class="whf"><input type="search" name="q" value="${H(q)}" placeholder="${H(L('Дори, серия ёки GTIN бўйича саралаш', 'Фильтр: препарат, серия или GTIN', 'Filter: medicine, series or GTIN'))}"><label class="copy whfile">📎 ${H(L('1С файлини бириктириш', 'Прикрепить файл 1С', 'Attach the 1C file'))}<input type="file" name="onec" accept=".xls,.xlsx,.csv" hidden></label><button type="button" class="copy" data-xl>⬇ Excel</button><button type="button" class="copy" data-print>🖨 ${H(L('Чоп этиш', 'Печать', 'Print'))}</button><button type="button" class="copy" data-rel>↻</button></div>`;
     if (onec) s += `<p class="s">📎 1С: <b>${H(onec.title || onec.file)}</b> · ${onec.rows.length} ${H(L('қатор', 'строк', 'rows'))} · ${H(onec.at)}${onec.by ? ` · ${H(onec.by)}` : ''}</p>`;
-    s += `<div class="whts big">${tile('c0', T('ok'), L('омборда', 'на складе', 'in stock'), { st: 'ok' })}${onec ? tile('c1', onec.rows.reduce((t, r) => t + r.q, 0), L('1С қолдиғи', 'остаток 1С', '1C balance'), null) : ''}${tile('c3', T('lab'), L('намуна', 'образцы', 'samples'), { st: 'lab' })}${tile('c4', T('brak'), L('брак', 'брак', 'defect'), { st: 'brak' })}${tile('c6', T('exp') + exQ, L('муддати ўтган', 'просрочено', 'expired'), { st: 'exp' })}${tile('c5', T('bad'), L('муаммоли', 'проблемные', 'problem'), { st: 'bad' })}${tile('c2', T('out'), L('ҳисобдан чиқарилган', 'списано', 'written off'), { st: 'out' })}</div>`;
-    s += G.length ? `<div class="whtbl"><table><tr><th>${H(L('Дори · серия', 'Препарат · серия', 'Medicine · series'))}</th><th>${H(L('Яроқлилик', 'Срок', 'Expiry'))}</th><th>${H(L('Омборда', 'Склад', 'Stock'))}</th><th>${H(L('Намуна', 'Обр.', 'Smpl'))}</th><th>${H(L('Брак', 'Брак', 'Def.'))}</th><th>${H(L('Муддати ўтган', 'Проср.', 'Exp.'))}</th><th>${H(L('Муаммоли', 'Пробл.', 'Probl.'))}</th>${onec ? `<th>1С</th><th>${H(L('Фарқ', 'Разн.', 'Diff'))}</th>` : ''}</tr>`
+    s += `<div class="whts big">${tile('c0', T('ok'), L('омборда', 'на складе', 'in stock'), { st: 'ok' })}${onec ? tile('c1', onec.rows.reduce((t, r) => t + r.q, 0), L('1С қолдиғи', 'остаток 1С', '1C balance'), null) : ''}${tile('c3', T('lab'), L('отбор (ОКК)', 'отбор (ОКК)', 'отбор (QC)'), { st: 'lab' })}${tile('c4', T('brak'), L('брак', 'брак', 'defect'), { st: 'brak' })}${tile('c6', T('exp') + exQ, L('муддати ўтган', 'просрочено', 'expired'), { st: 'exp' })}${tile('c5', T('bad'), L('муаммоли', 'проблемные', 'problem'), { st: 'bad' })}${tile('c2', T('out'), L('ҳисобдан чиқарилган', 'списано', 'written off'), { st: 'out' })}</div>`;
+    s += G.length ? `<div class="whtbl"><table><tr><th>${H(L('Дори · серия', 'Препарат · серия', 'Medicine · series'))}</th><th>${H(L('Яроқлилик', 'Срок', 'Expiry'))}</th><th>${H(L('Омборда', 'Склад', 'Stock'))}</th><th>${H(L('Намуна', 'Обр.', 'Smpl'))}</th><th>${H(L('Брак', 'Брак', 'Def.'))}</th><th>${H(L('Муддати ўтган', 'Проср.', 'Exp.'))}</th><th>${H(L('Муаммоли', 'Пробл.', 'Probl.'))}</th>${onec ? `<th>1С</th><th>${H(L('Фарқ', 'Разн.', 'Diff'))}</th>` : ''}${aslS ? `<th>${H(L('Сотилган', 'Продано', 'Sold'))}</th>` : ''}<th>📄</th></tr>`
       + G.map(g => { const id = `${strip0(g.g)}|${serKey(g.s)}`, d = { id, name: `${g.n} · ${g.s}` }, c = (k, v) => v ? `<button type="button" class="whn" data-v='${H(JSON.stringify({ ...d, st: k }))}'>${v}</button>` : '<span class="z">0</span>', df = g.c1 == null ? null : g.ok - g.c1;
-        return `<tr><td><button type="button" class="whn" data-med='${H(JSON.stringify([g.g, g.s]))}'>${H(g.n || g.g)}</button> <small>· ${H(g.s || '—')}</small></td><td>${expTag(g)}</td><td>${c('ok', g.ok)}</td><td>${c('lab', g.lab + g.used)}</td><td>${c('brak', g.brak)}</td><td>${c('exp', g.exp)}</td><td>${c('bad', g.bad)}</td>${onec ? `<td>${g.c1 ?? '—'}</td><td class="${df ? 'er' : 'okk'}">${df == null ? '—' : df ? (df > 0 ? '+' : '') + df : '✓'}</td>` : ''}</tr>`; }).join('') + `</table></div>`
+        return `<tr><td><button type="button" class="whn" data-med='${H(JSON.stringify([g.g, g.s]))}'>${H(g.n || g.g)}</button> <small>· ${H(g.s || '—')}</small></td><td>${expTag(g)}</td><td>${c('ok', g.ok)}</td><td>${c('lab', g.lab + g.used)}</td><td>${c('brak', g.brak)}</td><td>${c('exp', g.exp)}</td><td>${c('bad', g.bad)}</td>${onec ? `<td>${g.c1 ?? '—'}</td><td class="${df ? 'er' : 'okk'}">${df == null ? '—' : df ? (df > 0 ? '+' : '') + df : '✓'}</td>` : ''}${aslS ? `<td>${g.sold ?? '—'}</td>` : ''}<td>${(k => !k ? '<span class="z">—</span>' : `<span class="${W2.has(id) ? 'er' : 'okk'}" title="№ ${H(k.c.no || '')}">${k.c.qty}${W2.has(id) ? ' ⚠' : ' ✓'}</span>`)(certCheck(g))}</td></tr>`; }).join('') + `</table></div>`
       : `<p class="s">${H(L('Омбор рўйхатида ҳали код йўқ. «📍 Жойлаш» режимида кодларни ўқитинг.', 'В реестре склада пока нет кодов. Сканируйте их в режиме «📍 Размещение».', 'The register is empty. Scan codes in «📍 Put away» mode.'))}</p>`;
     if (onec) { const G2 = groups(), miss = onec.rows.filter(r => r.q > 0 && !G2.some(g => (oneOf(g) || []).includes(r)) && (!q || letters(`${r.n} ${r.s}`).includes(letters(q))));
       if (miss.length) s += `<h4 class="whh">📎 ${H(L('1С’да бор, сканда йўқ', 'Есть в 1С, нет в скане', 'In 1C, not scanned'))} · ${miss.length}</h4><div class="whtbl"><table>${miss.slice(0, 200).map(r => `<tr><td>${H(r.n)}</td><td>${H(r.s)}</td><td>${H(r.e)}</td><td>${r.q}</td></tr>`).join('')}</table></div>`; }
@@ -6369,6 +6456,25 @@ document.addEventListener('click', e => {
       + (ul.map(([id, u]) => { const v = staff.c[id], lock = !ADM() && v === 'lead';
         return `<label><b>${H(u.name || '—')}</b> <small>${H(u.email || '')}</small>${v ? ` <small class="whp">${perm(v)}</small>` : ''}<select data-role="${H(id)}"${lock ? ' disabled' : ''}><option value="">—</option>${Object.entries(ROLES).filter(([r]) => ADM() || r !== 'lead' || v === 'lead').map(([r, t]) => `<option value="${r}"${v === r ? ' selected' : ''}>${H(t)}</option>`).join('')}</select></label>`; }).join('') || `<p class="s">${H(L('Ҳали рўйхатдан ўтган ходим йўқ.', 'Зарегистрированных сотрудников пока нет.', 'No staff have registered yet.'))}</p>`) + `</div></div>`;
   };
+  const certHtml = W => {
+    let s = W.length ? `<div class="whws">${W.map(w => `<div class="${w.c}">⚠ ${H(w.t)}</div>`).join('')}</div>` : Object.keys(certs).length ? `<p class="whok">✓ ${H(L('Сертификатлар бўйича фарқ йўқ.', 'По сертификатам расхождений нет.', 'No differences against the certificates.'))}</p>` : '';
+    if (aslSt === 'no') s += `<p class="s">${H(L('Asl Belgisi маълумоти (маркировкаланган ва сотилган сони) фақат админ ва у рухсат берганларга кўринади; бошқаларда текширув омбор рўйхати бўйича.', 'Данные Asl Belgisi (маркировано и продано) видны только админу и тем, кому он разрешил; у остальных проверка по реестру склада.', 'Asl Belgisi data is only for the admin and the people he allowed; others check against the register.'))}</p>`;
+    else if (aslSt === 'err') s += `<p class="er">${H(L('Asl Belgisi маълумотини олиб бўлмади.', 'Не удалось получить данные Asl Belgisi.', 'Could not get the Asl Belgisi data.'))}</p>`;
+    if (can('cert')) s += `<div class="bt"><label class="go whfile">📄 ${H(L('Сертификат юклаш (PDF)', 'Загрузить сертификат (PDF)', 'Upload a certificate (PDF)'))}<input type="file" name="cert" accept=".pdf,application/pdf" hidden></label></div>`;
+    if (certForm) { const f = certForm;
+      s += `<form class="chkup whcertf"><p class="s w">${H(f.busy || L('Сайт PDF’дан ўқиганини текширинг, керак бўлса тузатинг ва «Сақлаш»ни босинг.', 'Проверьте, что сайт прочитал из PDF, исправьте при необходимости и нажмите «Сохранить».', 'Check what the site read from the PDF, correct it if needed and press «Save».'))}</p>`
+        + `<label class="w"><span>💊 ${H(L('Дори (базадан)', 'Препарат (из базы)', 'Medicine (from the base)'))}${f.name ? ` · PDF: ${H(f.name)}` : ''}</span><input name="prod" list="ibprods" autocomplete="off" value="${H(f.c ? prodLbl(f.c) : '')}"></label>`
+        + `<label><span>${H(L('Серия', 'Серия', 'Series'))}</span><input name="ser" maxlength="40" value="${H(f.s || '')}"></label><label><span>${H(L('Паспорт №', 'Паспорт №', 'Passport no.'))}</span><input name="no" maxlength="30" value="${H(f.no || '')}"></label>`
+        + `<label><span>${H(L('Упаковкалар сони', 'Кол-во упаковок', 'Packs'))}</span><input name="qty" type="number" min="1" value="${H(f.qty || '')}"></label><label><span>${H(L('Яроқли (ой.йил)', 'Годен до (мм.гггг)', 'Expires (mm.yyyy)'))}</span><input name="exp" maxlength="10" placeholder="10.2028" value="${H(f.exp || '')}"></label>`
+        + `<label><span>${H(L('Ишлаб чиқарилган', 'Дата производства', 'Made'))}</span><input name="made" maxlength="10" value="${H(f.made || '')}"></label><label><span>${H(L('Берилган сана', 'Дата выдачи', 'Issued'))}</span><input name="iss" maxlength="10" value="${H(f.iss || '')}"></label>`
+        + `<div class="w bt"><button type="submit" class="go">✓ ${H(L('Сақлаш', 'Сохранить', 'Save'))}</button><button type="button" class="copy" data-certx>✕</button></div></form>`; }
+    const ids = Object.keys(certs).sort((a, b) => certs[b].t - certs[a].t);
+    s += ids.length ? `<div class="whtbl"><table><tr><th>№</th><th>${H(L('Дори · серия', 'Препарат · серия', 'Medicine · series'))}</th><th>${H(L('Яроқли', 'Годен до', 'Expires'))}</th><th>${H(L('Сертификат', 'Сертификат', 'Certificate'))}</th><th>${H(L('Маркировкаланган', 'Маркировано', 'Marked'))}</th><th>${H(L('Отбор (керак / белгиланган)', 'Отбор (нужно / отмечено)', 'Отбор (due / marked)'))}</th><th>${H(L('Сотилган', 'Продано', 'Sold'))}</th><th>${H(L('Яна сотиш мумкин', 'Можно ещё продать', 'Still sellable'))}</th><th></th></tr>`
+      + ids.map(id => { const c = certs[id], gid = `${strip0(c.g)}|${serKey(c.s)}`, g = groups(x => `${strip0(x.g)}|${serKey(x.s)}` === gid)[0], smp = g ? g.lab + g.used : 0, need = g?.mk != null ? g.mk - c.qty : null, bad = W.some(w => w.id === gid);
+        return `<tr class="${bad ? 'bad' : ''}"><td>${H(c.no || '')}</td><td><button type="button" class="whn" data-med='${H(JSON.stringify([c.g, c.s]))}'>${H(c.n || c.g)}</button> <small>· ${H(c.s)}</small></td><td>${H(c.exp || '')}</td><td><b>${c.qty}</b></td><td>${g?.mk ?? '—'}</td><td>${need == null ? `— / ${smp}` : `<span class="${need === smp ? 'okk' : 'er'}">${need} / ${smp}</span>`}</td><td>${g?.sold ?? '—'}</td><td>${g?.sold != null ? `<span class="${c.qty - g.sold < 0 ? 'er' : ''}">${c.qty - g.sold}</span>` : '—'}</td><td>${c.f ? `<button type="button" class="copy" data-pdf="${H(id)}">📄 PDF</button>` : ''}${can('cert') ? `<button type="button" class="copy" data-certdel="${H(id)}">🗑</button>` : ''}</td></tr>`; }).join('') + `</table></div>`
+      : `<p class="s">${H(L('Ҳали сертификат юкланмаган.', 'Сертификатов пока нет.', 'No certificates yet.'))}</p>`;
+    return s;
+  };
   const loadStaff = async () => {
     staffErr = '';
     try { const [u, c] = await Promise.all([db('users'), db('whUsers')]); staff = { u: u || {}, c: c || {} }; }
@@ -6381,7 +6487,9 @@ document.addEventListener('click', e => {
     if (!open) return;
     const T = (id, t) => `<button type="button" data-tab="${id}" class="${tab === id ? 'on' : ''}">${t}</button>`;
     let h = `<div class="invh"><b>🏬 ${H(L('Омбор', 'Склад', 'Warehouse'))} <small class="invtr">${H(L('кодлар, жойлар, намуна, брак', 'коды, места, образцы, брак', 'codes, places, samples, defects'))}</small></b><span>${role || ADM() ? H(ADM() ? L('Админ', 'Админ', 'Admin') : ROLES[role]) : ''}</span></div>`;
-    h += `<div class="atabs chkt">${T('scan', '📷 ' + H(L('Скан', 'Скан', 'Scan')))}${T('rep', '📊 ' + H(L('Омбор ҳисоботи', 'Отчёт склада', 'Warehouse report')))}${T('locs', '📍 ' + H(L('Жойлар', 'Места', 'Places')))}${lead() ? T('staff', '👷 ' + H(L('Ходимлар', 'Сотрудники', 'Staff'))) : ''}</div>`;
+    h += `<div class="atabs chkt">${T('scan', '📷 ' + H(L('Скан', 'Скан', 'Scan')))}${T('rep', '📊 ' + H(L('Омбор ҳисоботи', 'Отчёт склада', 'Warehouse report')))}${T('locs', '📍 ' + H(L('Жойлар', 'Места', 'Places')))}${T('cert', '📄 ' + H(L('Сертификатлар', 'Сертификаты', 'Certificates')))}${lead() ? T('staff', '👷 ' + H(L('Ходимлар', 'Сотрудники', 'Staff'))) : ''}</div>`;
+    const W = loading ? [] : warnings(); btn.dataset.w = W.length || '';
+    if (W.length && tab !== 'cert') h += `<button type="button" class="whwarn" data-tab="cert">⚠ ${H(L(`Фарқ бор: ${W.length} та огоҳлантириш`, `Есть разница: ${W.length} предупр.`, `Differences: ${W.length} warnings`))} — ${H(W[0].t)}${W.length > 1 ? ' …' : ''}</button>`;
     if (err) h += `<p class="er">${H(err)}</p>`;
     if (loading) h += `<p class="s">${H(L('Юкланмоқда…', 'Загрузка…', 'Loading…'))}</p>`;
     else if (view) h += listHtml();
@@ -6390,6 +6498,7 @@ document.addEventListener('click', e => {
     else if (tab === 'rep') h += reportHtml();
     else if (tab === 'locs') h += locsHtml();
     else if (tab === 'staff') h += staffHtml();
+    else if (tab === 'cert') h += certHtml(W);
     const ae = document.activeElement, keep = ae && box.contains(ae) && ['c', 'q', 'act', 'note'].includes(ae.name) ? ae.name : '', pos = keep && ae.selectionStart;
     const lf = box.querySelector('.whlf'), lv = lf && Object.fromEntries(['wh', 'zone', 'rack', 'shelf'].map(n => [n, lf[n].value]));
     const pa = box.querySelector('.whpaste'), pv = pa && { o: pa.open, v: pa.querySelector('textarea').value };
@@ -6413,18 +6522,21 @@ document.addEventListener('click', e => {
     const x = recs.get(k); if (!x) return;
     const why = st === 'out' ? prompt(L('Ҳисобдан чиқариш сабаби ёки акт рақами:', 'Причина списания или номер акта:', 'Reason or act number for the write-off:'), x.a || '') : '';
     if (why === null) return;
-    try { await put(k, { ...x, st, ...(st === 'out' ? { no: why } : {}) }, st === 'ok' ? (x.st === 'lab' ? 'back' : 'fix') : st); }
+    try { await put(k, { ...x, st, ...(x.st === 'lab' && st === 'ok' && x.from ? { loc: x.from } : {}), ...(st === 'out' ? { no: why } : {}) }, st === 'ok' ? (x.st === 'lab' ? 'back' : 'fix') : st); }
     catch { alert(L('Сақлаб бўлмади.', 'Не удалось сохранить.', 'Could not save.')); }
     draw();
   };
   box.addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.tab) { tab = t.dataset.tab; view = null; where = null; med = null; if (tab === 'rep') { log = null; draw(); return loadLog(); } if (tab === 'staff') { staff = null; draw(); return loadStaff(); } return draw(); }
-    if (t.dataset.mode) { mode = t.dataset.mode; sessionStorage.setItem('bayan-wh-mode', mode); res = null; ask = null; where = null; if (!['lab', 'brak', 'exp', 'bad'].includes(mode)) fromBox = null; form = { act: '', why: '', note: '' }; draw(); return focusIn(); }
+    if (t.dataset.tab) { tab = t.dataset.tab; view = null; where = null; med = null; if (tab === 'cert') loadAsl(); if (tab === 'rep') { log = null; draw(); return loadLog(); } if (tab === 'staff') { staff = null; draw(); return loadStaff(); } return draw(); }
+    if (t.dataset.mode) { mode = t.dataset.mode; sessionStorage.setItem('bayan-wh-mode', mode); res = null; ask = null; where = null; if (!['lab', 'brak', 'exp', 'bad'].includes(mode)) fromBox = null; form = { act: '', why: mode === 'lab' ? WHY.lab[0] : '', note: '' }; draw(); return focusIn(); }
     if (t.dataset.v) { view = JSON.parse(t.dataset.v); where = null; return draw(); }
     if (t.matches('[data-back]')) { if (view || where) { view = null; where = null; } else med = null; return draw(); }
     if (t.dataset.med) { const [g, sr] = JSON.parse(t.dataset.med); return openMed(g, sr); }
     if (t.matches('[data-prmed]')) return printMed();
+    if (t.matches('[data-certx]')) { certForm = null; return draw(); }
+    if (t.dataset.pdf) { const c = certs[t.dataset.pdf]; if (c?.f) { const w = window.open('', '_blank'); return openFile(c.f, w); } return; }
+    if (t.dataset.certdel) { const c = certs[t.dataset.certdel]; if (!c || !confirm(L(`«${c.n} · ${c.s}» сертификати ўчирилсинми?`, `Удалить сертификат «${c.n} · ${c.s}»?`, `Delete the certificate «${c.n} · ${c.s}»?`))) return; try { await db(`wh/certs/${t.dataset.certdel}`, 'DELETE'); delete certs[t.dataset.certdel]; } catch { alert(L('Ўчириб бўлмади.', 'Не удалось удалить.', 'Could not delete.')); } return draw(); }
     if (t.dataset.wk) { view = null; tab = 'scan'; return showWhere(t.dataset.wk); }
     if (t.dataset.fx) return fixRec(t.dataset.k, t.dataset.fx);
     if (t.dataset.why) { form.why = form.why === t.dataset.why ? '' : t.dataset.why; return draw(); }
@@ -6441,7 +6553,7 @@ document.addEventListener('click', e => {
       if (!ks.length) return alert(L('Рўйхатда код топилмади.', 'В списке нет кодов.', 'No codes in the list.'));
       if (!confirm(L(`${ks.length} та код «${ST[mode][1]}» деб белгилансинми?`, `Отметить ${ks.length} кодов как «${ST[mode][1]}»?`, `Mark ${ks.length} codes as «${ST[mode][1]}»?`))) return;
       busy = true; let ok = 0, bad = 0;
-      for (const k of ks) { try { const old = recs.get(k), i = await resolve(k); if (!i || old?.st === mode) { bad++; continue; } await put(k, { ...(old || {}), ...i, st: mode, loc: old?.loc || loc || '', r: form.why, a: form.act, no: form.note }, mode); ok++; } catch { bad++; } }
+      for (const k of ks) { try { const old = recs.get(k), i = await resolve(k); if (!i || old?.st === mode) { bad++; continue; } await put(k, { ...(old || {}), ...i, st: mode, loc: mode === 'lab' ? 'OKK' : old?.loc || loc || '', from: mode === 'lab' ? old?.loc || loc || '' : '', r: form.why, a: form.act, no: form.note }, mode); ok++; } catch { bad++; } }
       busy = false; ta.value = ''; res = R(ok ? 'warn' : 'err', `${ST[mode][0]} ${ST[mode][1]}: ${ok} ${L('та белгиланди', 'отмечено', 'marked')}`, bad ? L(`${bad} та ўтказиб юборилди (дори аниқланмади ёки аллақачон белгиланган)`, `${bad} пропущено (препарат не определён или уже отмечен)`, `${bad} skipped (medicine unknown or already marked)`) : ''); return draw();
     }
     if (t.matches('[data-xl]')) { if (log == null) await loadLog(); return exportX(); }
@@ -6456,6 +6568,11 @@ document.addEventListener('click', e => {
   });
   box.addEventListener('change', async e => {
     const el = e.target;
+    if (el.name === 'cert' && el.files[0]) {
+      const f = el.files[0]; certForm = { busy: L('PDF ўқилмоқда…', 'Чтение PDF…', 'Reading the PDF…'), file: f, name: f.name }; draw();
+      let txt = ''; try { txt = await pdfText(await f.arrayBuffer()); } catch {}
+      certForm = { ...parseCert(txt, f.name), file: f, name: f.name }; draw(); return;
+    }
     if (el.name === 'onec' && el.files[0]) {
       try { const o = await readOneC(el.files[0]); onec = o; draw(); try { await db('wh/onec', 'PUT', o); } catch { alert(L('Файл ўқилди, лекин умумий базага сақланмади: у фақат шу браузерда кўринади.', 'Файл прочитан, но не сохранён в общей базе: он виден только в этом браузере.', 'Read, but not saved to the shared base: only this browser sees it.')); } }
       catch (x) { alert(x.message || L('Файлни ўқиб бўлмади.', 'Не удалось прочитать файл.', 'Could not read the file.')); }
@@ -6482,6 +6599,20 @@ document.addEventListener('click', e => {
       if (!r) return alert(L('Дорини рўйхатдан танланг.', 'Выберите препарат из списка.', 'Pick the medicine from the list.'));
       cur = { g: r[0], n: catName(r), s: serNorm(f.ser.value), q: +f.qty.value || BOXCAP[r[0]] || 0 };
       sessionStorage.setItem('bayan-wh-cur', JSON.stringify(cur)); res = R('ok', `💊 ${cur.n}`, `${cur.s ? L('серия', 'серия', 'series') + ' ' + cur.s : ''}${cur.q ? ` · 📦 ${cur.q}` : ''}`); draw(); return focusIn();
+    }
+    if (f.matches('.whcertf')) {
+      const c = prodOf(f.prod.value), qn = +f.qty.value, sr = serNorm(f.ser.value);
+      if (!c) return alert(L('Дорини рўйхатдан танланг.', 'Выберите препарат из списка.', 'Pick the medicine from the list.'));
+      if (!sr || !qn) return alert(L('Серия ва упаковкалар сонини киритинг.', 'Укажите серию и количество упаковок.', 'Enter the series and the pack count.'));
+      const b = f.querySelector('[type=submit]'); b.disabled = true; b.textContent = '…';
+      try {
+        await myUid();
+        const fl = certForm?.file ? await saveFile(certForm.file) : null, id = `${strip0(c[0])}-${serKey(sr)}-${Date.now().toString(36)}`.replace(/[^A-Za-z0-9_-]/g, '');
+        const v = { no: f.no.value.trim().slice(0, 30), g: c[0], n: catName(c).slice(0, 120), s: sr, qty: qn, exp: f.exp.value.trim().slice(0, 10), made: f.made.value.trim().slice(0, 10), iss: f.iss.value.trim().slice(0, 12), ...(fl ? { f: fl } : {}), by: me().slice(0, 80) || '—', uid, t: { '.sv': 'timestamp' } };
+        const r = await db(`wh/certs/${id}`, 'PUT', v); certs[id] = { ...v, t: +r?.t || Date.now() }; certForm = null;
+        db('wh/log', 'POST', { act: 'cert', st: 'ok', g: v.g, n: v.n, s: v.s, q: v.qty, r: `№ ${v.no}`, by: v.by, uid, t: { '.sv': 'timestamp' } }).catch(() => {});
+      } catch (x) { alert(x.message && !/^db /.test(x.message) ? x.message : L('Сақлаб бўлмади. Firebase қоидаларини текширинг.', 'Не удалось сохранить. Проверьте правила Firebase.', 'Could not save. Check the Firebase rules.')); }
+      return draw();
     }
     if (f.matches('.whlf')) {
       const sh = f.shelf.value.split(',').map(x => x.trim()).filter(Boolean), base = { wh: f.wh.value.trim(), zone: f.zone.value.trim(), rack: f.rack.value.trim() };
