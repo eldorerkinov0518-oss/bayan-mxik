@@ -344,6 +344,21 @@ nav small { display: none; }
     ['appl', L('📨 Ариза юборилган', '📨 Заявка отправлена', '📨 Applied'), p => p.status === 'PUBLISHED' && mxSt(p) === 'applied'],
     ['ru', L('РУ тугаяпти', 'РУ истекает', 'RC expiring'), p => { const d = daysTo(p.ruTo); return d !== null && d < 90; }],
     ['other', L('Нашр қилинмаган', 'Не опубликованы', 'Not published'), p => p.status !== 'PUBLISHED']];
+  // Excel-like column filters, one engine for every table (Alex, 2026-12-17: «фильтр қўш», «бошқа жадвалларга ҳам қўш»).
+  // FX[id] = { fil: {column: filter}, T: {column: 'set'|'date'|'num'}, v: (row, column) => value, base: column => rows before
+  // that column's own filter, draw }.
+  const FX = {};
+  const fxOk = (c, r, skip) => Object.entries(c.fil).every(([k, f]) => { if (k === skip) return true; const v = c.v(r, k);
+    if (f.set) return f.set.has(v);
+    if (c.T[k] === 'num') return v !== null && (f.min === '' || f.min == null || v >= +f.min) && (f.max === '' || f.max == null || v <= +f.max);
+    return (!f.from || (v && v >= f.from)) && (!f.to || (v && v <= f.to)); });
+  const fxTh = (id, k) => { const c = FX[id]; if (!c?.T[k]) return ''; const on = !!c.fil[k], t = esc(L('Фильтр', 'Фильтр', 'Filter'));
+    return `<button type="button" class="fbt${on ? ' on' : ''}" data-fk="${k}" data-ft="${id}" title="${t}" aria-label="${t}">${on ? '⏷' : '▾'}</button>`; };
+  // the «clear filters (n)» chip after a table's chips
+  const fxClr = (id, after) => { const c = FX[id], n = Object.keys(c.fil).length, cid = id + 'Fclr';
+    const b = $(cid) || Object.assign(document.createElement('button'), { id: cid, type: 'button', className: 'chip' });
+    if (!b.isConnected) { after.after(b); b.addEventListener('click', () => { Object.keys(c.fil).forEach(k => delete c.fil[k]); c.draw(); }); }
+    b.hidden = !n; b.textContent = '✕ ' + L(`Фильтрларни тозалаш (${n})`, `Сбросить фильтры (${n})`, `Clear filters (${n})`); };
   const COLS = [['gtin', 'GTIN'], ['name', L('Маҳсулот номи', 'Наименование', 'Product name')], ['ruNo', L('РУ рақами', 'Номер РУ', 'RC number')], ['ruTo', L('РУ муддати', 'Срок РУ', 'RC valid until')],
     ['mx', CODE], ['status', L('Ҳолати', 'Статус', 'Status')], ['updatedAt', L('Янгиланган', 'Обновлено', 'Updated')]];
   const nameOf = p => (UI === 'uz' ? p.uz || p.ru : p.ru || p.uz) || '';
@@ -391,8 +406,12 @@ nav small { display: none; }
       + (t ? `<p>${esc(t.name || '')}</p><p class="mut">${L('Манба: Тасниф (асосий сайтдаги текширув).', 'Источник: Тасниф (проверка на основном сайте).', 'Source: Tasnif (the check on the main site).')} ${esc(inv)}</p>` + (mxDiff(p) ? `<p><b style="color:#b91c1c">⚠ ${L('Ҳисоб-фактураларда бошқа код ёзилган, текшириб кўринг.', 'В счетах-фактурах указан другой код, проверьте.', 'The invoices carry another code, please check.')}</b></p>` : '')
         : `<p class="mut">${L('Манба: корхона ҳисоб-фактуралари.', 'Источник: счета-фактуры компании.', 'Source: the company’s invoices.')} ${esc(inv)}${i.other?.length ? ' ' + esc(L(`Аввал ишлатилган бошқа кодлар: ${i.other.join(', ')}.`, `Ранее использовались другие коды: ${i.other.join(', ')}.`, `Other codes used earlier: ${i.other.join(', ')}.`)) : ''}</p>` + (s === 'no' ? `<p><b style="color:#9a3412">⚠ ${L('Тасниф’да бу штрих-кодга код боғланмаган.', 'В Тасниф код к этому штрихкоду не привязан.', 'Tasnif has no code for this barcode.')}</b></p>` : '')) + '</div>'; };
   const val = (p, k) => k === 'name' ? nameOf(p).toLowerCase() : k === 'mx' ? (mxCode(p) || ' ' + (mxOf(p) || '')) : k === 'ruTo' || k === 'updatedAt' ? (p[k] ? +new Date(p[k]) || 0 : 0) : p[k] ?? '';
+  const MXL = { code: L('код бор', 'код есть', 'has a code'), applied: L('ариза юборилган', 'заявка отправлена', 'applied'), none: L('олинмаган', 'не получен', 'none yet'), unk: L('текширилмаган', 'не проверен', 'not checked') };
+  FX.p = { fil: {}, T: { gtin: 'set', name: 'set', ruNo: 'set', ruTo: 'date', mx: 'set', status: 'set', updatedAt: 'date' },
+    v: (p, k) => k === 'name' ? nameOf(p) || '—' : k === 'mx' ? MXL[mxSt(p)] || '' : k === 'status' ? (ST[p.status] || [p.status || ''])[0] : k === 'ruTo' || k === 'updatedAt' ? String(p[k] || '').slice(0, 10) : String(p[k] || '—'),
+    base: k => data.products.filter(p => FILTERS.find(x => x[0] === filter)[2](p) && fxOk(FX.p, p, k)), draw: () => draw() };
   const rows = () => { const f = FILTERS.find(x => x[0] === filter)[2], q = $('q').value.trim().toLowerCase();
-    return data.products.filter(p => f(p) && (!q || [p.gtin, p.ru, p.uz, p.ruNo, p.atc, mxCode(p)].some(v => String(v || '').toLowerCase().includes(q))))
+    return data.products.filter(p => f(p) && fxOk(FX.p, p) && (!q || [p.gtin, p.ru, p.uz, p.ruNo, p.atc, mxCode(p)].some(v => String(v || '').toLowerCase().includes(q))))
       .sort((a, b) => { const x = val(a, sort[0]), y = val(b, sort[0]); return (x < y ? -1 : x > y ? 1 : 0) * sort[1]; }); };
   const draw = () => {
     const P = data.products, n = k => P.filter(FILTERS.find(x => x[0] === k)[2]).length;
@@ -404,7 +423,8 @@ nav small { display: none; }
       ['other', '', n('other'), L('Модерацияда, қоралама ва бошқалар', 'На модерации, черновики и прочие', 'In moderation, drafts and others')]]
       .map(([k, c, v, t], i) => `<button type="button" class="k ${c}${k === filter && (k !== 'all' || !i) ? ' on' : ''}" data-f="${k}" aria-pressed="${k === filter && (k !== 'all' || !i)}"><b>${v}</b><span>${t}</span></button>`).join('');
     $('chips').innerHTML = FILTERS.map(([k, t]) => `<button type="button" class="chip${k === filter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
-    $('th').innerHTML = '<tr>' + COLS.map(([k, t]) => `<th data-k="${k}">${esc(t)}${sort[0] === k ? (sort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+    $('th').innerHTML = '<tr>' + COLS.map(([k, t]) => `<th data-k="${k}">${esc(t)}${sort[0] === k ? (sort[1] > 0 ? ' ▲' : ' ▼') : ''}${fxTh('p', k)}</th>`).join('') + '</tr>';
+    fxClr('p', $('chips'));
     const R = rows();
     $('tb').innerHTML = R.slice(0, 1500).map(p => { const st = ST[p.status] || [p.status || '', 'gy'];
       return `<tr data-g="${esc(p.gtin)}"><td class="mono">${esc(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${an(altOf(p))}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
@@ -431,7 +451,7 @@ nav small { display: none; }
   $('q').addEventListener('input', draw);
   const pick = e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); } };
   $('kp').addEventListener('click', pick); $('chips').addEventListener('click', pick);
-  $('th').addEventListener('click', e => { const k = e.target.closest('th')?.dataset.k; if (k) { sort = [k, sort[0] === k ? -sort[1] : 1]; draw(); } });
+  $('th').addEventListener('click', e => { if (e.target.closest('[data-fk]')) return; const k = e.target.closest('th')?.dataset.k; if (k) { sort = [k, sort[0] === k ? -sort[1] : 1]; draw(); } });
 
   // One product: everything Asl Belgisi keeps in its card.
   const dlg = $('dlg');
@@ -756,8 +776,12 @@ nav small { display: none; }
   const DCOLS = [['date', L('Сана', 'Дата', 'Date')], ['type', L('Ҳужжат тури', 'Тип документа', 'Document type')], ['no', L('Рақами', 'Номер', 'Number')], ['what', L('Мазмуни', 'Содержание', 'Contents')],
     ['n', L('Сони', 'Кол-во', 'Quantity')], ['total', L('Суммаси, сўм', 'Сумма, сум', 'Amount, UZS')], ['status', L('Ҳолати', 'Статус', 'Status')]];
   const dVal = (d, k) => k === 'date' ? String(d.date || '') : k === 'type' ? (DT[d.type] || [d.type])[0] : k === 'what' ? dWhat(d).toLowerCase() : k === 'status' ? d.status || '' : k === 'no' ? String(d.s?.no || '') : +(d.s?.[k]) || 0;
+  FX.d = { fil: {}, T: { date: 'date', type: 'set', no: 'set', what: 'set', n: 'num', total: 'num', status: 'set' },
+    v: (d, k) => k === 'date' ? String(d.date || '').slice(0, 10) : k === 'type' ? (DT[d.type] || [d.type || ''])[0] : k === 'what' ? dParts(d)[0] || '—'
+      : k === 'status' ? (DS[d.status] || [d.status || ''])[0] : k === 'no' ? String(d.s?.no || '—') : d.s?.[k] == null || d.s[k] === '' ? null : +d.s[k],
+    base: k => (docs?.docs || []).filter(d => DF.find(x => x[0] === dFilter)[2](d) && fxOk(FX.d, d, k)), draw: () => dDraw() };
   const dRows = () => { const f = DF.find(x => x[0] === dFilter)[2], q = $('dq').value.trim().toLowerCase();
-    return (docs?.docs || []).filter(d => f(d) && (!q || [d.s?.no, dWhat(d), d.s?.series, d.s?.buyerTin, (DT[d.type] || [])[0], d.id].some(v => String(v || '').toLowerCase().includes(q))))
+    return (docs?.docs || []).filter(d => f(d) && fxOk(FX.d, d) && (!q || [d.s?.no, dWhat(d), d.s?.series, d.s?.buyerTin, (DT[d.type] || [])[0], d.id].some(v => String(v || '').toLowerCase().includes(q))))
       .sort((a, b) => { const x = dVal(a, dSort[0]), y = dVal(b, dSort[0]); return (x < y ? -1 : x > y ? 1 : 0) * dSort[1]; }); };
   const since = v => v ? dmy(v) : '';
   const dDraw = () => {
@@ -769,7 +793,8 @@ nav small { display: none; }
       ['o', '', L('Кодлар буюртмалари', 'Заказы кодов', 'Code orders')], ['err', n('err') ? 'bad' : '', L('Хатолик ёки огоҳлантириш билан', 'С ошибкой или предупреждением', 'With an error or a warning')]]
       .map(([k, c, t]) => `<button type="button" class="k ${c}${k === dFilter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === dFilter}"><b>${n(k)}</b><span>${t}</span></button>`).join('');
     $('dChips').innerHTML = DF.map(([k, t]) => `<button type="button" class="chip${k === dFilter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
-    $('dTh').innerHTML = '<tr>' + DCOLS.map(([k, t]) => `<th data-k="${k}"${k === 'n' || k === 'total' ? ' class="r"' : ''}>${esc(t)}${dSort[0] === k ? (dSort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+    $('dTh').innerHTML = '<tr>' + DCOLS.map(([k, t]) => `<th data-k="${k}"${k === 'n' || k === 'total' ? ' class="r"' : ''}>${esc(t)}${dSort[0] === k ? (dSort[1] > 0 ? ' ▲' : ' ▼') : ''}${fxTh('d', k)}</th>`).join('') + '</tr>';
+    fxClr('d', $('dChips'));
     const R = dRows();
     $('dTb').innerHTML = R.slice(0, 1500).map(d => { const st = DS[d.status] || [d.status || '', 'gy'], s = d.s || {};
       const [who, what] = dParts(d), dt = dmyhm(d.date).split(' ');
@@ -1043,7 +1068,7 @@ nav small { display: none; }
   $('dq').addEventListener('input', dDraw);
   const dPick = e => { const b = e.target.closest('[data-f]'); if (b) { dFilter = b.dataset.f; dDraw(); } };
   $('dKp').addEventListener('click', dPick); $('dChips').addEventListener('click', dPick);
-  $('dTh').addEventListener('click', e => { const k = e.target.closest('th')?.dataset.k; if (k) { dSort = [k, dSort[0] === k ? -dSort[1] : 1]; dDraw(); } });
+  $('dTh').addEventListener('click', e => { if (e.target.closest('[data-fk]')) return; const k = e.target.closest('th')?.dataset.k; if (k) { dSort = [k, dSort[0] === k ? -dSort[1] : 1]; dDraw(); } });
   $('dTb').addEventListener('click', e => { const id = e.target.closest('tr')?.dataset.d; if (id) openDoc(id); });
   // Inside the dialog: a code goes to the Codes tab, a medicine to its card, a document row to the document.
   $('dBody').addEventListener('click', e => {
@@ -1093,18 +1118,16 @@ nav small { display: none; }
   // (medicine, batch) or a range (numbers, dates). Several columns combine; «✕ Фильтрларни тозалаш» clears them.
   const sFil = {}, SFT = { name: 'set', series: 'set', made: 'date', exp: 'date', last: 'date', marked: 'num', sold: 'num', left: 'num', buyers: 'num' };
   const sFv = (r, k) => k === 'name' ? (sName(r) || '—') : k === 'series' ? String(r.series || '') : k === 'left' ? left(r) : SFT[k] === 'num' ? +r[k] || 0 : String(r[k] || '').slice(0, 10);
-  const sFok = (r, skip) => Object.entries(sFil).every(([k, f]) => { if (k === skip) return true; const v = sFv(r, k);
-    if (f.set) return f.set.has(v);
-    if (SFT[k] === 'num') return v !== null && (f.min === '' || f.min == null || v >= +f.min) && (f.max === '' || f.max == null || v <= +f.max);
-    return (!f.from || (v && v >= f.from)) && (!f.to || (v && v <= f.to)); });
+  FX.s = { fil: sFil, T: SFT, v: sFv, base: k => (ser?.series || []).filter(r => SF.find(x => x[0] === sFilter)[2](r) && fxOk(FX.s, r, k)), draw: () => sDraw() };
+  const sFok = (r, skip) => fxOk(FX.s, r, skip);
   let fpop = null;
   const fpClose = () => { fpop?.remove(); fpop = null; };
-  const fpOpen = (k, th) => {
-    fpClose(); const t = SFT[k], f = sFil[k] || {}, base = (ser?.series || []).filter(r => SF.find(x => x[0] === sFilter)[2](r) && sFok(r, k));
-    fpop = document.createElement('div'); fpop.className = 'fpop'; fpop.dataset.k = k;
+  const fpOpen = (k, th, id = 's') => {
+    fpClose(); const c = FX[id], t = c.T[k], f = c.fil[k] || {}, base = c.base(k);
+    fpop = document.createElement('div'); fpop.className = 'fpop'; fpop.dataset.k = k; fpop.dataset.t = id;
     if (t === 'set') {
-      const cnt = new Map(); base.forEach(r => { const v = sFv(r, k); cnt.set(v, (cnt.get(v) || 0) + 1); });
-      const vals = [...cnt.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      const cnt = new Map(); base.forEach(r => { const v = c.v(r, k); cnt.set(v, (cnt.get(v) || 0) + 1); });
+      const vals = [...cnt.keys()].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
       fpop.innerHTML = `<input type="search" class="fq" placeholder="${esc(L('Қидириш…', 'Поиск…', 'Search…'))}"><label class="fa"><input type="checkbox" data-all checked> <b>${L('Ҳаммасини белгилаш', 'Выделить все', 'Select all')}</b></label><div class="fl">`
         + vals.map(v => `<label><input type="checkbox" value="${esc(v)}"${!f.set || f.set.has(v) ? ' checked' : ''}> <span>${esc(v)}</span><i>${cnt.get(v)}</i></label>`).join('') + '</div>';
     } else {
@@ -1118,15 +1141,18 @@ nav small { display: none; }
     fpop.querySelector('input')?.focus();
   };
   const fpApply = () => {
-    const k = fpop.dataset.k, t = SFT[k];
-    if (t === 'set') { const all = [...fpop.querySelectorAll('.fl input')], on = all.filter(i => i.checked).map(i => i.value); if (on.length === all.length) delete sFil[k]; else sFil[k] = { set: new Set(on) }; }
-    else { const a = fpop.querySelector('[name=a]').value, b = fpop.querySelector('[name=b]').value; if (!a && !b) delete sFil[k]; else sFil[k] = t === 'num' ? { min: a, max: b } : { from: a, to: b }; }
-    fpClose(); sDraw();
+    const k = fpop.dataset.k, c = FX[fpop.dataset.t], t = c.T[k], F = c.fil;
+    if (t === 'set') { const all = [...fpop.querySelectorAll('.fl input')], on = all.filter(i => i.checked).map(i => i.value); if (on.length === all.length) delete F[k]; else F[k] = { set: new Set(on) }; }
+    else { const a = fpop.querySelector('[name=a]').value, b = fpop.querySelector('[name=b]').value; if (!a && !b) delete F[k]; else F[k] = t === 'num' ? { min: a, max: b } : { from: a, to: b }; }
+    fpClose(); c.draw();
   };
+  // a filter button in any table head opens its popover (a second press closes it); the head's own click (sorting) does not run
+  document.addEventListener('click', e => { const fb = e.target.closest('[data-fk][data-ft]'); if (!fb) return; e.stopPropagation();
+    if (fpop?.dataset.k === fb.dataset.fk && fpop?.dataset.t === fb.dataset.ft) fpClose(); else fpOpen(fb.dataset.fk, fb.closest('th'), fb.dataset.ft); }, true);
   document.addEventListener('click', e => {
     if (!fpop) return; if (!fpop.contains(e.target) && !e.target.closest('[data-fk]')) return fpClose();
     if (e.target.closest('[data-fo]')) return fpApply();
-    if (e.target.closest('[data-fx]')) { delete sFil[fpop.dataset.k]; fpClose(); return sDraw(); }
+    if (e.target.closest('[data-fx]')) { const c = FX[fpop.dataset.t]; delete c.fil[fpop.dataset.k]; fpClose(); return c.draw(); }
     const q = e.target.closest('[data-q]'); if (q) { const a = fpop.querySelector('[name=a]'), b = fpop.querySelector('[name=b]'); a.value = q.dataset.q === 'pos' ? 1 : q.dataset.q === 'zero' ? 0 : ''; b.value = q.dataset.q === 'neg' ? -1 : q.dataset.q === 'zero' ? 0 : ''; return; }
     if (e.target.matches('[data-all]')) fpop.querySelectorAll('.fl label:not([hidden]) input').forEach(i => { i.checked = e.target.checked; });
   });
@@ -1151,10 +1177,8 @@ nav small { display: none; }
       ['exp', S.some(SF[3][2]) ? 'warn' : '', S.filter(SF[3][2]).length, L('Қолдиғи бор, муддати 6 ойдан кам', 'Есть остаток, срок менее 6 месяцев', 'With a remainder, under 6 months left')]]
       .map(([k, c, v, t], i) => `<button type="button" class="k ${c}${k === sFilter && (k !== 'all' || !i) ? ' on' : ''}" data-f="${k}" aria-pressed="${k === sFilter && (k !== 'all' || !i)}"><b>${esc(num(v))}</b><span>${t}</span></button>`).join('');
     $('sChips').innerHTML = SF.map(([k, t]) => `<button type="button" class="chip${k === sFilter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
-    $('sTh').innerHTML = '<tr>' + SCOLS.map(([k, t]) => `<th data-k="${k}"${['marked', 'sold', 'left', 'buyers'].includes(k) ? ' class="r"' : ''}>${esc(t)}${sSort[0] === k ? (sSort[1] > 0 ? ' ▲' : ' ▼') : ''}<button type="button" class="fbt${sFil[k] ? ' on' : ''}" data-fk="${k}" title="${esc(L('Фильтр', 'Фильтр', 'Filter'))}" aria-label="${esc(L('Фильтр', 'Фильтр', 'Filter'))}">${sFil[k] ? '⏷' : '▾'}</button></th>`).join('') + '</tr>';
-    const nf = Object.keys(sFil).length, fc = $('sFclr') || Object.assign(document.createElement('button'), { id: 'sFclr', type: 'button', className: 'chip' });
-    if (!fc.isConnected) { $('sChips').after(fc); fc.addEventListener('click', () => { Object.keys(sFil).forEach(k => delete sFil[k]); sDraw(); }); }
-    fc.hidden = !nf; fc.textContent = '✕ ' + L(`Фильтрларни тозалаш (${nf})`, `Сбросить фильтры (${nf})`, `Clear filters (${nf})`);
+    $('sTh').innerHTML = '<tr>' + SCOLS.map(([k, t]) => `<th data-k="${k}"${['marked', 'sold', 'left', 'buyers'].includes(k) ? ' class="r"' : ''}>${esc(t)}${sSort[0] === k ? (sSort[1] > 0 ? ' ▲' : ' ▼') : ''}${fxTh('s', k)}</th>`).join('') + '</tr>';
+    fxClr('s', $('sChips'));
     const R = sRows();
     $('sTb').innerHTML = R.slice(0, 1500).map(r => { const l = left(r);
       return `<tr data-s="${esc(r.gtin + '|' + r.series)}"><td class="wh" title="${esc([sName(r), sAlt(r)].filter(Boolean).join('\n'))}">${sName(r) ? `<b>${esc(sName(r))}</b>${an(sAlt(r))}` : `<span class="mut">${L('дори аниқланмади', 'препарат не определён', 'medicine not identified')}</span>`}${r.gtin && sName(r) ? `<i> · </i><span>GTIN ${esc(r.gtin)}</span>` : ''}</td><td class="nm">${esc(r.series)}</td><td class="dt"><span>${esc(dmy(r.made))}</span></td><td class="dt"><span>${expCell(r)}</span></td><td class="r">${r.marked ? esc(num(r.marked)) : '<span class="mut">—</span>'}</td><td class="r">${esc(num(r.sold))}</td><td class="r">${l === null ? '<span class="mut">—</span>' : l < 0 ? `<span class="b rd">${esc(num(l))}</span>` : `<b>${esc(num(l))}</b>`}</td><td class="r">${esc(num(r.buyers))}</td><td class="dt"><span>${esc(dmy(r.last))}</span></td></tr>`; }).join('')
@@ -1197,7 +1221,7 @@ nav small { display: none; }
   $('sq').addEventListener('input', sDraw);
   const sPick = e => { const b = e.target.closest('[data-f]'); if (b) { sFilter = b.dataset.f; sDraw(); } };
   $('sKp').addEventListener('click', sPick); $('sChips').addEventListener('click', sPick);
-  $('sTh').addEventListener('click', e => { const fb = e.target.closest('[data-fk]'); if (fb) { e.stopPropagation(); return fpop?.dataset.k === fb.dataset.fk ? fpClose() : fpOpen(fb.dataset.fk, fb.closest('th')); }
+  $('sTh').addEventListener('click', e => { if (e.target.closest('[data-fk]')) return;
     const k = e.target.closest('th')?.dataset.k; if (k) { sSort = [k, sSort[0] === k ? -sSort[1] : 1]; sDraw(); } });
   $('sTb').addEventListener('click', e => { const k = e.target.closest('tr')?.dataset.s; if (k) openSer(k); });
   document.addEventListener('click', e => { const g = e.target.closest('[data-gs]'); if (g) openSer(g.dataset.gs); });
