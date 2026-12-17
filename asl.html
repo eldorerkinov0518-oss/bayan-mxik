@@ -105,6 +105,8 @@ td.r, td.nm, td.dt, .k b { font-variant-numeric: tabular-nums; }
 td.dt, td.nm, td.ty { white-space: nowrap; } td.dt small { color: var(--muted); font-size: inherit; }
 td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } td.wh b { font-weight: 600; } td.wh i { font-style: normal; color: var(--muted); }
 #sTb td.wh { width: 30%; } #sTb td.wh span, #sTb td.wh i { display: none; }
+/* the filter buttons widened every head cell and squeezed the medicine names (Alex, 2026-12-17): heads wrap, the name keeps room */
+@media (min-width: 701px) { #sTh th { white-space: normal; vertical-align: bottom; line-height: 1.3; } #sTh th .fbt { margin-left: 4px; } #sTb td.wh { min-width: 300px; } }
 .tw { border: 1px solid #c5cfe0; border-radius: 10px; }
 .tw > table { font-size: 13.5px; }
 .tw > table th { background: #2a1670; color: #fff; font-weight: 600; font-size: 12.5px; padding: 10px 11px; border-right: 1px solid rgba(255,255,255,.2); }
