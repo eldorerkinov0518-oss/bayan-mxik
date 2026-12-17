@@ -114,6 +114,26 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
 [hidden] { display: none !important; }
 @media (max-width: 900px) { .kp, #kp { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
 nav button i, nav a.tl i { font-style: normal; margin-right: 5px; } nav a.tl { margin-left: auto; }
+nav small { display: none; }
+/* ---- computer: tabs as a bar of tiles with an icon, a name and what is inside (Alex, 2026-12-17) ---- */
+@media (min-width: 701px) {
+  nav { gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 8px max(20px, calc((100% - 1500px) / 2 + 20px)) 0; box-shadow: 0 6px 18px -14px rgba(15, 27, 45, .45); }
+  nav::-webkit-scrollbar { display: none; }
+  nav button, nav a.tl { position: relative; display: grid; grid-template-columns: 38px auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; flex: 0 0 auto;
+    border: 0; border-radius: 12px 12px 0 0; background: transparent; color: var(--text); padding: 8px 18px 11px 10px; transition: background .15s, color .15s; }
+  nav button i, nav a.tl i { grid-row: 1 / 3; margin: 0; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-size: 19px; background: var(--tc, #eef0f7); transition: transform .15s; }
+  nav button span, nav a.tl span { font-weight: 700; font-size: 14.5px; line-height: 1.2; }
+  nav small { display: block; font: 500 11.5px/1.25 var(--font); color: var(--muted); white-space: nowrap; }
+  nav button::after, nav a.tl::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background .15s; }
+  nav button:hover, nav a.tl:hover { background: #f5f3ff; } nav button:hover i, nav a.tl:hover i { transform: translateY(-1px); }
+  nav button.on { background: linear-gradient(180deg, #f3efff, #ebe5ff); color: var(--b1); }
+  nav button.on::after { background: var(--b1); }
+  nav button.on i { box-shadow: 0 4px 12px -4px rgba(42, 22, 112, .45); }
+  nav button[data-t="tP"] { --tc: #fdf0dc; } nav button[data-t="tC"] { --tc: #e0ecff; } nav button[data-t="tS"] { --tc: #dcf5e7; } nav button[data-t="tD"] { --tc: #ffe6e6; }
+  nav a.tl { --tc: #d9f2ea; margin-left: auto; align-self: center; margin-bottom: 6px; border: 1px solid #b7e3d2; border-radius: 12px; background: #f3fbf8; padding: 6px 14px 6px 8px; }
+  nav a.tl:hover { background: #e3f6ef; } nav a.tl small { color: #12824c; }
+}
+@media (min-width: 701px) and (max-width: 1180px) { nav small { display: none; } nav button, nav a.tl { grid-template-columns: 32px auto; column-gap: 8px; padding: 7px 12px 10px 8px; } nav button i, nav a.tl i { grid-row: 1; width: 32px; height: 32px; font-size: 17px; } nav a.tl { padding: 5px 12px 5px 6px; } }
 /* ---- phone: two-row head, tabs at the bottom, cards instead of wide tables, windows over the whole screen ---- */
 @media (max-width: 700px) {
   header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 9px 12px 10px; }
@@ -284,12 +304,14 @@ nav button i, nav a.tl i { font-style: normal; margin-right: 5px; } nav a.tl { m
     ['tabs', 'tP', 'tC', 'tS', 'tD'].forEach(i => { $(i).hidden = true; }); };
 
   // Tabs.
-  const TABS = [['tP', L('📦 Маҳсулотлар', '📦 Товары', '📦 Products')], ['tC', L('🔎 Кодлар', '🔎 Коды', '🔎 Codes')],
-    ['tS', L('📊 Сериялар', '📊 Серии', '📊 Batches')], ['tD', L('📄 Ҳужжатлар', '📄 Документы', '📄 Documents')]];
+  const TABS = [['tP', L('📦 Маҳсулотлар', '📦 Товары', '📦 Products'), L('Тавсифлар, РУ ва МХИК', 'Карточки, РУ и ИКПУ', 'Cards, licences, codes')],
+    ['tC', L('🔎 Кодлар', '🔎 Коды', '🔎 Codes'), L('Код ҳолати ва ҳаракати', 'Статус и движение кода', 'Code status and moves')],
+    ['tS', L('📊 Сериялар', '📊 Серии', '📊 Batches'), L('Қўлланган, сотилган, қолган', 'Нанесено, продано, остаток', 'Applied, sold, left')],
+    ['tD', L('📄 Ҳужжатлар', '📄 Документы', '📄 Documents'), L('Фактуралар ва актлар', 'Счета-фактуры и акты', 'Invoices and acts')]];
   const show = id => { TABS.forEach(([t]) => { $(t).hidden = t !== id; }); if (id === 'tC' && !matchMedia('(pointer: coarse)').matches) setTimeout(() => $('cq').focus(), 0); if (id === 'tS' || id === 'tD') dsLoad(); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id)); try { history.replaceState(null, '', '#' + id.slice(1).toLowerCase()); } catch {} };
-  $('tabs').innerHTML = TABS.map(([t, n]) => { const k = n.indexOf(' '); return `<button type="button" data-t="${t}"><i>${n.slice(0, k)}</i><span>${n.slice(k + 1)}</span></button>`; }).join('')
-    // The warehouse (shelves, samples, defects, certificates) lives on the main site; this tab opens it there (Alex, 2026-12-17).
-    + `<a class="tl" href="./?open=wh"><i>🏬</i><span>${L('Омбор', 'Склад', 'Warehouse')}</span></a>`;
+  $('tabs').innerHTML = TABS.map(([t, n, d]) => { const k = n.indexOf(' '); return `<button type="button" data-t="${t}"><i>${n.slice(0, k)}</i><span>${n.slice(k + 1)}</span><small>${d}</small></button>`; }).join('')
+    // The warehouse (shelves, samples, defects, certificates) lives on the main site; this tab opens it alone in its own window (Alex, 2026-12-17).
+    + `<a class="tl" href="./?only=wh" target="bayan-wh"><i>🏬</i><span>${L('Омбор', 'Склад', 'Warehouse')}</span><small>${L('↗ Янги ойнада', '↗ В новом окне', '↗ In a new window')}</small></a>`;
   $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show(b.dataset.t); if (matchMedia('(max-width: 700px)').matches) scrollTo(0, 0); });   // on a phone a tab opens from its top
 
   // ---- Products ----
