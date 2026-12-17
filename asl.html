@@ -29,11 +29,11 @@ h2 { font-size: 17px; margin: 0 0 2px; }
 .btn.g { background: var(--ok); color: #fff; border-color: var(--ok); }
 .btn.s { padding: 3px 9px; font-size: 12px; }
 .btn[disabled] { opacity: .55; cursor: default; }
-.kp { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 12px 0; }
+.kp { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 12px 0; } #kp { grid-template-columns: repeat(6, 1fr); }
 .k { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
 .k b { display: block; font-size: 22px; }
 .k span { font-size: 12px; color: var(--muted); }
-.k.new { border-color: var(--ok); background: #effaf3; } .k.warn { border-color: #d97706; background: #fff8ec; } .k.bad { border-color: #dc2626; background: #fef2f2; }
+.k.new { border-color: var(--ok); background: #effaf3; } .k.warn { border-color: #d97706; background: #fff8ec; } .k.appl { border-color: #2563eb; background: #eff6ff; } .k.bad { border-color: #dc2626; background: #fef2f2; }
 #q, .q { flex: 1; min-width: 220px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font: 14px var(--font); background: var(--card); color: var(--text); }
 .tw { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-top: 10px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -109,7 +109,7 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
 .mxk { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 10px 14px; margin-top: 12px; } .mxk.no { background: #fff8ec; border-color: #fed7aa; } .mxk.bad { background: #fef2f2; border-color: #fecaca; }
 .mxk .big { font: 700 19px ui-monospace, Consolas, monospace; letter-spacing: .6px; } .mxk .row { gap: 8px; } .mxk p { margin: 4px 0 0; font-size: 13px; }
 [hidden] { display: none !important; }
-@media (max-width: 900px) { .kp { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .kp, #kp { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
 nav button i { font-style: normal; margin-right: 5px; }
 /* ---- phone: two-row head, tabs at the bottom, cards instead of wide tables, windows over the whole screen ---- */
 @media (max-width: 700px) {
@@ -295,7 +295,8 @@ nav button i { font-style: normal; margin-right: 5px; }
   const ST = { PUBLISHED: [L('нашр қилинган', 'опубликован', 'published'), 'gr'], MODERATION: [L('модерацияда', 'на модерации', 'in moderation'), 'bl'], ON_MODERATION: [L('модерацияда', 'на модерации', 'in moderation'), 'bl'],
     DRAFT: [L('қоралама', 'черновик', 'draft'), 'gy'], BLOCKED: [L('блокланган', 'заблокирован', 'blocked'), 'rd'], DEACTIVATED: [L('фаолсизлантирилган', 'деактивирован', 'deactivated'), 'gy'] };
   const FILTERS = [['all', L('Ҳаммаси', 'Все', 'All'), () => true], ['new', L('🆕 Янги', '🆕 Новые', '🆕 New'), isNew],
-    ['nomx', L(`${CODE} йўқ`, `Нет ${CODE}`, `No ${CODE}`), p => p.status === 'PUBLISHED' && mxOf(p) === 'no'],
+    ['nomx', L(`${CODE} олинмаган`, `${CODE} не получен`, `No ${CODE}`), p => p.status === 'PUBLISHED' && mxSt(p) === 'none'],
+    ['appl', L('📨 Ариза юборилган', '📨 Заявка отправлена', '📨 Applied'), p => p.status === 'PUBLISHED' && mxSt(p) === 'applied'],
     ['ru', L('РУ тугаяпти', 'РУ истекает', 'RC expiring'), p => { const d = daysTo(p.ruTo); return d !== null && d < 90; }],
     ['other', L('Нашр қилинмаган', 'Не опубликованы', 'Not published'), p => p.status !== 'PUBLISHED']];
   const COLS = [['gtin', 'GTIN'], ['name', L('Маҳсулот номи', 'Наименование', 'Product name')], ['ruNo', L('РУ рақами', 'Номер РУ', 'RC number')], ['ruTo', L('РУ муддати', 'Срок РУ', 'RC valid until')],
@@ -310,28 +311,37 @@ nav button i { font-style: normal; margin-right: 5px; }
   // The code itself: the Tasnif answer the main site saved in this browser, else the code in the company's own latest invoices (mxik.json from the server).
   const mxInv = p => mxi[p.gtin] || mxi['0' + g13(p.gtin)] || null;
   const mxTas = p => { if (mxOf(p) !== 'yes') return null; const a = mxt.get(g13(p.gtin)) || [], i = mxInv(p); return a.find(x => i && x.code === i.code) || a[0] || null; };
-  // Applications to Tasnif sent from the MXIK ariza program: mxikApps/<barcode> in the shared database.
+  // Applications sent to Tasnif (mxikApps/<barcode> in the shared database; the MXIK ariza program records each one it sends).
   const appOf = p => apps[g13(p.gtin)] || null;
   const appDay = a => a && a.sentAt ? dmy(a.sentAt) : '';
-  const mxCode = p => mxTas(p)?.code || mxInv(p)?.code || appOf(p)?.code || '';
+  // The MXIK state follows Tasnif (Alex, 2026-12-17): a code Tasnif shows for the barcode (or the code Tasnif gave to the
+  // application) = 'code'; no code on Tasnif but an application was sent = 'applied'; no code and no application = 'none'.
+  // A code that only the company's invoices carry does not count as obtained when Tasnif answers «no».
+  const mxSt = p => { const s = mxOf(p), a = appOf(p);
+    if (mxTas(p) || a?.code) return 'code';
+    if (s === 'no') return a?.sentAt ? 'applied' : 'none';
+    return mxInv(p) ? 'code' : a?.sentAt ? 'applied' : 'unk'; };
+  const mxCode = p => mxTas(p)?.code || appOf(p)?.code || (mxOf(p) !== 'no' && mxInv(p)?.code) || '';
   const mxDiff = p => { const t = mxTas(p), i = mxInv(p); return !!(t && i && t.code !== i.code); };
   const INV = L('ҲФ', 'СФ', 'inv.');
-  const mxCell = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p), a = appOf(p);
-    if (!t && !i && a?.sentAt) return a.code
-      ? `<span class="mono mxc">${esc(a.code)}</span> <span class="b gr" title="${esc(L('Ариза орқали олинган код', 'Код получен по заявке', 'Code obtained by application'))}">${L('ариза', 'заявка', 'appl.')}</span>`
-      : `<span class="b bl" title="${esc(L('MXIK ariza дастуридан юборилган, жавоб кутилмоқда', 'Отправлена программой MXIK ariza, ждём ответа', 'Sent from the MXIK ariza program, awaiting the answer'))}">📨 ${L('ариза', 'заявка', 'applied')} ${esc(appDay(a))}</span>`;
+  const invHint = p => { const i = mxInv(p); return i ? ` <span class="b gy" title="${esc(L(`Корхона ҳисоб-фактураларида ${i.code} коди ишлатилган, лекин Тасниф’да бу штрих-кодга код боғланмаган`, `В счетах-фактурах компании указан код ${i.code}, но в Тасниф к этому штрихкоду код не привязан`, `The company’s invoices use ${i.code}, but Tasnif has no code for this barcode`))}">${INV}: ${esc(i.code)}</span>` : ''; };
+  const mxCell = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p), a = appOf(p), st = mxSt(p);
     if (t) return `<span class="mono mxc" title="${esc(t.name || '')}">${esc(t.code)}</span>` + (mxDiff(p) ? ` <span class="b rd" title="${esc(L(`Ҳисоб-фактураларда бошқа код ёзилган: ${i.code}`, `В счетах-фактурах указан другой код: ${i.code}`, `The invoices carry another code: ${i.code}`))}">≠ ${INV}</span>` : '');
-    if (i) return `<span class="mono mxc inv">${esc(i.code)}</span> <span class="b ${s === 'no' ? 'or' : 'bl'}" title="${esc(L('Код корхона ҳисоб-фактураларидан олинди', 'Код взят из счетов-фактур компании', 'The code comes from the company’s invoices') + (s === 'no' ? L('; Тасниф’да бу штрих-кодга боғланмаган', '; в Тасниф не привязан к этому штрихкоду', '; Tasnif has no code for this barcode') : ''))}">${INV}</span>`;
-    return s === 'yes' ? `<span class="b gr">${L('бор', 'есть', 'yes')}</span>` : s === 'no' ? `<span class="b or">${L('олинмаган', 'нет', 'none')}</span>` : `<span class="b gy">${L('текширилмаган', 'не проверен', 'not checked')}</span>`; };
+    if (a?.code) return `<span class="mono mxc">${esc(a.code)}</span> <span class="b gr" title="${esc(L('Код ариза бўйича Тасниф’дан олинган', 'Код получен в Тасниф по заявке', 'Tasnif gave the code on the application'))}">${L('ариза', 'заявка', 'appl.')}</span>`;
+    if (st === 'applied') return `<span class="b bl" title="${esc(L('Тасниф’га ариза юборилган, код ҳали берилмаган', 'Заявка в Тасниф отправлена, код ещё не присвоен', 'Applied to Tasnif, no code yet'))}">📨 ${L('ариза юборилган', 'заявка отправлена', 'applied')}${a.sentAt ? ' ' + esc(appDay(a)) : ''}</span>` + (s === 'no' ? invHint(p) : '');
+    if (st === 'none') return `<span class="b or">${L(`${CODE} олинмаган`, `${CODE} не получен`, 'none yet')}</span>` + invHint(p);
+    if (i) return `<span class="mono mxc inv">${esc(i.code)}</span> <span class="b bl" title="${esc(L('Код корхона ҳисоб-фактураларидан олинди', 'Код взят из счетов-фактур компании', 'The code comes from the company’s invoices'))}">${INV}</span>`;
+    return s === 'yes' ? `<span class="b gr">${L('бор', 'есть', 'yes')}</span>` : `<span class="b gy">${L('текширилмаган', 'не проверен', 'not checked')}</span>`; };
   // The same for the product card: the code in large type with a copy button, where it came from, and a warning when the invoices carry another one.
   const appLine = p => { const a = appOf(p); if (!a?.sentAt) return '';
     return `<div class="mxk"><b>📨 ${L('Тасниф’га ариза юборилган', 'Заявка в Тасниф отправлена', 'Application sent to Tasnif')}: ${esc(dmyhm(a.sentAt))}</b><p class="mut">${a.code
       ? esc(L(`Олинган код: ${a.code}`, `Полученный код: ${a.code}`, `Code received: ${a.code}`))
-      : L('Жавоб кутилмоқда. Ариза MXIK ariza дастуридан юборилган.', 'Ждём ответа. Заявка отправлена программой MXIK ariza.', 'Awaiting the answer. Sent from the MXIK ariza program.')}</p></div>`; };
+      : L('Тасниф ҳали код бермаган, жавоб кутилмоқда. Код берилгач, шу ерда кўринади.', 'Тасниф ещё не присвоил код, ждём ответа. Когда код будет присвоен, он появится здесь.', 'Tasnif has not given a code yet. It will show here once given.')}</p></div>`; };
   const mxCard = p => appLine(p) + mxCard0(p);
   const mxCard0 = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p), code = mxCode(p);
     const inv = i ? L(`Ҳисоб-фактураларда: ${i.code} (охиргиси ${dmy(i.date)}, ${num(i.n)} та қатор)`, `В счетах-фактурах: ${i.code} (последний ${dmy(i.date)}, строк: ${num(i.n)})`, `In the invoices: ${i.code} (latest ${dmy(i.date)}, ${num(i.n)} lines)`) : '';
-    if (!code) return `<div class="mxk no"><b>${CODE}: ${s === 'no' ? L('олинмаган', 'не получен', 'none yet') : L('текширилмаган', 'не проверен', 'not checked')}</b><p class="mut">${s === 'no' ? L('Тасниф’да бу штрих-кодга код боғланмаган ва ҳисоб-фактураларда ҳам учрамади.', 'В Тасниф к этому штрихкоду код не привязан, в счетах-фактурах он тоже не встречался.', 'Tasnif has no code for this barcode and the invoices carry none either.') : L('Бу маҳсулот шу браузерда асосий сайтда текширилмаган ва ҳисоб-фактураларда учрамади. Пастдаги тугма орқали текширинг.', 'Этот товар не проверялся на основном сайте в этом браузере и не встречался в счетах-фактурах. Проверьте кнопкой ниже.', 'This product was not checked on the main site in this browser and the invoices carry no code. Use the button below.')}</p></div>`;
+    if (!code && mxSt(p) === 'applied') return i ? `<div class="mxk no"><p class="mut">${esc(inv)} ${L('Тасниф’да бу штрих-кодга ҳали код боғланмаган.', 'В Тасниф к этому штрихкоду код ещё не привязан.', 'Tasnif has no code for this barcode yet.')}</p></div>` : '';
+    if (!code) return `<div class="mxk no"><b>${CODE}: ${s === 'no' ? L('олинмаган', 'не получен', 'none yet') : L('текширилмаган', 'не проверен', 'not checked')}</b><p class="mut">${s === 'no' ? (i ? esc(inv) + ' ' + L('Лекин Тасниф’да бу штрих-кодга код боғланмаган ва ариза ҳали юборилмаган.', 'Но в Тасниф к этому штрихкоду код не привязан, заявка ещё не отправлена.', 'But Tasnif has no code for this barcode and no application has been sent yet.') : L('Тасниф’да бу штрих-кодга код боғланмаган, ариза ҳали юборилмаган.', 'В Тасниф к этому штрихкоду код не привязан, заявка ещё не отправлена.', 'Tasnif has no code for this barcode and no application has been sent yet.')) : L('Бу маҳсулот шу браузерда асосий сайтда текширилмаган ва ҳисоб-фактураларда учрамади. Пастдаги тугма орқали текширинг.', 'Этот товар не проверялся на основном сайте в этом браузере и не встречался в счетах-фактурах. Проверьте кнопкой ниже.', 'This product was not checked on the main site in this browser and the invoices carry no code. Use the button below.')}</p></div>`;
     return `<div class="mxk${mxDiff(p) ? ' bad' : ''}"><div class="row"><span class="mut">${CODE}</span> <span class="big">${esc(code)}</span> <button type="button" class="btn s" data-cp="${esc(code)}">⧉ ${L('Нусха олиш', 'Копировать', 'Copy')}</button></div>`
       + (t ? `<p>${esc(t.name || '')}</p><p class="mut">${L('Манба: Тасниф (асосий сайтдаги текширув).', 'Источник: Тасниф (проверка на основном сайте).', 'Source: Tasnif (the check on the main site).')} ${esc(inv)}</p>` + (mxDiff(p) ? `<p><b style="color:#b91c1c">⚠ ${L('Ҳисоб-фактураларда бошқа код ёзилган, текшириб кўринг.', 'В счетах-фактурах указан другой код, проверьте.', 'The invoices carry another code, please check.')}</b></p>` : '')
         : `<p class="mut">${L('Манба: корхона ҳисоб-фактуралари.', 'Источник: счета-фактуры компании.', 'Source: the company’s invoices.')} ${esc(inv)}${i.other?.length ? ' ' + esc(L(`Аввал ишлатилган бошқа кодлар: ${i.other.join(', ')}.`, `Ранее использовались другие коды: ${i.other.join(', ')}.`, `Other codes used earlier: ${i.other.join(', ')}.`)) : ''}</p>` + (s === 'no' ? `<p><b style="color:#9a3412">⚠ ${L('Тасниф’да бу штрих-кодга код боғланмаган.', 'В Тасниф код к этому штрихкоду не привязан.', 'Tasnif has no code for this barcode.')}</b></p>` : '')) + '</div>'; };
@@ -344,6 +354,7 @@ nav button i { font-style: normal; margin-right: 5px; }
     $('kp').innerHTML = [['all', '', P.filter(p => p.status === 'PUBLISHED').length, L('Нашр қилинган маҳсулот', 'Опубликовано товаров', 'Published products')],
       ['new', 'new', n('new'), L('🆕 Каталогда йўқ (янги)', '🆕 Нет в каталоге (новые)', '🆕 Not in the catalog (new)')],
       ['nomx', 'warn', n('nomx'), L(`${CODE} олинмаган`, `${CODE} не получен`, `No ${CODE} yet`)],
+      ['appl', 'appl', n('appl'), L('📨 Тасниф’га ариза юборилган', '📨 Заявка в Тасниф отправлена', '📨 Applied to Tasnif')],
       ['ru', 'bad', n('ru'), L('РУ муддати 90 кундан кам', 'РУ истекает менее чем через 90 дней', 'RC expires in under 90 days')],
       ['other', '', n('other'), L('Модерацияда, қоралама ва бошқалар', 'На модерации, черновики и прочие', 'In moderation, drafts and others')]]
       .map(([k, c, v, t]) => `<button type="button" class="k ${c}" data-f="${k}"><b>${v}</b><span>${t}</span></button>`).join('');
@@ -353,9 +364,9 @@ nav button i { font-style: normal; margin-right: 5px; }
     $('tb').innerHTML = R.slice(0, 1500).map(p => { const st = ST[p.status] || [p.status || '', 'gy'];
       return `<tr data-g="${esc(p.gtin)}"><td class="mono">${esc(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${an(altOf(p))}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
       || `<tr><td colspan="${COLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
-    $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устунидаги код Тасниф’дан олинади: саҳифа ўзи текширади, MXIK ariza дастури ва асосий сайт натижалари ҳам қўшилади; «${INV}» белгиси турган код корхона ҳисоб-фактураларидан олинган.`,
-      `Показано: ${R.length}. Код в столбце «${CODE}» берётся из Тасниф: страница проверяет сама, добавляются и результаты программы MXIK ariza и основного сайта; код с пометкой «${INV}» взят из счетов-фактур компании.`,
-      `Shown: ${R.length}. The ${CODE} code comes from Tasnif: the page checks it itself and also takes the results of the MXIK ariza program and the main site; a code marked “${INV}” comes from the company’s invoices.`);
+    $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устуни Тасниф’га мос: Тасниф’да код бўлса код, ариза юборилган бўлса «ариза юборилган», акс ҳолда «${CODE} олинмаган». «${INV}» белгиси корхона ҳисоб-фактураларида ишлатилган кодни кўрсатади.`,
+      `Показано: ${R.length}. Столбец «${CODE}» соответствует Тасниф: есть код в Тасниф — код, заявка отправлена — «заявка отправлена», иначе — «${CODE} не получен». Пометка «${INV}» — код из счетов-фактур компании.`,
+      `Shown: ${R.length}. The ${CODE} column follows Tasnif: the code when Tasnif has one, «applied» when an application was sent, otherwise «none yet». “${INV}” marks the code used in the company’s invoices.`);
   };
   const info = () => {
     const parts = [];
@@ -544,8 +555,9 @@ nav button i { font-style: normal; margin-right: 5px; }
     if (!window.XLSX) return alertBox(L('Excel кутубхонасини юклаб бўлмади.', 'Не удалось загрузить библиотеку Excel.', 'The Excel library could not be loaded.'));
     const head = ['GTIN', L('Номи (ўзб.)', 'Название (узб.)', 'Name (uz)'), L('Номи (рус.)', 'Название (рус.)', 'Name (ru)'), L('РУ рақами', 'Номер РУ', 'RC number'), L('РУ берилган', 'РУ выдано', 'RC issued'), L('РУ муддати', 'Срок РУ', 'RC valid until'),
       L('АТХ', 'АТХ', 'ATC'), L('Фаол модда', 'Действующее вещество', 'Active substance'), L('Яроқлилик, ой', 'Срок годности, мес.', 'Shelf life, months'), L('ТИФ ТН', 'ТН ВЭД', 'HS code'), CODE, L(`${CODE} манбаси`, `Источник ${CODE}`, `${CODE} source`), L('Ҳолати', 'Статус', 'Status'), L('Каталогда', 'В каталоге', 'In the catalog'), L('Янгиланган', 'Обновлено', 'Updated')];
-    const mxT = p => mxCode(p) || (mxOf(p) === 'yes' ? L('бор', 'есть', 'yes') : mxOf(p) === 'no' ? L('олинмаган', 'нет', 'none') : '');
-    const mxS = p => mxTas(p) ? L('Тасниф', 'Тасниф', 'Tasnif') + (mxDiff(p) ? L(`; ҳисоб-фактурада ${mxInv(p).code}`, `; в счёте-фактуре ${mxInv(p).code}`, `; invoice has ${mxInv(p).code}`) : '') : mxInv(p) ? L('Ҳисоб-фактура', 'Счёт-фактура', 'Invoice') : '';
+    const mxT = p => mxCode(p) || (mxSt(p) === 'applied' ? L('Ариза юборилган', 'Заявка отправлена', 'Applied') + (appDay(appOf(p)) ? ' ' + appDay(appOf(p)) : '') : mxSt(p) === 'none' ? L(`${CODE} олинмаган`, `${CODE} не получен`, 'none') : mxOf(p) === 'yes' ? L('бор', 'есть', 'yes') : '');
+    const mxS = p => mxTas(p) ? L('Тасниф', 'Тасниф', 'Tasnif') + (mxDiff(p) ? L(`; ҳисоб-фактурада ${mxInv(p).code}`, `; в счёте-фактуре ${mxInv(p).code}`, `; invoice has ${mxInv(p).code}`) : '')
+      : appOf(p)?.code ? L('Тасниф (ариза)', 'Тасниф (заявка)', 'Tasnif (application)') : mxInv(p) ? (mxOf(p) === 'no' ? L(`Тасниф’да йўқ; ҳисоб-фактурада ${mxInv(p).code}`, `В Тасниф нет; в счёте-фактуре ${mxInv(p).code}`, `Not on Tasnif; invoice has ${mxInv(p).code}`) : L('Ҳисоб-фактура', 'Счёт-фактура', 'Invoice')) : mxOf(p) === 'no' ? L('Тасниф', 'Тасниф', 'Tasnif') : '';
     const body = rows().map(p => [p.gtin, p.uz || '', p.ru || '', p.ruNo || '', dmy(p.ruFrom), p.ruTo ? dmy(p.ruTo) : p.ruForever ? L('муддатсиз', 'бессрочно', 'unlimited') : '', p.atc || '', p.subst || '', p.shelf || '', p.tnved || '',
       mxT(p), mxS(p), (ST[p.status] || [p.status])[0], cat.has(g13(p.gtin)) ? L('бор', 'есть', 'yes') : L('йўқ', 'нет', 'no'), dmy(p.updatedAt)]);
     const ws = XLSX.utils.aoa_to_sheet([head, ...body]);
