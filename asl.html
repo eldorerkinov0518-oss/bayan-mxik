@@ -104,6 +104,7 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
 .tg-i { background: #e0e9ff; color: #1e3a8a; } .tg-u { background: #efe6ff; color: #5b21b6; } .tg-a { background: #d9f5f0; color: #0f5f57; } .tg-o { background: #fff0d1; color: #8a4b00; }
 .tw.cl { max-height: max(380px, calc(var(--dh, 0px) - 250px)); } .tw.cl tr.bx td, .tw.cl tr.bx:hover td { background: #e9e4fb; font-weight: 600; border-top: 2px solid #b9aee8; } .tw.cl td.in { padding-left: 26px; } .tw.cl td.e1 { max-width: 230px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } @container (min-width: 1100px) { .tw.cl td.e1 { max-width: none; white-space: normal; overflow: visible; } }
 .tw.cl tr[data-bx]:not(.nop) { cursor: pointer; } .tw.cl tr[data-bx] td.r { white-space: nowrap; } .tw.cl tr.lo td { font-weight: 600; }
+.clg { width: 24px; height: 24px; padding: 0; margin-right: 8px; border: 1px solid rgba(255,255,255,.55); border-radius: 7px; background: rgba(255,255,255,.14); color: #fff; font: 700 18px/1 var(--font); cursor: pointer; vertical-align: middle; } .clg:hover { background: #fff; color: var(--b1); } .clg[aria-expanded=true] { background: #fff; color: var(--b1); }
 .bxt { width: 24px; height: 24px; padding: 0; margin-right: 8px; border: 1px solid #b9aee8; border-radius: 7px; background: #fff; color: var(--b1); font: 700 17px/1 var(--font); cursor: pointer; vertical-align: middle; transition: transform .15s; } .bxt[aria-expanded=true] { transform: rotate(90deg); background: var(--b1); color: #fff; border-color: var(--b1); }
 .tw.cl tr[data-of] td.r { font-weight: 400; color: var(--muted); } .tw.cl tr:not([data-of]) td.in, .tw.cl tr[data-of=L] td.in { padding-left: 11px; } .tw.cl table.st th { position: sticky; top: 0; } .tw.cl td { padding: 4px 11px; }
 .an { display: block; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--muted); } td.wh .an { overflow: hidden; text-overflow: ellipsis; } h3 + .an { margin: -2px 0 4px; }
@@ -806,8 +807,12 @@ nav small { display: none; }
   const CLN = 300, CLB = 2000, CLP = 500, CLALL = 3000;   // plain rows, box rows, packs of one box, rows «open all» may draw
   const clRow = (o, r, n, cls, of) => `<tr${cls ? ` class="${cls}"` : ''}${of === undefined ? '' : ` data-of="${of}"`}><td class="r">${n}</td>${o.cells(r)}</tr>`;
   const clMore = (o, k, n, of) => `<tr data-of="${of}"><td colspan="${o.head.length + 1}" class="mut">${L(`Биринчи ${num(k)} таси кўрсатилди. Ҳаммаси (${num(n)} та) Excel файлида.`, `Показаны первые ${num(k)}. Все (${num(n)}) в файле Excel.`, `The first ${num(k)} are shown. All ${num(n)} are in the Excel file.`)}</td></tr>`;
-  const clBtn = () => { const b = $('dBody').querySelector('[data-cla]'); if (!b || !CL?.G) return; const any = CL.open.size > 0;
-    b.hidden = !any && !CL.all; b.textContent = any ? L('▾ Ҳаммасини йиғиш', '▾ Свернуть все', '▾ Close all') : L('▸ Ҳаммасини очиш', '▸ Развернуть все', '▸ Open all'); };
+  // Two switches do the same: the button over the list and the one in the № head of the table (Alex, 2026-12-17: one button
+  // that folds the groups, like Excel's grouping).
+  const clBtn = () => { if (!CL?.G) return; const any = CL.open.size > 0, t = any ? L('Ҳамма гуруҳларни йиғиш', 'Свернуть все группы', 'Fold all groups') : L('Ҳамма гуруҳларни очиш', 'Развернуть все группы', 'Unfold all groups');
+    $('dBody').querySelectorAll('[data-cla]').forEach(b => { b.hidden = !any && !CL.all;
+      if (b.classList.contains('clg')) { b.textContent = any ? '−' : '+'; b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-expanded', any); }
+      else b.textContent = any ? L('▾ Ҳаммасини йиғиш', '▾ Свернуть все', '▾ Close all') : L('▸ Ҳаммасини очиш', '▸ Развернуть все', '▸ Open all'); }); };
   const clSet = (tr, on) => {
     const o = CL, k = tr.dataset.bx, packs = k === 'L' ? o.loose : o.G[+k]?.packs; if (!packs?.length || on === o.open.has(k)) return;
     const bt = tr.querySelector('.bxt'), tb = tr.parentNode;
@@ -833,7 +838,7 @@ nav small { display: none; }
       + (o.note ? `<p class="mut" style="margin:4px 0 0">${esc(o.note)}</p>` : '')
       + (G ? `<p class="mut clh" style="margin:4px 0 0">${L('Қути қаторидаги › белгисини боссангиз, ичидаги қадоқ кодлари очилади.', 'Нажмите › в строке короба, чтобы открыть коды упаковок внутри.', 'Press › on a box row to open the pack codes inside it.')}${o.all ? '' : ' ' + L('Рўйхат катта, шунинг учун қутилар биттадан очилади.', 'Список большой, поэтому короба открываются по одному.', 'The list is large, so the boxes are opened one at a time.')}</p>` : '')
       + (one ? `<p class="mut clo" style="margin:4px 0 0">${L(`${num(one)} та қадоқ коди донали (транспорт кодисиз): ёнида қайси транспорт кодига (қутига) тегишли экани ёзилган, фақат аниқлаштириш учун. Excel файлида ҳам шу устун бор.`, `Кодов упаковок поштучно (без транспортного кода): ${num(one)}. Рядом указано, к какому транспортному коду (коробу) относится каждый, только для уточнения. В файле Excel есть такой же столбец.`, `${num(one)} pack codes one by one (no transport code): beside each is the transport code (box) it belongs to, for reference only. The Excel file has the same column.`)}</p>` : '')
-      + (o.rows.length ? `<div class="tw cl"><table class="st"><thead><tr><th class="r">№</th>${o.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`
+      + (o.rows.length ? `<div class="tw cl"><table class="st"><thead><tr><th class="r">${G ? '<button type="button" class="clg" data-cla="1"></button>' : ''}№</th>${o.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`
         + (!G && o.rows.length > CLN ? `<p class="mut">${L(`Экранда биринчи ${CLN} таси кўрсатилди. Ҳаммаси (${num(o.rows.length)} та) Excel файлида.`, `На экране первые ${CLN}. Все (${num(o.rows.length)}) в файле Excel.`, `The first ${CLN} are on the screen. All ${num(o.rows.length)} are in the Excel file.`)}</p>` : '')
         + (G && G.length > CLB ? `<p class="mut">${L(`Экранда биринчи ${num(CLB)} та қути кўрсатилди. Ҳаммаси Excel файлида.`, `На экране первые ${num(CLB)} коробов. Все в файле Excel.`, `The first ${num(CLB)} boxes are on the screen. All are in the Excel file.`)}</p>` : '')
         : `<p class="mut">${L('Код топилмади.', 'Коды не найдены.', 'No codes found.')}</p>`);
