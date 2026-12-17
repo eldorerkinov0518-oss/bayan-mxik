@@ -905,7 +905,15 @@ nav button i { font-style: normal; margin-right: 5px; }
     } else {
       const rows = (o.codes || []).map(c => [c.code, (CPK[c.pack] || c.pack || '') + (c.n ? ' · ' + L(`${num(c.n)} та қадоқ`, `упаковок: ${num(c.n)}`, `${num(c.n)} packs`) : ''), cst(c.status)[0], c.parent || '', c.pack && c.pack !== 'UNIT']);
       const by = Object.entries(o.by || {}).map(([p, m]) => `${CPK[p] || p}: ` + Object.entries(m).map(([st, n]) => `${cst(st)[0]} ${num(n)}`).join(', ')).join('; ');
-      clShow(box, { title: L(`Ҳозир корхонада турган кодлар (Asl Belgisi бўйича): ${num(o.count)} та`, `Коды, которые сейчас у компании (по Asl Belgisi): ${num(o.count)}`, `Codes the company holds now (per Asl Belgisi): ${num(o.count)}`),
+      // Counted in packs (Alex, 2026-12-17: «7 333» added 120 box codes to 7 213 pack codes): packs, then how many sit in boxes.
+      const isPk = p => !p || p === 'UNIT';
+      let pk = 0, bx = 0;
+      for (const [p, m] of Object.entries(o.by || {})) { const n = Object.values(m || {}).reduce((s, v) => s + (+v || 0), 0); if (isPk(p)) pk += n; else bx += n; }
+      if (!o.by) for (const c of o.codes || []) { if (isPk(c.pack)) pk++; else bx++; }
+      const inBx = (o.codes || []).filter(c => isPk(c.pack) && c.parent).length;
+      const split = !bx ? '' : o.capped ? L(`, ${num(bx)} та қути`, `, коробов ${num(bx)}`, `, ${num(bx)} boxes`)
+        : L(` (${num(bx)} та қутида ${num(inBx)} та, донали ${num(pk - inBx)} та)`, ` (в ${num(bx)} коробах ${num(inBx)}, поштучно ${num(pk - inBx)})`, ` (${num(inBx)} in ${num(bx)} boxes, ${num(pk - inBx)} loose)`);
+      clShow(box, { title: L(`Ҳозир корхонада турган қадоқлар (Asl Belgisi бўйича): ${num(pk)} та`, `Упаковки, которые сейчас у компании (по Asl Belgisi): ${num(pk)}`, `Packs the company holds now (per Asl Belgisi): ${num(pk)}`) + split,
         note: by + (by ? '. ' : '') + (o.asked ? L(`Қўлланган ${num(o.asked)} та коддан ${num(o.gone)} таси бошқа эгага ўтган. `, `Из ${num(o.asked)} нанесённых кодов ${num(o.gone)} перешли к другому владельцу. `, `Of ${num(o.asked)} codes applied, ${num(o.gone)} have passed to another owner. `) : '') + L(`Рўйхат ${dmyhm(o.at)} ҳолатига.`, `Список по состоянию на ${dmyhm(o.at)}.`, `The list is as of ${dmyhm(o.at)}.`) + cut,
         file: f('qoldiq-kodlar'), head: [L('Код', 'Код', 'Code'), L('Тури', 'Тип', 'Kind'), L('Ҳолати', 'Статус', 'Status'), L('Қайси қутида (транспорт коди)', 'В каком коробе (транспортный код)', 'In box (transport code)')],
         box: c => c[4],
