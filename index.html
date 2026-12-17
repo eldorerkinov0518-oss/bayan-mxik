@@ -6120,6 +6120,15 @@ document.addEventListener('click', e => {
       try { const l = await db(`links/${fk(k)}`); if (l?.gtin) { g ||= l.gtin; s ||= l.ser || ''; qn = +l.qty || 0; } } catch {}
       if (!g) try { const v = await db(`codes/${fk(k)}`); if (typeof v === 'string' && /^\d{8,14}$/.test(v)) g = v; } catch {}
     }
+    // Still no series (or an unknown box): ask Asl Belgisi about this very code, so a scan fills the medicine, the series and the
+    // packs in a box by itself (Alex, 2026-12-17: «скан қилинганда автомат чиқадими»). Only for those allowed to see Asl Belgisi.
+    if ((!s || (bx && (!g || !qn))) && (ADM() || localStorage.getItem('bayan-asl-ok') === '1')) try {
+      const t = await window.userToken?.(), ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+      const rr = await fetch(ASLB + '/asl/codes', { method: 'POST', signal: ac.signal, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ codes: [bx ? '00' + k.slice(1) : show(k)] }) });
+      clearTimeout(to);
+      const c = rr.ok ? (await rr.json()).codes?.[0] : null;
+      if (c && !c.forbidden && c.found !== false) { if (c.gtin && !g) g = strip0(c.gtin); s ||= c.series || ''; if (bx) qn ||= (c.children || []).length || +c.n || 0; }
+    } catch {}
     if (cur && (!g || strip0(g) === strip0(cur.g))) { g ||= cur.g; s ||= cur.s; if (bx) qn ||= +cur.q || 0; }
     const r = g && ownOf(g);
     if (bx && !qn && r) qn = BOXCAP[r[0]] || 0;
