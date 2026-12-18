@@ -59,24 +59,19 @@ tbody tr { cursor: pointer; } tbody tr:hover { background: #f7f9fd; }
 .cpv { cursor: copy; border-radius: 4px; } .cpv:hover { background: #fff3c4; outline: 1px dashed #d4a017; } .cpv.cpd { background: #dcfce7; outline: 1px solid #16a34a; }
 .cpt { position: fixed; z-index: 99; background: #14532d; color: #fff; font-size: 12.5px; padding: 5px 10px; border-radius: 7px; pointer-events: none; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
 .kp.flow .dfold { flex: 1 1 100%; text-align: left; background: #fff; border: 1px solid #d8dee9; border-radius: 8px; padding: 4px 10px; font: 600 12.5px var(--font); color: #334155; cursor: pointer; } .kp.flow .dfold span { color: #64748b; font-weight: 500; margin-left: 4px; } html.nochart .sdns { display: none !important; }
-/* Big tables: the head stays, the rows scroll under it (Alex, 2026-12-18) */
-@media (min-width: 701px) { #tP .tw, #sTw, #tD .tw { max-height: calc(100vh - 96px); } #th, #sTh, #dTh { position: sticky; top: 0; z-index: 4; } #th th, #sTh th, #dTh th { position: static; } }
-@media print { #tP .tw, #sTw, #tD .tw { max-height: none !important; } }
-/* Layout variants of the area above the batches table (Alex, 2026-12-18: «шу кўринишда қотириш керак, тепасини мослаб жойлаштириш керак»). */
+/* Desktop: everything above a big table stays in one compact block and only the table rows scroll, under a fixed head
+   (Alex, 2026-12-18, variant Б: tiles and small charts in one row, filters under them). */
 @media (min-width: 701px) {
-  html.lay-a #tS:not([hidden]), html.lay-b #tS:not([hidden]) { display: flex; flex-direction: column; height: calc(100vh - var(--toph, 140px)); }
-  html.lay-a #tS > *, html.lay-b #tS > * { flex: none; } html.lay-a #sTw, html.lay-b #sTw { flex: 1 1 auto; min-height: 120px; max-height: none; } html.lay-a #sCards:not([hidden]), html.lay-b #sCards:not([hidden]) { flex: 1 1 auto; overflow: auto; }
-  html.lay-a #tS .kp.flow, html.lay-b #tS .kp.flow { margin: 8px 0; } html.lay-a #tS .kp.flow .k, html.lay-b #tS .kp.flow .k { padding: 8px 12px; } html.lay-a #tS .kp.flow .k b, html.lay-b #tS .kp.flow .k b { font-size: 20px; }
-  html.lay-a #tS .sbar, html.lay-b #tS .sbar, html.lay-c #tS .sbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } html.lay-a #tS .sbar > .row, html.lay-b #tS .sbar > .row, html.lay-c #tS .sbar > .row { flex: 1 1 600px; margin: 0; }
-  html.lay-a #tS .sbar .ssw, html.lay-b #tS .sbar .ssw, html.lay-c #tS .sbar .ssw { margin: 0; }
-  /* B: tiles on the left, the two charts small on the right, one row */
-  html.lay-b #tS .kp.flow { flex-wrap: nowrap; align-items: stretch; } html.lay-b #tS .kp.flow .k { flex: 1 1 120px; } html.lay-b #tS .kp.flow .dfold { display: none; }
-  html.lay-b #tS .kp.flow .sdns { flex: 0 0 auto; display: flex; gap: 8px; } html.lay-b #tS .dnc { grid-template-columns: 64px auto; padding: 6px 10px; gap: 2px 10px; } html.lay-b #tS .dnc svg { width: 64px; height: 64px; } html.lay-b #tS .dnc h5 { font-size: 11px; } html.lay-b #tS .dnc ul { font-size: 11px; gap: 1px; } html.lay-b #tS .dnc li { grid-template-columns: 8px auto auto; } html.lay-b #tS .dnc li :nth-child(4) { display: none; }
-  html.lay-b.nochart #tS .sdns { display: flex !important; }
-  /* C: the page scrolls; the filter bar and the table head stay under the tabs */
-  html.lay-c #tS .sbar { position: sticky; top: var(--navh, 70px); z-index: 6; background: var(--bg, #eef2f7); padding: 8px 0; margin: 0 -2px; box-shadow: 0 6px 8px -8px rgba(0,0,0,.25); }
-  html.lay-c #sTw { overflow: clip; max-height: none; } html.lay-c #sTh { top: calc(var(--navh, 70px) + var(--sbarh, 56px)); }
+  #tS:not([hidden]), #tD:not([hidden]), #tP:not([hidden]) { display: flex; flex-direction: column; height: calc(100vh - var(--toph, 140px)); }
+  #tS > *, #tD > *, #tP > * { flex: none; } #sTw, #tD .tw, #tP .tw { flex: 1 1 auto; min-height: 120px; max-height: none !important; } #sCards:not([hidden]) { flex: 1 1 auto; overflow: auto; }
+  #tS .kp, #tD .kp, #tP .kp { margin: 8px 0; } #tS .kp .k, #tD .kp .k, #tP .kp .k { padding: 8px 12px; } #tS .kp .k b, #tD .kp .k b, #tP .kp .k b { font-size: 20px; }
+  #tS .sbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } #tS .sbar > .row { flex: 1 1 600px; margin: 0; } #tS .sbar .ssw { margin: 0; }
+  #tS .kp.flow { flex-wrap: nowrap; align-items: stretch; } #tS .kp.flow .k { flex: 1 1 120px; }
+  #tS .kp.flow .dfold { flex: 0 0 auto; order: 9; writing-mode: vertical-rl; padding: 6px 3px; font-size: 11.5px; } #tS .kp.flow .dfold span { margin: 4px 0 0; }
+  #tS .kp.flow .sdns { flex: 0 0 auto; display: flex; gap: 8px; } #tS .dnc { grid-template-columns: 64px auto; padding: 6px 10px; gap: 2px 10px; } #tS .dnc svg { width: 64px; height: 64px; } #tS .dnc h5 { font-size: 11px; } #tS .dnc ul { font-size: 11px; gap: 1px; } #tS .dnc li { grid-template-columns: 8px auto auto; } #tS .dnc li :nth-child(4) { display: none; }
+  #th, #sTh, #dTh { position: sticky; top: 0; z-index: 4; } #th th, #sTh th, #dTh th { position: static; }
 }
+@media print { #tS, #tD, #tP { height: auto !important; display: block !important; } #tP .tw, #sTw, #tD .tw { max-height: none !important; } }
 .b.gr { background: #dcfce7; color: #166534; } .b.or { background: #ffedd5; color: #9a3412; } .b.rd { background: #fee2e2; color: #991b1b; } .b.bl { background: #dbeafe; color: #1e40af; } .b.gy { background: #eef2f7; color: #475569; }
 .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; white-space: nowrap; }
 .note { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-top: 14px; }
@@ -343,12 +338,10 @@ nav small { display: none; }
   const z = n => String(n).padStart(2, '0');
   const dmy = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`; };
   const dmyhm = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : `${dmy(d)} ${z(d.getHours())}:${z(d.getMinutes())}`; };
-  const LAY = (() => { const q = new URLSearchParams(location.search).get('lay'); try { if (q) localStorage.setItem('bayan-asl-lay', q); return q || localStorage.getItem('bayan-asl-lay') || ''; } catch { return q || ''; } })();
-  if (LAY) document.documentElement.classList.add('lay-' + LAY);
   const layH = () => { const n = document.querySelector('nav'), h = document.querySelector('header'), b = document.querySelector('#tS .sbar');
-    const st = document.documentElement.style; st.setProperty('--navh', (n?.offsetHeight || 70) + 'px'); st.setProperty('--toph', ((h?.offsetHeight || 0) + (n?.offsetHeight || 0) + 24) + 'px'); if (b) st.setProperty('--sbarh', b.offsetHeight + 'px'); };
+    const st = document.documentElement.style; st.setProperty('--navh', (n?.offsetHeight || 70) + 'px'); st.setProperty('--toph', ((h?.offsetHeight || 0) + (n?.offsetHeight || 0) + 58) + 'px'); if (b) st.setProperty('--sbarh', b.offsetHeight + 'px'); };
   addEventListener('resize', layH); setTimeout(layH, 0); setTimeout(layH, 800);
-  const chOff = () => { try { const v = localStorage.getItem('bayan-asl-charts'); return v === '0' || (v === null && LAY === 'a'); } catch { return false; } };
+  const chOff = () => { try { const v = localStorage.getItem('bayan-asl-charts'); return v === '0'; } catch { return false; } };
   const chSet = () => document.documentElement.classList.toggle('nochart', chOff()); chSet();
   const g13 = g => String(g || '').replace(/^0+(?=\d{13}$)/, '');
   // A value that is copied when clicked (Alex, 2026-12-18: codes, ИКПУ, barcodes and ИНН are copied on a click, not opened).
