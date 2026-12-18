@@ -263,7 +263,7 @@ nav #stOpen { margin-left: auto; --tc: #e8f6ef; } nav #stOpen + a.tl { margin-le
 #stx { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; padding: 0; border: 0; background: #eef1f6; color: #0f172a; }
 /* the summary scrolls as one page (dialog[open] above hides overflow for the other windows, which scroll inside) */
 #stx[open] { display: block; overflow-y: auto; overscroll-behavior: contain; }
-/* Alex 18.12 «вариантлар кўрсат»: three layouts of the summary window (switch А/Б/В in the bar, localStorage bayan-asl-stv)
+/* Alex 18.12 «вариантлар кўрсат»: three layouts of the summary window (switch А/Б/В in the bar, localStorage bayan-asl-stv; Alex picked Б as the default)
    А: the whole sheet scrolls, the bar and the period chips stay on top.
    Б: everything on one screen: 8 small cards in a row, 4 charts in a row, the table fills the rest and scrolls inside.
    В: side panel: the cards stay on the left, charts and table scroll on the right. */
@@ -1850,7 +1850,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const stRows = () => { const s = $('sxS'); let g = 0;
     s.style.gridTemplateRows = [...s.children].map(c => c.classList.contains('sxg') ? (g++ ? '' : 'auto') : c.classList.contains('sxtw') ? 'minmax(120px, 1fr)' : 'auto').filter(Boolean).join(' '); };
   new MutationObserver(stRows).observe($('sxS'), { childList: true });
-  const stV = only => { const v = only || localStorage.getItem('bayan-asl-stv') || 'a', x = $('stx');
+  const stV = only => { const v = only || localStorage.getItem('bayan-asl-stv') || 'b', x = $('stx');
     ['a', 'b', 'c'].forEach(k => x.classList.toggle('sv' + k, k === v));
     $('sxV').innerHTML = `<span>${L('Кўриниш', 'Вид', 'Layout')}</span>` + [['a', L('А', 'А', 'A'), L('Саҳифа пастга айланади', 'Страница прокручивается', 'The sheet scrolls')], ['b', L('Б', 'Б', 'B'), L('Ҳаммаси бир экранда', 'Всё на одном экране', 'All on one screen')], ['c', L('В', 'В', 'C'), L('Карточкалар чапда туради', 'Карточки слева на месте', 'Cards stay on the left')]]
       .map(([k, s, ti]) => `<button type="button" data-sv2="${k}" class="${k === v ? 'on' : ''}" title="${esc(ti)}">${s}</button>`).join(''); };
