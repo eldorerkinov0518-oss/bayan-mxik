@@ -29,6 +29,10 @@ CATALOG_TTL = 6 * 3600
 CATALOG_EXTRA_URL = os.environ.get(
     "CATALOG_EXTRA_URL", "https://bayan-chat-1b132-default-rtdb.europe-west1.firebasedatabase.app/settings/catalog.json")
 LANG = "uz"
+# Server: the MXIK site's sign-in helper (deploy/auth/auth.py of bayan-erp). A person opens the bot from the
+# «Telegram’ни боғлаш» link in their site profile and shares their number; later the site's sign-in codes come here.
+AUTH_URL = os.environ.get("AUTH_URL", "").rstrip("/")
+link_wait = {}  # chat -> link key from the site
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -329,6 +333,48 @@ def answer(text):
     return [render(i, get_card(i.get("mxikCode"))) for i in items[:5]]
 
 
+def post_auth(path, obj):
+    req = urllib.request.Request(AUTH_URL + path, data=json.dumps(obj).encode(), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+SHARE_KB = json.dumps({"keyboard": [[{"text": "📱 Рақамимни юбориш", "request_contact": True}]],
+                       "resize_keyboard": True, "one_time_keyboard": True})
+NO_KB = json.dumps({"remove_keyboard": True})
+
+
+def link_step(msg):
+    """Site sign-in link: (text, keyboard) for this message, or None when it is an ordinary question."""
+    chat = msg["chat"]["id"]
+    text = (msg.get("text") or "").strip()
+    m = re.fullmatch(r"/start L([A-Za-z0-9]{8,40})", text)
+    if m:
+        if not AUTH_URL:
+            return "Сайтга кириш учун боғлаш ҳали ёқилмаган.", NO_KB
+        link_wait[chat] = m.group(1)
+        return ("🔐 BAYAN MEDICAL сайтига Telegram орқали кириш.\n\nПастдаги «📱 Рақамимни юбориш» тугмасини босинг. "
+                "Шундан кейин сайтга шу рақам билан кирсангиз, кириш коди шу ерга келади."), SHARE_KB
+    c = msg.get("contact")
+    if c is not None:
+        if chat not in link_wait:
+            return "Аввал сайтдаги профилингизда «✈️ Telegram’ни боғлаш» тугмасини босинг.", NO_KB
+        if c.get("user_id") != (msg.get("from") or {}).get("id"):
+            return "Фақат ўзингизнинг рақамингизни юборинг (пастдаги тугма орқали).", SHARE_KB
+        key = link_wait.pop(chat)
+        try:
+            r = post_auth("/int/link", {"key": key, "chat": chat, "phone": c.get("phone_number", ""),
+                                        "name": " ".join(x for x in (c.get("first_name"), c.get("last_name")) if x)})
+        except Exception as ex:
+            print("auth link error:", ex, flush=True)
+            return "❌ Сервер билан боғланиб бўлмади. Бироздан кейин сайтдан қайта уриниб кўринг.", NO_KB
+        if not r.get("ok"):
+            return "⌛ Ҳаволанинг муддати ўтган. Сайтдаги профилда «✈️ Telegram’ни боғлаш»ни қайта босинг.", NO_KB
+        return (f"✅ Боғланди: {html.escape(r.get('phone', ''))}\n\nЭнди сайтнинг кириш ойнасида «✈️ Telegram» бўлимини танлаб, "
+                "шу рақамни ёзинг. Кириш коди шу ерга келади."), NO_KB
+    return None
+
+
 class Bot:
     def __init__(self, token):
         self.base = f"https://api.telegram.org/bot{token}"
@@ -365,8 +411,12 @@ class Bot:
                 chat = (msg.get("chat") or {}).get("id")
                 if not chat:
                     continue
-                print(time.strftime("%H:%M:%S"), chat, msg.get("text"), flush=True)
+                print(time.strftime("%H:%M:%S"), chat, "contact" if msg.get("contact") else re.sub(r"^/start L.*", "/start L…", msg.get("text") or ""), flush=True)
                 try:
+                    step = link_step(msg)
+                    if step:
+                        self.call("sendMessage", chat_id=chat, text=step[0], parse_mode="HTML", reply_markup=step[1])
+                        continue
                     self.call("sendChatAction", chat_id=chat, action="typing")
                     for part in answer(msg.get("text")):
                         self.call("sendMessage", chat_id=chat, text=part, parse_mode="HTML")

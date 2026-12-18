@@ -1085,6 +1085,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   #gate form > button { padding: 11px; border-radius: 10px; border: 0; background: var(--brand); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   #gate form > button:disabled { opacity: .6; cursor: wait; }
   #gate .gmsg { min-height: 18px; font-size: 13px; color: var(--bad, #b91c1c); } #gate .gmsg.ok { color: var(--ok, #15803d); }
+  #gate .gphnote { font-size: 12px; color: var(--muted); line-height: 1.4; }
   #gate .glink { background: none; border: 0; color: var(--brand); font: inherit; font-size: 13px; cursor: pointer; justify-self: start; padding: 0; }
   /* Signed-in name and sign-out: a small tab fixed in the page's top right corner. */
   .userout { position: fixed; top: 6px; right: 10px; z-index: 45; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: linear-gradient(135deg, var(--b1, #281274), var(--b2, #2f80ed)); box-shadow: 0 4px 14px rgba(40, 18, 116, .28); font: 600 12.5px var(--font), sans-serif; color: #fff; }
@@ -1102,6 +1103,16 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .profcard input { padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; font: 14px var(--font), sans-serif; background: var(--card); color: var(--text); } .profcard input:disabled { opacity: .7; }
   .pph { display: flex; gap: 14px; align-items: center; } .pph > div { display: grid; gap: 6px; justify-items: start; } .pph small { color: var(--muted); font-size: 11.5px; } .pph [hidden] { display: none; }
   .pbig { width: 88px; height: 88px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; flex: none; background: linear-gradient(135deg, var(--b1, #281274), var(--b2, #2f80ed)); color: #fff; font: 700 28px var(--font), sans-serif; }
+  .profcard .pver { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); } .profcard .pver span { flex: 1 1 180px; } .profcard .pver span.ok { color: #15803d; font-weight: 600; }
+  .profcard .pver input { flex: 1 1 120px; letter-spacing: 3px; } .profcard .pver button { padding: 7px 12px; }
+  .profcard .ppass { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; } .profcard .ppass summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+  .profcard .ppass[open] { display: grid; gap: 8px; } .profcard .ppass label small { font-size: 11px; } .profcard [hidden] { display: none !important; } .profcard .ppass > button { justify-self: start; padding: 8px 14px; }
+  .pwadm { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; } .pwadm summary { cursor: pointer; font-weight: 700; }
+  .pwadm .s { font-size: 12.5px; color: var(--muted); margin: 6px 0; } .pwadm .pwrow { display: flex; gap: 6px; flex-wrap: wrap; } .pwadm .pwnew { margin-top: 8px; } .pwadm .pwrow input { flex: 1 1 200px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--text); font: inherit; }
+  .pwadm .pwrow button, .pwadm .pwu button { padding: 7px 12px; } .pwadm .pwmsg { margin: 6px 0; font-size: 12.5px; min-height: 1em; }
+  .pwadm .pwlist { max-height: 320px; overflow: auto; display: grid; gap: 4px; } .pwadm .pwu { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
+  .pwadm .pwu span { flex: 1; min-width: 0; } .pwadm .pwu b, .pwadm .pwu small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pwadm .pwu small { font-size: 11.5px; color: var(--muted); }
+  .pwadm .pwu em { font-style: normal; font-size: 11px; } .pwadm .pwu em.tmp { background: #fef3c7; color: #b45309; border-radius: 6px; padding: 1px 6px; }
   .profcard .pbt { display: flex; gap: 8px; } .profcard .pbt button, .pph button { padding: 8px 14px; } .pmsg { margin: 0; min-height: 1em; font-size: 12.5px; color: #b91c1c; }
   .userout[hidden] { display: none !important; } html.locked .userout { display: none !important; } .userout button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; border-radius: 999px; }
   /* Mobile view (phones, or chosen with the corner switch): search first, no decorations or motion; chat stays. */
@@ -1422,17 +1433,21 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 <div id="gate"><div class="gbox">
   <div class="glogo"><img id="glogo" alt="BAYAN MEDICAL"><div class="gcodes" id="gcodes" aria-hidden="true"><i class="gbeam"></i></div></div>
   <div class="gnote"><span class="gico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Фақат BAYAN MEDICAL ходимлари учун</b><small>Бу ички платформа. Кириш ва рўйхатдан ўтиш фақат компания ходимларига мўлжалланган.</small></div></div>
-  <p>Сайтдан фойдаланиш учун киринг ёки рўйхатдан ўтинг.</p>
+  <p>Сайтдан фойдаланиш учун киринг. Ҳисобни администратор очиб беради.</p>
   <div class="glang" data-noi18n><button type="button" data-gl="uz">Ўзб</button><button type="button" data-gl="ru">Рус</button><button type="button" data-gl="en">Eng</button></div>
-  <div class="gtabs"><button type="button" data-gt="in" class="on">Кириш</button><button type="button" data-gt="up">Рўйхатдан ўтиш</button></div>
+  <div class="gtabs"><button type="button" data-gt="in" class="on">Кириш</button><button type="button" data-gt="up" hidden>Рўйхатдан ўтиш</button><button type="button" data-gt="ph">✈️ Telegram</button></div>
   <form id="gform" novalidate>
     <input name="name" placeholder="Исм ва фамилия" maxlength="40" autocomplete="name" hidden>
     <input name="email" type="email" placeholder="Email" autocomplete="email" required>
     <input name="pass" type="password" placeholder="Парол" autocomplete="current-password" required>
     <input name="pass2" type="password" placeholder="Паролни такрорланг" autocomplete="new-password" hidden>
+    <input name="phone" type="tel" placeholder="+998 90 123 45 67" autocomplete="tel" maxlength="20" hidden>
+    <input name="code" placeholder="Telegram’га келган 6 хонали код" inputmode="numeric" autocomplete="one-time-code" maxlength="6" hidden>
     <div class="gmsg" id="gmsg"></div>
     <button type="submit" id="gsub">Кириш</button>
     <button type="button" class="glink" id="gforgot">Паролни унутдим</button>
+    <button type="button" class="glink" id="gphagain" hidden>Кодни қайта юбориш</button>
+    <small class="gphnote" id="gphnote" hidden>Код @bayan_mxik_bot’га келади, фақат профилида Telegram’ни боғлаган ходимга. Паролни унутган бўлсангиз, шу йўл билан кириб, профилда янги парол қўйинг.</small>
   </form>
 </div></div>
 <script>
@@ -1472,8 +1487,36 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   const ERR = { EMAIL_EXISTS: 'Бу email билан аллақачон рўйхатдан ўтилган. «Кириш»ни танланг.', EMAIL_NOT_FOUND: 'Email ёки парол нотўғри.',
     INVALID_PASSWORD: 'Email ёки парол нотўғри.', INVALID_LOGIN_CREDENTIALS: 'Email ёки парол нотўғри.', INVALID_EMAIL: 'Email нотўғри ёзилган.',
     USER_DISABLED: 'Бу ҳисоб администратор томонидан ўчириб қўйилган.', OPERATION_NOT_ALLOWED: 'Рўйхатдан ўтиш ҳали ёқилмаган. Администраторга мурожаат қилинг.',
-    ADMIN_ONLY_OPERATION: 'Рўйхатдан ўтиш ҳали ёқилмаган. Администраторга мурожаат қилинг.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Уринишлар сони ошиб кетди. Бироз кутиб, қайта уриниб кўринг.' };
-  const errText = d => { const c = String(d?.error?.message || '').split(/[ :]/)[0]; return ERR[c] || (c.startsWith('WEAK_PASSWORD') ? 'Парол камида 6 белгидан иборат бўлсин.' : 'Хатолик юз берди. Интернет алоқасини текшириб, қайта уриниб кўринг.'); };
+    ADMIN_ONLY_OPERATION: 'Ҳисобни фақат администратор очади. Администраторга мурожаат қилинг.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Уринишлар сони ошиб кетди. Бироз кутиб, қайта уриниб кўринг.',
+    INVALID_PHONE_NUMBER: 'Телефон рақам нотўғри ёзилган.', MISSING_PHONE_NUMBER: 'Телефон рақам нотўғри ёзилган.',
+    INVALID_CODE: 'Код нотўғри. Telegram’га келган кодни қайта текширинг.', INVALID_SESSION_INFO: 'Кодни қайта юборинг.', SESSION_EXPIRED: 'Коднинг муддати ўтди. Кодни қайта юборинг.',
+    CODE_EXPIRED: 'Коднинг муддати ўтди. Кодни қайта юборинг.', 
+    NOT_LINKED: 'Бу рақам ҳеч бир ҳисобга боғланмаган. Аввал email билан кириб, профилда «✈️ Telegram’ни боғлаш»ни босинг.',
+    NO_KEY: 'Бу имконият ҳали ёқилмаган. Администраторга мурожаат қилинг.', NO_BOT: 'Бу имконият ҳали ёқилмаган. Администраторга мурожаат қилинг.',
+    NET: 'Сервер билан боғланиб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', ADMIN_ONLY: 'Бу фақат администратор учун.',
+    CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'Жорий паролни ёзинг ёки сайтдан чиқиб, қайта киринг.', REQUIRES_RECENT_LOGIN: 'Жорий паролни ёзинг ёки сайтдан чиқиб, қайта киринг.',
+  };
+  const errText = d => { const c = String(d?.error?.message || d?.message || '').split(/[ :]/)[0]; return ERR[c] || (c.startsWith('WEAK_PASSWORD') ? 'Парол камида 6 белгидан иборат бўлсин.' : 'Хатолик юз берди. Интернет алоқасини текшириб, қайта уриниб кўринг.'); };
+  // Phone numbers: 9 local digits get +998 in front; anything else must already carry its country code.
+  const normPhone = v => { const d = String(v || '').replace(/\D/g, ''); if (/^\d{9}$/.test(d)) return '+998' + d;
+    if (/^998\d{9}$/.test(d)) return '+' + d; return /^\+/.test(String(v).trim()) && d.length >= 10 && d.length <= 15 ? '+' + d : null; };
+  // The server's sign-in helper (bayan-erp deploy/auth): temporary passwords and Telegram codes.
+  const AUTHB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  const srv = async (path, body, idToken) => {
+    const h = { 'Content-Type': 'application/json' }; if (idToken) h.Authorization = 'Bearer ' + idToken;
+    const r = await nf(`${AUTHB}/auth/${path}`, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }).catch(() => null);
+    if (!r) throw { message: 'NET' };
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw { message: d.error || ('HTTP ' + r.status) };
+    return d;
+  };
+  // A new sign-in (after a password change or a phone link) replaces the saved one.
+  const save = d => {
+    if (d.refreshToken) ls('bayan-user-rt', d.refreshToken);
+    if (d.localId === ADMIN_UID && d.refreshToken) ls('bayan-admin-rt', d.refreshToken);
+    if (d.idToken) { tok = d.idToken; exp = Date.now() + ((+d.expiresIn || 3600) - 60) * 1000; }
+  };
+  window.bayanAuth = { KEY, idt, post, normPhone, srv, save, err: d => t(errText(d)) };
   const f = document.getElementById('gform'), msg = document.getElementById('gmsg'), sub = document.getElementById('gsub');
   let mode = 'in';
   const say = (m, ok) => { msg.textContent = t(m); msg.classList.toggle('ok', !!ok); };
@@ -1481,10 +1524,28 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
     mode = m; say('');
     document.querySelectorAll('#gate [data-gt]').forEach(b => b.classList.toggle('on', b.dataset.gt === m));
     f.name.hidden = f.pass2.hidden = m !== 'up';
+    f.email.hidden = f.pass.hidden = m === 'ph';
+    f.phone.hidden = m !== 'ph'; f.code.hidden = true; f.code.value = ''; phSess = null;
+    document.getElementById('gphnote').hidden = m !== 'ph'; document.getElementById('gphagain').hidden = true;
     f.pass.autocomplete = m === 'up' ? 'new-password' : 'current-password';
-    sub.textContent = t(m === 'up' ? 'Рўйхатдан ўтиш' : 'Кириш');
-    document.getElementById('gforgot').hidden = m === 'up';
+    sub.textContent = t(m === 'up' ? 'Рўйхатдан ўтиш' : m === 'ph' ? 'Код юбориш' : 'Кириш');
+    document.getElementById('gforgot').hidden = m !== 'in';
+    (m === 'ph' ? f.phone : f.email).focus();
   };
+  let phSess = null;
+  const phSend = async () => {
+    const ph = normPhone(f.phone.value);
+    if (!ph) return say('Телефон рақам нотўғри ёзилган.');
+    sub.disabled = true; say('Код юборилмоқда…', true);
+    try {
+      await srv('tgsend', { phone: ph }); phSess = ph;
+      f.phone.disabled = true; f.code.hidden = false; f.code.focus(); sub.textContent = t('Кириш');
+      document.getElementById('gphagain').hidden = false;
+      say(t('Код Telegram’га юборилди: ') + ph, true);
+    } catch (e) { say(errText(e)); }
+    finally { sub.disabled = false; }
+  };
+  document.getElementById('gphagain').addEventListener('click', () => { f.phone.disabled = false; phSess = null; f.code.value = ''; phSend(); });
   document.querySelectorAll('#gate [data-gt]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.gt)));
   document.querySelectorAll('#gate [data-gl]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('bayan-lang', b.dataset.gl); } catch {} location.reload(); }));
   const done = d => {
@@ -1495,6 +1556,22 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   };
   f.addEventListener('submit', async e => {
     e.preventDefault();
+    if (mode === 'ph') {
+      if (!phSess) return phSend();
+      const code = f.code.value.replace(/\D/g, '');
+      if (code.length !== 6) return say('Telegram’га келган 6 хонали кодни ёзинг.');
+      sub.disabled = true; say('Текширилмоқда…', true);
+      try {
+        const v = await srv('tgverify', { phone: phSess, code });
+        const r = await post(`${idt}signInWithCustomToken?key=${KEY}`, { token: v.token, returnSecureToken: true });
+        if (!r.ok) return say(errText(r.d));
+        // The custom-token answer has no localId; the token itself names the account.
+        let uid = ''; try { uid = JSON.parse(atob(r.d.idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id; } catch {}
+        done({ ...r.d, localId: uid });
+      } catch (e) { say(errText(e)); }
+      finally { sub.disabled = false; }
+      return;
+    }
     const email = f.email.value.trim(), pass = f.pass.value, name = f.name.value.trim();
     if (!/^\S+@\S+\.\S+$/.test(email)) return say('Email нотўғри ёзилган.');
     if (mode === 'up') {
@@ -1671,7 +1748,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v18.12-1000</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v18.12-1050</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -1807,6 +1884,25 @@ const UI = (() => { try { return ['uz', 'ru', 'en'].includes(localStorage.getIte
 const LI = UI === 'ru' ? 0 : 1;
 // Whole texts and phrases: Uzbek → [Russian, English].
 const I18N = {
+  'Телефон': ['Телефон', 'Phone'],
+  'Код юбориш': ['Отправить код', 'Send code'],
+  'Telegram’га келган 6 хонали код': ['6-значный код из Telegram', '6-digit code from Telegram'],
+  'Кодни қайта юбориш': ['Отправить код ещё раз', 'Send the code again'],
+  'Код @bayan_mxik_bot’га келади, фақат профилида Telegram’ни боғлаган ходимга. Паролни унутган бўлсангиз, шу йўл билан кириб, профилда янги парол қўйинг.': ['Код приходит в @bayan_mxik_bot, только сотруднику, который привязал Telegram в профиле. Если вы забыли пароль, войдите так и задайте новый пароль в профиле.', 'The code comes to @bayan_mxik_bot, only for staff who linked Telegram in their profile. If you forgot your password, sign in this way and set a new one in your profile.'],
+  'Код юборилмоқда…': ['Код отправляется…', 'Sending the code…'],
+  'Telegram’га келган 6 хонали кодни ёзинг.': ['Введите 6-значный код из Telegram.', 'Enter the 6-digit code from Telegram.'],
+  'Бу рақам ҳеч бир ҳисобга боғланмаган. Аввал email билан киринг ва профилингизда рақамни тасдиқланг.': ['Этот номер не привязан ни к одной учётной записи. Сначала войдите по email и подтвердите номер в профиле.', 'This number is not linked to any account. Sign in with email first and confirm the number in your profile.'],
+  'Телефон рақам нотўғри ёзилган.': ['Номер телефона указан неверно.', 'The phone number is wrong.'],
+  'Код нотўғри. Telegram’га келган кодни қайта текширинг.': ['Неверный код. Проверьте код в Telegram.', 'Wrong code. Check the code in Telegram.'],
+  'Кодни қайта юборинг.': ['Отправьте код ещё раз.', 'Send the code again.'],
+  'Коднинг муддати ўтди. Кодни қайта юборинг.': ['Срок действия кода истёк. Отправьте код ещё раз.', 'The code has expired. Send it again.'],
+  'Ҳисобни фақат администратор очади. Администраторга мурожаат қилинг.': ['Учётные записи открывает только администратор. Обратитесь к нему.', 'Only the administrator opens accounts. Contact the administrator.'],
+  'Код Telegram’га юборилди: ': ['Код отправлен в Telegram: ', 'Code sent to Telegram: '],
+  'Бу рақам ҳеч бир ҳисобга боғланмаган. Аввал email билан кириб, профилда «✈️ Telegram’ни боғлаш»ни босинг.': ['Этот номер не привязан ни к одной учётной записи. Сначала войдите по email и нажмите «✈️ Привязать Telegram» в профиле.', 'This number is not linked to any account. Sign in with email first and press «✈️ Link Telegram» in your profile.'],
+  'Бу имконият ҳали ёқилмаган. Администраторга мурожаат қилинг.': ['Эта возможность ещё не включена. Обратитесь к администратору.', 'This is not turned on yet. Contact the administrator.'],
+  'Сервер билан боғланиб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.': ['Не удалось связаться с сервером. Проверьте интернет и попробуйте снова.', 'Could not reach the server. Check the internet and try again.'],
+  'Бу фақат администратор учун.': ['Это только для администратора.', 'Admin only.'],
+  'Жорий паролни ёзинг ёки сайтдан чиқиб, қайта киринг.': ['Введите текущий пароль или выйдите и войдите снова.', 'Enter the current password, or sign out and sign in again.'],
   'Гофрокаробка': ['Гофрокороб', 'Shipping box'],
   'Қайси дорини санаймиз?': ['Какой препарат считаем?', 'Which medicine are we counting?'],
   'Дори': ['Препарат', 'Medicine'],
@@ -1894,6 +1990,7 @@ const I18N = {
   'Компьютер кўриниши': ['Версия для компьютера', 'Computer view'],
   'Кўриниш': ['Вид', 'View'],
   'BAYAN MEDICAL — МХИК базаси': ['BAYAN MEDICAL — база ИКПУ', 'BAYAN MEDICAL — PSCIC database'],
+  'Сайтдан фойдаланиш учун киринг. Ҳисобни администратор очиб беради.': ['Войдите, чтобы пользоваться сайтом. Учётную запись открывает администратор.', 'Sign in to use the site. The administrator opens accounts.'],
   'Сайтдан фойдаланиш учун киринг ёки рўйхатдан ўтинг.': ['Войдите или зарегистрируйтесь, чтобы пользоваться сайтом.', 'Sign in or register to use the site.'],
   'Рўйхатдан ўтиш': ['Регистрация', 'Register'],
   'Исм ва фамилия': ['Имя и фамилия', 'First and last name'],
@@ -7324,13 +7421,15 @@ document.addEventListener('click', e => {
       window.profPhotos = new Map(Object.values(all).filter(p => p.cid && p.photo).map(p => [p.cid, p.photo]));
       who = await claims(); mine = all[who.user_id] || null; showTab();
       window.chatRedraw?.();
+      // After a temporary password from the admin the profile opens by itself and asks for a new one.
+      me().then(d => { if (d.tmp) open({ tmp: true }); }).catch(() => {});
     } catch {}
   };
   const ov = document.createElement('div');
   ov.className = 'profov'; ov.hidden = true; document.body.append(ov);
   let photo = '';
   const drawAv = n => { ov.querySelector('.pbig').innerHTML = photo ? `<img src="${photo}" alt="">` : esc(initials(n) || '👤'); ov.querySelector('[data-rm]').hidden = !photo; };
-  const open = async () => {
+  const open = async o => {
     who = await claims(); photo = mine?.photo || '';
     const m = mine || { name: ls('bayan-user-name') || '' };
     ov.innerHTML = `<form class="profcard" novalidate><h3>👤 ${esc(L('Менинг профилим', 'Мой профиль', 'My profile'))}</h3>`
@@ -7340,10 +7439,17 @@ document.addEventListener('click', e => {
       + `<label><span>${esc(L('Лавозим', 'Должность', 'Position'))}</span><input name="pos" maxlength="60" value="${esc(m.pos || '')}" placeholder="${esc(L('Масалан: омбор мудири', 'Например: заведующий складом', 'For example: warehouse manager'))}"></label>`
       + `<label><span>${esc(L('Бўлим', 'Отдел', 'Department'))}</span><input name="dept" maxlength="60" value="${esc(m.dept || '')}" placeholder="${esc(L('Масалан: тайёр маҳсулот омбори', 'Например: склад готовой продукции', 'For example: finished goods warehouse'))}"></label>`
       + `<label><span>${esc(L('Телефон', 'Телефон', 'Phone'))}</span><input name="phone" type="tel" maxlength="30" value="${esc(m.phone || '')}" placeholder="+998 __ ___ __ __"></label>`
+      + `<div class="pver"><span data-tgst>…</span><button type="button" class="copy" data-tglink hidden>✈️ ${esc(L('Telegram’ни боғлаш', 'Привязать Telegram', 'Link Telegram'))}</button><button type="button" class="copy" data-tgre hidden>↻ ${esc(L('Текшириш', 'Проверить', 'Check'))}</button></div>`
       + `<label><span>Email</span><input value="${esc(who.email || '')}" disabled></label>`
+      + `<details class="ppass"><summary>🔑 ${esc(L('Паролни ўзгартириш', 'Сменить пароль', 'Change password'))}</summary>`
+      + `<label><span>${esc(L('Жорий парол', 'Текущий пароль', 'Current password'))}</span><input name="pcur" type="password" autocomplete="current-password"><small>${esc(L('Телефон орқали ҳозиргина кирган бўлсангиз, ёзмасангиз ҳам бўлади.', 'Если вы только что вошли по телефону, можно не заполнять.', 'If you just signed in by phone, you can leave it empty.'))}</small></label>`
+      + `<label><span>${esc(L('Янги парол', 'Новый пароль', 'New password'))}</span><input name="pnew" type="password" autocomplete="new-password" minlength="6"></label>`
+      + `<label><span>${esc(L('Янги паролни такрорланг', 'Повторите новый пароль', 'Repeat the new password'))}</span><input name="pnew2" type="password" autocomplete="new-password"></label>`
+      + `<p class="pmsg" data-pmsg></p><button type="button" class="go" data-pset>${esc(L('Паролни сақлаш', 'Сохранить пароль', 'Save password'))}</button></details>`
       + `<p class="pmsg"></p><div class="pbt"><button type="submit" class="go">${esc(L('Сақлаш', 'Сохранить', 'Save'))}</button><button type="button" class="copy" data-x>${esc(L('Ёпиш', 'Закрыть', 'Close'))}</button></div>`
       + `<input type="file" accept="image/*" hidden></form>`;
-    drawAv(m.name); ov.hidden = false; ov.querySelector('[name=name]').focus();
+    drawAv(m.name); ov.hidden = false; tgState(); ov.querySelector('[name=name]').focus();
+    if (o?.tmp) { const d = ov.querySelector('.ppass'); d.open = true; pmsg('[data-pmsg]', L('Сиз вақтинча парол билан кирдингиз. Ўзингизнинг янги паролингизни қўйинг.', 'Вы вошли с временным паролем. Задайте свой новый пароль.', 'You signed in with a temporary password. Set your own new password.')); d.querySelector('[name=pcur]').closest('label').hidden = true; d.querySelector('[name=pnew]').focus(); }
   };
   // Centre square of the picture, 256×256, as a JPEG small enough for the database.
   const shrink = f => new Promise((ok, bad) => {
@@ -7358,7 +7464,60 @@ document.addEventListener('click', e => {
     img.onerror = () => { URL.revokeObjectURL(u); bad(new Error()); };
     img.src = u;
   });
+  // Telegram link: the bot asks for the person's number; later the sign-in screen sends codes to that chat.
+  const A = () => window.bayanAuth;
+  const pmsg = (sel, text, ok) => { const el = ov.querySelector(sel); if (!el) return; el.textContent = text; el.style.color = ok ? '#15803d' : ''; };
+  const me = async () => { const t = await window.userToken?.(); if (!t) throw {}; return A().srv('me', {}, t); };
+  const tgState = async waiting => {
+    const st = ov.querySelector('[data-tgst]'); if (!st) return;
+    try {
+      const d = await me();
+      st.className = d.tg ? 'ok' : '';
+      st.textContent = d.tg ? '✓ ' + L('Telegram боғланган', 'Telegram привязан', 'Telegram linked') + (d.phone ? ': ' + d.phone : '') + '. ' + L('Парол эсдан чиқса, кириш ойнасида «✈️ Telegram»ни танланг.', 'Если забудете пароль, выберите «✈️ Telegram» на экране входа.', 'If you forget the password, choose «✈️ Telegram» on the sign-in screen.')
+        : waiting ? L('Telegram’да ботни очиб, «📱 Рақамимни юбориш» тугмасини босинг, кейин «↻ Текшириш»ни босинг.', 'Откройте бота в Telegram, нажмите «📱 Рақамимни юбориш», затем «↻ Проверить».', 'Open the bot in Telegram, press «📱 Рақамимни юбориш», then «↻ Check».')
+        : L('Telegram’ни боғласангиз, парол эсдан чиқса ҳам бот юборадиган код билан кира оласиз.', 'Привяжите Telegram, чтобы входить по коду от бота, даже если забудете пароль.', 'Link Telegram to sign in with a code from the bot even if you forget the password.');
+      ov.querySelector('[data-tglink]').hidden = d.tg || !d.bot;
+      ov.querySelector('[data-tgre]').hidden = d.tg || !waiting;
+      if (!d.bot) st.textContent = L('Telegram орқали кириш ҳали ёқилмаган.', 'Вход через Telegram ещё не включён.', 'Telegram sign-in is not turned on yet.');
+    } catch (er) { st.className = ''; st.textContent = L('Telegram орқали кириш ҳозир ишламаяпти (сервер жавоб бермади).', 'Вход через Telegram сейчас недоступен (сервер не ответил).', 'Telegram sign-in is not available now (the server did not answer).'); }
+  };
+  const tgLink = async b => {
+    b.disabled = true;
+    const w = window.open('about:blank', '_blank');
+    try {
+      const t = await window.userToken?.(); const d = await A().srv('tglink', {}, t);
+      if (w) w.location = d.url; else location.href = d.url;
+      tgState(true);
+    } catch (er) { w?.close(); pmsg('.pmsg:not([data-pmsg])', A().err(er)); }
+    finally { b.disabled = false; }
+  };
+  // Password change: the current password signs in again first; right after a phone sign-in the fresh token is enough.
+  const passSet = async b => {
+    const f = ov.querySelector('form'), cur = f.pcur.value, nw = f.pnew.value;
+    if (nw.length < 6) return pmsg('[data-pmsg]', L('Парол камида 6 белгидан иборат бўлсин.', 'Пароль должен быть не короче 6 символов.', 'The password must be at least 6 characters.'));
+    if (nw !== f.pnew2.value) return pmsg('[data-pmsg]', L('Пароллар бир хил эмас.', 'Пароли не совпадают.', 'The passwords do not match.'));
+    b.disabled = true; pmsg('[data-pmsg]', L('Сақланмоқда…', 'Сохранение…', 'Saving…'), true);
+    try {
+      let t;
+      if (cur) {
+        if (!who.email) throw { message: 'INVALID_LOGIN_CREDENTIALS' };
+        const r = await A().post(`${A().idt}signInWithPassword?key=${A().KEY}`, { email: who.email, password: cur, returnSecureToken: true });
+        if (!r.ok) throw r.d; t = r.d.idToken;
+      } else t = await window.userToken?.();
+      if (!t) throw {};
+      const u = await A().post(`${A().idt}update?key=${A().KEY}`, { idToken: t, password: nw, returnSecureToken: true });
+      if (!u.ok) throw u.d;
+      A().save(u.d); f.pcur.value = f.pnew.value = f.pnew2.value = ''; f.pcur.closest('label').hidden = false;
+      A().srv('passdone', {}, u.d.idToken).catch(() => {});
+      pmsg('[data-pmsg]', L('Янги парол сақланди. Кейинги сафар у билан киринг.', 'Новый пароль сохранён. В следующий раз входите с ним.', 'The new password is saved. Use it next time you sign in.'), true);
+    } catch (er) { pmsg('[data-pmsg]', A().err(er)); }
+    finally { b.disabled = false; }
+  };
+  ov.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && /^pnew2?$|^pcur$/.test(e.target.name)) { e.preventDefault(); passSet(ov.querySelector('[data-pset]')); } });
   ov.addEventListener('click', e => {
+    const pb = e.target.closest('[data-tglink],[data-tgre],[data-pset]');
+    if (pb) return pb.matches('[data-tglink]') ? tgLink(pb) : pb.matches('[data-tgre]') ? tgState(true) : passSet(pb);
     if (e.target === ov || e.target.closest('[data-x]')) ov.hidden = true;
     else if (e.target.closest('[data-pick]')) ov.querySelector('input[type=file]').click();
     else if (e.target.closest('[data-rm]')) { photo = ''; drawAv(ov.querySelector('[name=name]').value); }
@@ -7370,7 +7529,7 @@ document.addEventListener('click', e => {
   });
   ov.addEventListener('submit', async e => {
     e.preventDefault();
-    const f = e.target, msg = f.querySelector('.pmsg'), name = f.name.value.trim().replace(/\s+/g, ' ');
+    const f = e.target, msg = f.querySelector('.pmsg:not([data-pmsg])'), name = f.name.value.trim().replace(/\s+/g, ' ');
     if (name.length < 2) { msg.textContent = L('Исм ва фамилияни ёзинг.', 'Укажите имя и фамилию.', 'Enter your full name.'); f.name.focus(); return; }
     const p = { name, pos: f.pos.value.trim(), dept: f.dept.value.trim(), phone: f.phone.value.trim(), cid: String(ls('bayan-chat-id') || '').slice(0, 20), ts: { '.sv': 'timestamp' } };
     if (photo) p.photo = photo;
@@ -7394,6 +7553,83 @@ document.addEventListener('click', e => {
   btn.addEventListener('click', open);
   btn.title = L('Профилни очиш: исм, лавозим, телефон ва расм', 'Открыть профиль: имя, должность, телефон и фото', 'Open your profile: name, position, phone and photo');
   if (!document.documentElement.classList.contains('locked')) { showTab(); loadAll(); }
+}
+</script>
+<script>
+// Admin «🔑 Пароллар» in the Users tab: a temporary password for one person or for everyone, set by the server's
+// sign-in helper (bayan-erp deploy/auth). The person signs in with it and the profile asks for a new password.
+{
+  const L = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz;
+  let adm = false; try { adm = !!JSON.parse(localStorage.getItem('bayan-admin-rt') || 'null'); } catch {}
+  const pane = document.getElementById('admC');
+  if (adm && pane && !document.documentElement.classList.contains('locked')) {
+    const box = document.createElement('details'); box.className = 'pwadm'; pane.prepend(box);
+    box.innerHTML = `<summary>🔑 ${esc(L('Пароллар: вақтинча парол бериш', 'Пароли: выдать временный пароль', 'Passwords: give a temporary password'))}</summary>`
+      + `<p class="s">${esc(L('Паролини унутган ходимга вақтинча парол беринг. У шу парол билан кирганда сайт ундан янги парол сўрайди. Telegram’ни боғлаганлар (✈️) кейинчалик ўзлари кира олади.', 'Выдайте временный пароль тому, кто забыл свой. При входе с ним сайт попросит новый пароль. Те, кто привязал Telegram (✈️), потом смогут входить сами.', 'Give a temporary password to anyone who forgot theirs. When they sign in with it, the site asks for a new one. Those with Telegram linked (✈️) can later sign in by themselves.'))}</p>`
+      + `<div class="pwrow"><input name="tp" maxlength="64" autocomplete="off" placeholder="${esc(L('Вақтинча парол (камида 6 белги)', 'Временный пароль (не менее 6 символов)', 'Temporary password (6+ characters)'))}">`
+      + `<button type="button" class="go" data-pall>👥 ${esc(L('Ҳаммага қўйиш', 'Всем', 'Set for everyone'))}</button><button type="button" class="copy" data-pre>↻</button></div>`
+      + `<div class="pwrow pwnew"><input name="nn" maxlength="40" placeholder="${esc(L('Янги ходим: исм ва фамилия', 'Новый сотрудник: имя и фамилия', 'New staff: full name'))}"><input name="ne" type="email" maxlength="100" placeholder="Email">`
+      + `<button type="button" class="go" data-new>＋ ${esc(L('Ҳисоб очиш', 'Открыть учётную запись', 'Open account'))}</button></div>`
+      + `<p class="s">${esc(L('Янги ҳисоб юқоридаги вақтинча парол билан очилади. Бегона ҳисобни ⛔ тугмаси билан блокланг.', 'Новая учётная запись открывается с временным паролем выше. Чужую учётную запись заблокируйте кнопкой ⛔.', 'A new account gets the temporary password above. Block a stranger’s account with ⛔.'))}</p>`
+      + `<p class="pwmsg"></p><div class="pwlist"></div>`;
+    const msg = (t, ok) => { const m = box.querySelector('.pwmsg'); m.textContent = t; m.style.color = ok ? '#15803d' : '#b91c1c'; };
+    const A = () => window.bayanAuth, tok = () => window.userToken?.();
+    let users = [];
+    const when = t => t ? new Date(t).toLocaleDateString(UI === 'en' ? 'en-GB' : 'ru-RU') : '—';
+    const draw = () => {
+      box.querySelector('.pwlist').innerHTML = users.length ? users.map(u => `<div class="pwu"><span><b>${esc(u.name || u.email || u.uid)}</b><small>${esc(u.email || '')} · ${esc(L('охирги кириш', 'последний вход', 'last sign-in'))}: ${esc(when(u.last))}</small></span>`
+        + `${u.tg ? '<em title="Telegram">✈️</em>' : ''}${u.tmp ? `<em class="tmp">${esc(L('вақтинча', 'временный', 'temporary'))}</em>` : ''}${u.off ? '<em>⛔</em>' : ''}`
+        + `<button type="button" class="copy" data-one="${esc(u.uid)}">🔑 ${esc(L('Бериш', 'Выдать', 'Give'))}</button>`
+        + `<button type="button" class="copy" data-blk="${esc(u.uid)}" title="${esc(u.off ? L('Блокдан чиқариш', 'Разблокировать', 'Unblock') : L('Блоклаш: бу ҳисоб билан кириб бўлмайди', 'Заблокировать: войти с этой учётной записью будет нельзя', 'Block: this account can no longer sign in'))}">${u.off ? '✅' : '⛔'}</button></div>`).join('') : '';
+    };
+    const load = async quiet => {
+      if (!quiet) msg(L('Юкланмоқда…', 'Загрузка…', 'Loading…'), true);
+      try {
+        const d = await A().srv('users', {}, await tok());
+        users = d.users.filter(u => u.email && !u.admin).sort((a, b) => (b.last || 0) - (a.last || 0)); draw();
+        if (!quiet) msg(L(`${users.length} та ҳисоб.`, `Учётных записей: ${users.length}.`, `${users.length} accounts.`), true);
+      } catch (er) { msg(er.message === 'NO_KEY' ? L('Серверда Firebase калити (FIREBASE_SERVICE_ACCOUNT) ҳали қўйилмаган.', 'На сервере ещё нет ключа Firebase (FIREBASE_SERVICE_ACCOUNT).', 'The server has no Firebase key (FIREBASE_SERVICE_ACCOUNT) yet.') : A().err(er)); }
+    };
+    const give = async (body, b) => {
+      const pw = box.querySelector('[name=tp]').value.trim();
+      if (pw.length < 6) { msg(L('Парол камида 6 белгидан иборат бўлсин.', 'Пароль должен быть не короче 6 символов.', 'The password must be at least 6 characters.')); return box.querySelector('[name=tp]').focus(); }
+      b.disabled = true; msg(L('Қўйилмоқда…', 'Устанавливается…', 'Setting…'), true);
+      try {
+        const d = await A().srv('setpass', { ...body, password: pw }, await tok());
+        msg(L(`Вақтинча парол ${d.done} та ҳисобга қўйилди.`, `Временный пароль установлен для ${d.done}.`, `Temporary password set for ${d.done}.`) + (d.failed.length ? ' ' + L(`${d.failed.length} тасига қўйилмади.`, `Не удалось: ${d.failed.length}.`, `Failed: ${d.failed.length}.`) : ''), !d.failed.length);
+        load(true);
+      } catch (er) { msg(A().err(er)); }
+      finally { b.disabled = false; }
+    };
+    const newAcc = async b => {
+      const name = box.querySelector('[name=nn]').value.trim(), email = box.querySelector('[name=ne]').value.trim(), pw = box.querySelector('[name=tp]').value.trim();
+      if (name.length < 2) { msg(L('Ходимнинг исм ва фамилиясини ёзинг.', 'Укажите имя и фамилию сотрудника.', 'Enter the staff member’s full name.')); return box.querySelector('[name=nn]').focus(); }
+      if (!/^\S+@\S+\.\S+$/.test(email)) { msg(L('Email нотўғри ёзилган.', 'Неверный email.', 'The email is wrong.')); return box.querySelector('[name=ne]').focus(); }
+      if (pw.length < 6) { msg(L('Аввал вақтинча паролни ёзинг (камида 6 белги).', 'Сначала введите временный пароль (не менее 6 символов).', 'Enter the temporary password first (6+ characters).')); return box.querySelector('[name=tp]').focus(); }
+      b.disabled = true;
+      try {
+        await A().srv('create', { name, email, password: pw }, await tok());
+        msg(L(`Ҳисоб очилди: ${email}, парол: ${pw}. Шуни ходимга айтинг.`, `Учётная запись открыта: ${email}, пароль: ${pw}. Сообщите их сотруднику.`, `Account opened: ${email}, password: ${pw}. Tell the staff member.`), true);
+        box.querySelector('[name=nn]').value = box.querySelector('[name=ne]').value = ''; load(true);
+      } catch (er) { msg(er.message === 'EMAIL_EXISTS' ? L('Бу email билан ҳисоб аллақачон бор. Унга рўйхатдан 🔑 билан парол беринг.', 'Учётная запись с этим email уже есть. Выдайте ей пароль кнопкой 🔑 в списке.', 'An account with this email already exists. Give it a password with 🔑 in the list.') : A().err(er)); }
+      finally { b.disabled = false; }
+    };
+    const block = async (u, b) => {
+      b.disabled = true;
+      try { await A().srv('block', { uid: u.uid, off: !u.off }, await tok()); u.off = !u.off; draw(); msg(u.off ? L('Блокланди.', 'Заблокировано.', 'Blocked.') : L('Блокдан чиқарилди.', 'Разблокировано.', 'Unblocked.'), true); }
+      catch (er) { msg(A().err(er)); }
+      finally { b.disabled = false; }
+    };
+    box.addEventListener('toggle', () => { if (box.open && !users.length) load(); });
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.matches('[data-pre]')) load();
+      else if (b.matches('[data-pall]')) { if (confirm(L('Ҳамма ходимларнинг (админдан ташқари) пароли шу вақтинча паролга алмаштирилади ва улар сайтдан чиқиб кетади. Давом этамизми?', 'Пароли всех сотрудников (кроме администратора) будут заменены этим временным паролем, и они выйдут с сайта. Продолжить?', 'Every staff password (except the admin) will be replaced by this temporary one and they will be signed out. Continue?'))) give({ all: true }, b); }
+      else if (b.matches('[data-new]')) newAcc(b);
+      else if (b.dataset.blk) { const u = users.find(x => x.uid === b.dataset.blk); if (u && confirm(u.off ? L(`${u.name || u.email} блокдан чиқарилсинми?`, `Разблокировать ${u.name || u.email}?`, `Unblock ${u.name || u.email}?`) : L(`${u.name || u.email} блоклансинми? У сайтга кира олмайди.`, `Заблокировать ${u.name || u.email}? Войти будет нельзя.`, `Block ${u.name || u.email}? They will not be able to sign in.`))) block(u, b); }
+      else if (b.dataset.one) { const u = users.find(x => x.uid === b.dataset.one); if (confirm(L(`${u?.name || u?.email} учун вақтинча парол қўйилсинми?`, `Установить временный пароль для ${u?.name || u?.email}?`, `Set a temporary password for ${u?.name || u?.email}?`))) give({ uids: [b.dataset.one] }, b); }
+    });
+  }
 }
 </script>
 <script>
