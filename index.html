@@ -1289,6 +1289,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .whmodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin: 10px 0 8px; }
   .whmodes button { border: 2px solid var(--line); background: var(--card); color: var(--text); border-radius: 12px; padding: 10px 6px; font: 700 13.5px var(--font), sans-serif; cursor: pointer; }
   .whmodes button.on { border-color: var(--b2, #0a8ee0); background: #e0f2fe; color: #075985; }
+  .chkstaff label.whio { font-size: 12.5px; color: var(--muted); padding-left: 18px; margin-top: -4px; } .chkstaff label.whio input { width: auto; margin-right: 4px; }
   .whtgs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; } .whtgs small { color: var(--muted); flex: 1 1 260px; } .whtgs .ok { color: #15803d; } .whtgs .er { color: #b91c1c; }
   .whsmp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; margin: 6px 0 2px; } .whsmp small { color: var(--muted); }
   #wh.whsimple .whmg { flex: 1 1 100%; min-width: 0; } #wh.whsimple .whmg .whmodes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } html.mob #wh.whsimple .whmg .whmodes { grid-template-columns: 1fr 1fr; overflow: visible; } #wh.whsimple .whmg .whmodes button { font-size: 17px; padding: 16px 8px; border-radius: 16px; white-space: normal; }
@@ -1867,7 +1868,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v19.12-0070</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v19.12-0080</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -6580,6 +6581,7 @@ document.addEventListener('click', e => {
     if (ADM()) return showBtn();
     try { await myUid(); const v = uid ? await db(`whUsers/${uid}`) : null; role = ROLES[v] ? v : ''; }
     catch (e) { if (e.status) role = ''; }
+    try { invOk = uid ? (await db(`settings/whInvOut/${uid}`)) === true : false; } catch { invOk = false; }
     try { localStorage.setItem('bayan-wh-role', role); } catch {}
     if (tabAuto && tab !== tab0()) { tab = tab0(); if (tab === 'okk') loadAsl(); }
     showBtn(); draw();
@@ -7456,7 +7458,10 @@ document.addEventListener('click', e => {
   // Alex 18.12 «қўлда босишни ҳам қолдир, омборчи ўзи учун босиши мумкин, лекин статуси бўлсин фактурада»: invoices the
   // buyer has not signed yet (Asl Belgisi: codes still the company's) are listed with the shelf codes they carry and their
   // state; the storekeeper may take them out by hand. Signed invoices leave by themselves (shipApply(true)).
-  let invChk = null;
+  // Alex 18.12 «фақат мен рухсат берган омборчи боса олсин»: the manual take-out needs the admin's tick, kept in
+  // settings/whInvOut/<uid> (settings: only the admin writes, every signed-in person reads; no rule change).
+  let invChk = null, invOk = null;
+  const canInv = () => ADM() || invOk === true;
   const invScan = async () => {
     const t = await window.userToken?.(), hd = { headers: { Authorization: 'Bearer ' + t } };
     if (!aslS) await loadAsl();
@@ -7487,7 +7492,7 @@ document.addEventListener('click', e => {
   const invBar = () => {
     const c = invChk; if (!c || !c.list?.length) return '';
     const pk = l => l.reduce((t, k) => t + recQ(recs.get(k) || {}), 0);
-    return `<details class="whexp whinv" open><summary>🧾 ${H(L(`Харидор ҳали имзоламаган фактуралар: ${c.list.length} та`, `Счёт-фактуры, ещё не подписанные покупателем: ${c.list.length}`, `Invoices the buyer has not signed yet: ${c.list.length}`))}</summary><div class="whtbl"><table class="whmt"><thead><tr><th>${H(L('Фактура', 'Счёт-фактура', 'Invoice'))}</th><th>${H(L('Харидор', 'Покупатель', 'Buyer'))}</th><th>${H(L('Ҳолати', 'Статус', 'State'))}</th><th>${H(L('Полкада', 'На полке', 'On shelf'))}</th><th>${H(L('Омбордан чиқарилган', 'Снято со склада', 'Taken out'))}</th><th></th></tr></thead><tbody>${c.list.map(o => `<tr><td>№ ${H(o.no || '—')} <small>${H(dmy(o.date) || o.date)}</small></td><td>${H(o.buyer || '—')}</td><td><span class="whtag nx">⏳ ${H(L('Имзо кутилмоқда', 'Ждёт подписи', 'Awaiting signature'))}</span></td><td class="n">${o.on.length ? pk(o.on) : '—'}</td><td class="n">${o.gone.length ? pk(o.gone) : '—'}</td><td>${o.on.length && can('ship') ? `<button type="button" class="copy" data-invout="${H(o.id)}"${c.busy ? ' disabled' : ''}>🚚 ${H(L('Омбордан чиқариш', 'Снять со склада', 'Take out'))}</button>` : ''}</td></tr>`).join('')}</tbody></table></div><small class="s">${H(L('Харидор имзолаганда кодлар ўзи чиқим бўлади. Омборчи юк кетганда ўзи ҳам чиқариши мумкин: ҳолати «Имзо кутилмоқда» бўлиб туради.', 'Когда покупатель подпишет, коды спишутся сами. Кладовщик может снять их и раньше, при отгрузке: статус останется «Ждёт подписи».', 'Codes leave by themselves once the buyer signs. The storekeeper may take them out earlier; the state stays «Awaiting signature».'))}</small></details>`;
+    return `<details class="whexp whinv" open><summary>🧾 ${H(L(`Харидор ҳали имзоламаган фактуралар: ${c.list.length} та`, `Счёт-фактуры, ещё не подписанные покупателем: ${c.list.length}`, `Invoices the buyer has not signed yet: ${c.list.length}`))}</summary><div class="whtbl"><table class="whmt"><thead><tr><th>${H(L('Фактура', 'Счёт-фактура', 'Invoice'))}</th><th>${H(L('Харидор', 'Покупатель', 'Buyer'))}</th><th>${H(L('Ҳолати', 'Статус', 'State'))}</th><th>${H(L('Полкада', 'На полке', 'On shelf'))}</th><th>${H(L('Омбордан чиқарилган', 'Снято со склада', 'Taken out'))}</th><th></th></tr></thead><tbody>${c.list.map(o => `<tr><td>№ ${H(o.no || '—')} <small>${H(dmy(o.date) || o.date)}</small></td><td>${H(o.buyer || '—')}</td><td><span class="whtag nx">⏳ ${H(L('Имзо кутилмоқда', 'Ждёт подписи', 'Awaiting signature'))}</span></td><td class="n">${o.on.length ? pk(o.on) : '—'}</td><td class="n">${o.gone.length ? pk(o.gone) : '—'}</td><td>${o.on.length && canInv() ? `<button type="button" class="copy" data-invout="${H(o.id)}"${c.busy ? ' disabled' : ''}>🚚 ${H(L('Омбордан чиқариш', 'Снять со склада', 'Take out'))}</button>` : ''}</td></tr>`).join('')}</tbody></table></div><small class="s">${H(L('Харидор имзолаганда кодлар ўзи чиқим бўлади. Омборчи юк кетганда ўзи ҳам чиқариши мумкин: ҳолати «Имзо кутилмоқда» бўлиб туради.', 'Когда покупатель подпишет, коды спишутся сами. Кладовщик может снять их и раньше, при отгрузке: статус останется «Ждёт подписи».', 'Codes leave by themselves once the buyer signs. The storekeeper may take them out earlier; the state stays «Awaiting signature».'))}${canInv() ? '' : ' ' + H(L('Қўлда чиқариш фақат админ рухсат берган ходимга очиқ.', 'Снимать вручную может только сотрудник с разрешением админа.', 'Only staff the admin allowed can take out by hand.'))}</small></details>`;
   };
   const shipList = c => { const pk = l => l.reduce((t, o) => t + recQ(o.x), 0);
     return `<div class="whwarn2 whshp"><span>🚚 ${H(L(`Фактура билан кетган, лекин полкада турибди: ${c.list.length} та код (${pk(c.list)} та қадоқ)`, `Ушли по счёт-фактуре, но числятся на полках: ${c.list.length} ${ruN(c.list.length, 'код', 'кода', 'кодов')} (${pk(c.list)} ${ruN(pk(c.list), 'упаковка', 'упаковки', 'упаковок')})`, `Left on an invoice but still on a shelf: ${c.list.length} codes (${pk(c.list)} packs)`))}</span><button type="button" class="go" data-shpok>✓ ${H(L('Ҳаммасини омбордан чиқариш', 'Снять всё со склада', 'Take them all out'))}</button><button type="button" class="copy" data-shpgo>↻</button></div>`
@@ -7725,7 +7730,7 @@ document.addEventListener('click', e => {
     const perm = r => r === 'view' ? '👁' : (PERM[r] || '').split(' ').filter(p => MODES[p] || p === 'fix' || p === 'cert').map(p => p === 'fix' ? '✓' : p === 'cert' ? '📄' : MODES[p][0]).join(' ');
     return `<div class="chkstaff"><p class="s">${H(L('Ходим аввал сайтга ўз ҳисоби билан кирган бўлиши керак, шунда у шу рўйхатда чиқади. Ходимларни фақат админ қўшади; бош омборчи омбордаги ҳамма амалларни бажаради; омбор ходими жойлайди ва брак/муаммоли белгилайди; лаборант намуна олади; ОКК «ОКК омбори»да ўзига берилган намуналарни кўради ва сертификат юклайди (серия карантиндан чиқади), намунани эса омбор ходими сканерлаб беради; «фақат омборни кўради» ҳисобот, жойлар ва сертификатларни кўради, ҳеч нарсани ўзгартира олмайди.', 'Сотрудник должен хотя бы раз войти на сайт, тогда он появится в списке. Сотрудников добавляет только админ; заведующий делает на складе всё; кладовщик размещает и отмечает брак/проблемы; лаборант берёт образцы; ОКК видит в «Складе ОКК» переданные ему образцы и загружает сертификаты (серия выходит из карантина), а отбор сканирует кладовщик; «только просмотр склада» видит отчёты, места и сертификаты и ничего не может менять.', 'A person must sign in to the site once to appear here. Only the admin adds staff; the head does everything in the warehouse; a worker puts away and marks defects/problems; a lab technician takes samples; QC sees the samples handed to it in «QC store» and uploads certificates (the series leaves quarantine), while the storekeeper scans the samples; «views the warehouse only» sees the reports, places and certificates and can change nothing.'))}</p><div class="ul">`
       + (ul.map(([id, u]) => { const v = staff.c[id], lock = !ADM() && v === 'lead';
-        return `<label><b>${H(u.name || '—')}</b> <small>${H(u.email || '')}</small>${v ? ` <small class="whp">${perm(v)}</small>` : ''}<select data-role="${H(id)}"${lock ? ' disabled' : ''}><option value="">—</option>${Object.entries(ROLES).filter(([r]) => ADM() || r !== 'lead' || v === 'lead').map(([r, t]) => `<option value="${r}"${v === r ? ' selected' : ''}>${H(t)}</option>`).join('')}</select></label>`; }).join('') || `<p class="s">${H(L('Ҳали рўйхатдан ўтган ходим йўқ.', 'Зарегистрированных сотрудников пока нет.', 'No staff have registered yet.'))}</p>`) + `</div></div>`;
+        return `<label><b>${H(u.name || '—')}</b> <small>${H(u.email || '')}</small>${v ? ` <small class="whp">${perm(v)}</small>` : ''}<select data-role="${H(id)}"${lock ? ' disabled' : ''}><option value="">—</option>${Object.entries(ROLES).filter(([r]) => ADM() || r !== 'lead' || v === 'lead').map(([r, t]) => `<option value="${r}"${v === r ? ' selected' : ''}>${H(t)}</option>`).join('')}</select></label>${ADM() && (v === 'staff' || v === 'lead') ? `<label class="whio"><input type="checkbox" data-io="${H(id)}"${staff.io?.[id] === true ? ' checked' : ''}> 🚚 ${H(L('Имзо кутаётган фактура бўйича қўлда омбордан чиқариши мумкин', 'Может вручную снимать со склада по неподписанным счёт-фактурам', 'May take out by hand on unsigned invoices'))}</label>` : ''}`; }).join('') || `<p class="s">${H(L('Ҳали рўйхатдан ўтган ходим йўқ.', 'Зарегистрированных сотрудников пока нет.', 'No staff have registered yet.'))}</p>`) + `</div></div>`;
   };
   // Alex 18.12: «отборни склад сканер қилиб беради ва ОКК омбори ҳам очилсин, олган отборларини кўриб туради». The samples
   // the storekeeper scanned out to ОКК, by medicine and series, with the certificate each series has or still waits for.
@@ -7773,7 +7778,7 @@ document.addEventListener('click', e => {
   };
   const loadStaff = async () => {
     staffErr = '';
-    try { const [u, c] = await Promise.all([db('users'), db('whUsers')]); staff = { u: u || {}, c: c || {} }; }
+    try { const [u, c, io] = await Promise.all([db('users'), db('whUsers'), db('settings/whInvOut').catch(() => ({}))]); staff = { u: u || {}, c: c || {}, io: io || {} }; }
     catch { staff = null; staffErr = L('Ходимлар рўйхатини ўқиб бўлмади. Firebase’да янги қоидаларни (firebase-rules.json) Publish қилинг.', 'Не удалось прочитать список сотрудников. Опубликуйте новые правила Firebase (firebase-rules.json).', 'Could not read the staff list. Publish the new Firebase rules (firebase-rules.json).'); }
     draw();
   };
@@ -7846,7 +7851,7 @@ document.addEventListener('click', e => {
     if (t.dataset.rced) { recvEdit = recvEdit === t.dataset.rced ? '' : t.dataset.rced; draw(); const i = box.querySelector('[data-rcmv]'); if (i) { i.focus(); i.select(); } return; }
     if (t.matches('[data-shpgo]')) return shipRun();
     if (t.matches('[data-shpok]')) return shipApply();
-    if (t.dataset.invout) return invOut(t.dataset.invout);
+    if (t.dataset.invout) return canInv() && invOut(t.dataset.invout);
     if (t.matches('[data-ovdgo]')) return ovdRun();
     if (t.matches('[data-tgsum]')) return tgSend();
     if (t.dataset.simple) { try { localStorage.setItem('bayan-wh-simple', t.dataset.simple); } catch {} if (t.dataset.simple === '0') box.classList.remove('whsimple'); draw(); return; }
@@ -7929,6 +7934,12 @@ document.addEventListener('click', e => {
       try { const o = await readOneC(el.files[0]); onec = o; draw(); try { await db('wh/onec', 'PUT', o); } catch { alert(L('Файл ўқилди, лекин умумий базага сақланмади: у фақат шу браузерда кўринади.', 'Файл прочитан, но не сохранён в общей базе: он виден только в этом браузере.', 'Read, but not saved to the shared base: only this browser sees it.')); } }
       catch (x) { alert(x.message || L('Файлни ўқиб бўлмади.', 'Не удалось прочитать файл.', 'Could not read the file.')); }
       return;
+    }
+    if (el.dataset.io) {
+      const id = el.dataset.io, v = el.checked; el.disabled = true;
+      try { await db(`settings/whInvOut/${id}`, v ? 'PUT' : 'DELETE', v ? true : undefined); if (v) staff.io[id] = true; else delete staff.io[id]; }
+      catch { alert(L('Сақлаб бўлмади.', 'Не удалось сохранить.', 'Could not save.')); }
+      return draw();
     }
     if (el.dataset.role) {
       const id = el.dataset.role, v = el.value || null; el.disabled = true;
