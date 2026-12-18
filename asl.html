@@ -167,6 +167,9 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
 #tb td.pn { font-weight: 500; } #tb td.dt { font-weight: 400; }
 .mxc { font-weight: 600; letter-spacing: .2px; color: #14532d; } .mxc.inv { color: #1e3a8a; }
 .mxk { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 10px 14px; margin-top: 12px; } .mxk.no { background: #fff8ec; border-color: #fed7aa; } .mxk.bad { background: #fef2f2; border-color: #fecaca; }
+.cadd { background: #eff6ff; border-color: #bfdbfe; } .cadd .cf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin: 10px 0; } .cadd .cf label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); } .cadd .cf label.w { grid-column: 1 / -1; }
+.cadd .cf input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 14px; color: var(--ink, #0f172a); background: #fff; } .cadd .cf input.bad { border-color: #dc2626; background: #fef2f2; } .cadd .cm { font-size: 13px; margin-left: 8px; } .cadd .cm.err { color: #b91c1c; } .cadd.ok { background: #f0fdf4; border-color: #bbf7d0; }
+@media (max-width: 700px) { .cadd .cf { grid-template-columns: 1fr; } .cadd .cm { display: block; margin: 8px 0 0; } }
 .mxk .big { font: 700 19px ui-monospace, Consolas, monospace; letter-spacing: .6px; } .mxk .row { gap: 8px; } .mxk p { margin: 4px 0 0; font-size: 13px; }
 [hidden] { display: none !important; }
 @media (max-width: 900px) { .kp, #kp, #dKp { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
@@ -474,7 +477,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
 
   // ---- Products ----
   let tasProg = '';
-  let data = { products: [] }, cat = new Set(), mx = new Map(), mxt = new Map(), mxi = {}, mxbc = {}, apps = {}, filter = 'all', sort = ['updatedAt', -1], stat = {};
+  let data = { products: [] }, cat = new Set(), catRows = [], mx = new Map(), mxt = new Map(), mxi = {}, mxbc = {}, apps = {}, filter = 'all', sort = ['updatedAt', -1], stat = {};
   const daysTo = v => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : Math.ceil((d - Date.now()) / 864e5); };
   const isNew = p => p.status === 'PUBLISHED' && p.pack !== 'BOX' && /^\d{13}$/.test(g13(p.gtin)) && !cat.has(g13(p.gtin));
   const mxOf = p => mx.get(g13(p.gtin));   // 'yes' | 'no' | 'err' | undefined (not checked in this browser)
@@ -550,7 +553,58 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     return `<div class="mxk"><b>📨 ${L('Тасниф’га ариза юборилган', 'Заявка в Тасниф отправлена', 'Application sent to Tasnif')}: ${esc(dmyhm(a.sentAt))}</b><p class="mut">${a.code
       ? esc(L(`Олинган код: ${a.code}`, `Полученный код: ${a.code}`, `Code received: ${a.code}`))
       : L('Тасниф ҳали код бермаган, жавоб кутилмоқда. Код берилгач, шу ерда кўринади.', 'Тасниф ещё не присвоил код, ждём ответа. Когда код будет присвоен, он появится здесь.', 'Tasnif has not given a code yet. It will show here once given.')}</p></div>`; };
-  const mxCard = p => appLine(p) + wrongCard(p) + twinCard(p) + mxCard0(p);
+  const mxCard = p => appLine(p) + catCard(p) + wrongCard(p) + twinCard(p) + mxCard0(p);
+  // «＋ To the catalogue»: a barcode that Asl Belgisi has and the site catalogue lacks is added by the admin in one click.
+  // The row has the catalogue's own shape (Latin name, Cyrillic name, form and dose, package) and goes to settings/catalog,
+  // the same place the admin's «Каталог» import writes to; the main site takes it from there by itself.
+  const cSp = s => String(s ?? '').replace(/[<>]/g, c => c === '<' ? '‹' : '›').replace(/\s+/g, ' ').trim();
+  const cGtinOk = c => { if (!/^\d{13}$/.test(c)) return false; const d = c.split('').reverse(); let n = 0; for (let i = 1; i < d.length; i++) n += +d[i] * (i % 2 ? 3 : 1); return (10 - n % 10) % 10 === +d[0]; };
+  const C_CYR = /[А-Яа-яЁёЎўҚқҒғҲҳ]/, C_STOP = /^(\d|№|n\d|р-р|раствор|таблет|капсул|порош|концентр|сироп|маз[ьи]|гел[ья]|капл|суспенз|лиофил|эмульс|крем|спрей|амп|для|инъек|инфуз|inyeksiya|in[’'`ʻ]?ek|eritma|tablet|kapsul|kukun|konsentr|sirop|sharbat|uchun|infuz|solution|for)/i;
+  const cLead = s => { const w = cSp(s).split(' '), out = []; for (const x of w) { if (out.length && C_STOP.test(x)) break; out.push(x); } return out.join(' ').replace(/[,;:]+$/, ''); };
+  const cDraft = p => {
+    const br = cSp(p.brand), ru = cSp(p.ru), uz = cSp(p.uz), lr = cLead(ru), lu = cLead(uz);
+    const b = C_CYR.test(br) ? br : C_CYR.test(lr) ? lr : C_CYR.test(lu) ? lu : '', n = br && !C_CYR.test(br) ? br : !C_CYR.test(lu) ? lu : !C_CYR.test(lr) ? lr : '';
+    const rest = (ru || uz).slice((ru ? lr : lu).length).trim();
+    const cap = x => x ? x[0].toUpperCase() + x.slice(1) : '';
+    const d = cap(cSp([p.form, p.dose].filter(Boolean).join(' ')) || rest.replace(/\s*№\s*\d+.*$/, '').trim());
+    const pk = cap(cSp([p.secondary, p.inPack, p.primary, p.inPrimary].filter(Boolean).join(' '))) || (/№\s*\d+/.exec(ru || uz) || [''])[0];
+    return { n, b, d, p: pk };
+  };
+  const catCard = p => { if (!isNew(p)) return '';
+    const g = g13(p.gtin), ok = cGtinOk(g) && g.startsWith('478009086');
+    const head = `<b>🆕 ${L('Бу штрих-код сайт каталогида йўқ', 'Этого штрихкода нет в каталоге сайта', 'This barcode is not in the site catalogue')}</b>`;
+    if (!ADMIN || !ok) return `<div class="mxk cadd">${head}<p class="mut">${!ok ? L('Штрих-код корхона префиксига (478009086) тўғри келмайди ёки назорат рақами нотўғри, шунинг учун каталогга қўшилмайди.', 'Штрихкод не подходит под префикс предприятия (478009086) или у него неверная контрольная цифра, поэтому в каталог он не добавляется.', 'The barcode does not match the company prefix (478009086) or its check digit is wrong, so it cannot be added.')
+      : L('Каталогга уни администратор қўшади: шу картада «＋ Каталогга қўшиш» тугмаси орқали.', 'В каталог его добавляет администратор: кнопкой «＋ Добавить в каталог» в этой карточке.', 'The administrator adds it with the “＋ Add to the catalogue” button in this card.')}</p></div>`;
+    const v = cDraft(p), f = (k, t, w, ph) => `<label${w ? ' class="w"' : ''}>${esc(t)}<input type="text" data-cf="${k}" maxlength="300" value="${esc(v[k])}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
+    return `<div class="mxk cadd" data-cadd="${esc(p.gtin)}">${head}<p class="mut">${L('Қўшилгач, у асосий сайт рўйхатида, МХИК текширувида, хатлов ва омборда кўринади. Қаторлар Asl Belgisi картасидан тўлдирилди: текшириб, керак бўлса тузатинг.', 'После добавления он появится в списке основного сайта, в проверке ИКПУ, в инвентаризации и на складе. Поля заполнены из карточки Asl Belgisi: проверьте и при необходимости исправьте.', 'Once added it shows in the main list, the code check, the inventory and the warehouse. The fields come from the Asl Belgisi card: check and correct them.')}</p>`
+      + `<div class="cf">${f('n', L('Номи (лотинча)', 'Название (латиницей)', 'Name (Latin)'), 0, 'Raviten')}${f('b', L('Номи (кириллча)', 'Название (кириллицей)', 'Name (Cyrillic)'), 0, 'Равитен')}`
+      + `${f('d', L('Шакли ва дозаси', 'Форма и дозировка', 'Form and dose'), 1, 'Раствор для инъекций 100 мг/5 мл')}${f('p', L('Қадоғи', 'Упаковка', 'Package'), 1, 'Картонном пенале 1 блистерная упаковка 5 стеклянных ампул 5 мл.')}</div>`
+      + `<button type="button" class="btn p" data-cgo>＋ ${L('Каталогга қўшиш', 'Добавить в каталог', 'Add to the catalogue')}</button><span class="cm" role="status"></span></div>`; };
+  const catAdd = async box => {
+    const p = data.products.find(x => x.gtin === box.dataset.cadd); if (!p) return;
+    const g = g13(p.gtin), inp = k => box.querySelector(`[data-cf="${k}"]`), v = Object.fromEntries(['n', 'b', 'd', 'p'].map(k => [k, cSp(inp(k).value)]));
+    const msg = box.querySelector('.cm'), btn = box.querySelector('[data-cgo]'), say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
+    ['n', 'b', 'd', 'p'].forEach(k => inp(k).classList.remove('bad'));
+    if (!(v.n + v.b)) { inp('n').classList.add('bad'); inp('b').classList.add('bad'); inp('n').focus(); return say(L('Дори номини ёзинг.', 'Укажите название препарата.', 'Enter the medicine name.'), 1); }
+    if (!v.p) { inp('p').classList.add('bad'); inp('p').focus(); return say(L('Қадоғини ёзинг (масалан, «№5» ёки тўлиқ тавсифи).', 'Укажите упаковку (например, «№5» или полное описание).', 'Enter the package (for example “№5”).'), 1); }
+    const twin = catRows.find(r => r[0] !== g && [1, 2, 3, 4].every(i => cSp(r[i]).toLowerCase() === [v.n, v.b, v.d, v.p][i - 1].toLowerCase()));
+    if (twin && box.dataset.tw !== '1') { box.dataset.tw = '1'; return say(L(`Каталогда шу ном, доза ва қадоқ билан бошқа штрих-код бор: ${twin[0]}. Фарқини қадоқ қаторига ёзинг ёки шундай қўшиш учун тугмани яна босинг.`, `В каталоге уже есть другой штрихкод с таким же названием, дозировкой и упаковкой: ${twin[0]}. Укажите отличие в строке упаковки или нажмите кнопку ещё раз, чтобы добавить как есть.`, `Another barcode has the same name, dose and package: ${twin[0]}. Write the difference in the package field, or press again to add as it is.`), 1); }
+    btn.disabled = true; say(L('Сақланмоқда…', 'Сохранение…', 'Saving…'));
+    try {
+      await fdb('settings/catalog', 'PATCH', { [g]: v });
+      const d = new Date();
+      fdb('settings/catalogInfo', 'PUT', { file: ('Asl Belgisi: ' + (v.b || v.n)).slice(0, 120), at: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`, add: 1, upd: 0, date: '' }).catch(() => {});
+    } catch (e) {
+      btn.disabled = false;
+      return say(e.status === 401 || e.status === 403 ? L('Сақлаб бўлмади: каталогни фақат администратор ўзгартира олади. Асосий сайтда администратор сифатида қайта киринг.', 'Не удалось сохранить: каталог меняет только администратор. Войдите на основном сайте как администратор заново.', 'Not saved: only the administrator may change the catalogue. Sign in again as the administrator.')
+        : L('Сақлаб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', 'Не удалось сохранить. Проверьте интернет и повторите попытку.', 'Not saved. Check the connection and try again.'), 1);
+    }
+    cat.add(g); catRows.push([g, v.n, v.b, v.d, v.p]);
+    box.classList.add('ok'); box.removeAttribute('data-cadd');
+    box.innerHTML = `<b>✅ ${L('Каталогга қўшилди', 'Добавлено в каталог', 'Added to the catalogue')}</b><p class="mut">${esc([v.b || v.n, v.d, v.p].filter(Boolean).join(' · '))}</p><p class="mut">${L('Асосий сайт очиқ бўлса, янги код кўриниши учун у ўзи янгиланади ёки янгилашни таклиф қилади. Хато кетган бўлса, администратор панелидаги «🧾 Каталог» бўлимида олиб ташлаш мумкин.', 'Если основной сайт открыт, он обновится сам или предложит обновить страницу, чтобы показать новый код. Если допущена ошибка, код можно убрать в разделе «🧾 Каталог» панели администратора.', 'An open main site reloads by itself or offers to. A mistake can be removed in the “🧾 Catalogue” tab of the admin panel.')}</p>`
+      + `<p><a class="btn" href="./?q=${encodeURIComponent(g)}">🔍 ${L(`Асосий сайтда ${CODE} текшириш`, `Проверить ${CODE} на основном сайте`, `Check ${CODE} on the main site`)}</a></p>`;
+    draw();
+  };
   const mxCard0 = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p), code = mxCode(p);
     const inv = i ? L(`Ҳисоб-фактураларда: ${i.code} (охиргиси ${dmy(i.date)}, ${num(i.n)} та қатор)`, `В счетах-фактурах: ${i.code} (последний ${dmy(i.date)}, строк: ${num(i.n)})`, `In the invoices: ${i.code} (latest ${dmy(i.date)}, ${num(i.n)} lines)`) : '';
     if (!code && mxSt(p) === 'applied') return i ? `<div class="mxk no"><p class="mut">${esc(inv)} ${L('Тасниф’да бу штрих-кодга ҳали код боғланмаган.', 'В Тасниф к этому штрихкоду код ещё не привязан.', 'Tasnif has no code for this barcode yet.')}</p></div>` : '';
@@ -787,6 +841,9 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     b.disabled = false;
   });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  $('dBody').addEventListener('click', e => { const b = e.target.closest('[data-cgo]'); if (b) catAdd(b.closest('[data-cadd]')); });
+  $('dBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-cf]')) { e.preventDefault(); catAdd(e.target.closest('[data-cadd]')); } });
+  $('dBody').addEventListener('input', e => { if (e.target.matches('[data-cf]')) { e.target.classList.remove('bad'); const b = e.target.closest('[data-cadd]'); if (b) delete b.dataset.tw; } });
   $('tb').addEventListener('click', e => openCard(e.target.closest('tr')?.dataset.g));
   const openCard = async g => {
     const p = data.products.find(x => x.gtin === g); if (!p) return;
@@ -1420,12 +1477,11 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   // Alex 18.12: the tiles and charts fold into one slim line (bayan-asl-kpshut)
   const kpShut = () => localStorage.getItem('bayan-asl-kpshut') === '1';
   const kpBtn = () => { const b = $('kpFold'); if (b) { b.textContent = kpShut() ? L('▾ Плиткаларни очиш', '▾ Показать плитки', '▾ Show the tiles') : L('▴ Плиткаларни йиғиш', '▴ Свернуть плитки', '▴ Fold the tiles'); b.setAttribute('aria-expanded', String(!kpShut())); } };
-  // A batch made before the period began was marked (partly) before it too: its utilisation reports are not all in the list, so
-  // «marked − sold» says nothing (Alex, 2026-12-17: 2351025 made 01.10.2025 showed 5 845 marked against 13 330 sold).
-  const before = r => !!(r.made && ser?.from && String(r.made).slice(0, 10) < String(ser.from).slice(0, 10));
-  // A batch made before the period is left uncounted («—») only when its numbers show that part of it was marked before the
-  // period (more went out than was marked); otherwise its difference counts as usual (Alex, 2026-12-17: 2630726A 16 145 / 16 133).
-  const early = r => before(r) && (!(r.marked > 0) || r.marked - r.sold + (r.back || 0) < 0);
+  // More went out of a batch than was marked: its utilisation reports are not all in Asl Belgisi (the batch was marked, wholly
+  // or partly, before the reports began), so «marked − sold» says nothing and the balance is left uncounted («—»).
+  // Alex, 2026-12-17: 2351025 made 01.10.2025 showed 5 845 marked against 13 330 sold. Since 18.12 the documents are read back
+  // to 2021 (invoices of old batches, far fewer utilisation reports), so the rule no longer looks at the start of the period.
+  const early = r => r.marked > 0 && r.marked - r.sold + (r.back || 0) < 0;
   // Sold but not accepted yet (Alex, 2026-12-18): an invoice the buyer has not signed still counts as sold — the medicine left
   // with it — but its codes stay with the company until the buyer signs. Shown apart: packs of this batch on such invoices.
   const accOf = id => (docs?.docs || []).find(d => d.id === id)?.acc?.st || '';
@@ -1452,7 +1508,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     ['out', L('Тўлиқ жўнатилган', 'Отгружены полностью', 'Fully sent out'), r => r.marked > 0 && left(r) <= 0],
     ['exp', L('Муддати 6 ойдан кам', 'Срок менее 6 месяцев', 'Under 6 months left'), r => { const d = daysTo(r.exp); return d !== null && d < 183 && left(r) > 0; }],
     ['uns', L('⏳ Имзо кутилмоқда', '⏳ Ждут подписи', '⏳ Awaiting signature'), r => unsN(r) > 0],
-    ['nou', L('Қўллаш ҳисоботи даврдан олдин', 'Нанесение до начала периода', 'Applied before the period'), r => !r.marked || early(r)]];
+    ['nou', L('Қўллаш ҳисоботи йўқ ёки тўлиқ эмас', 'Нанесение: отчёта нет или неполный', 'No or partial utilisation report'), r => !r.marked || early(r)]];
   const SCOLS = [['name', L('Дори', 'Препарат', 'Medicine')], ['series', L('Серия', 'Серия', 'Batch')], ['made', L('Ишлаб чиқарилган', 'Произведено', 'Made')], ['exp', L('Яроқлилик муддати', 'Годен до', 'Expires')],
     ['marked', L('Кодланган', 'Маркировано', 'Marked')], ['back', L('Қайтган', 'Возврат', 'Returned')], ['inn', L('Жами кирим', 'Итого приход', 'Total in')], ['sold', L('Жами чиқим: сотилган, ҳисобдан чиқарилган, отбор ОКК, брак', 'Итого расход: продано, списано, отбор ОКК, брак', 'Total out: sold, written off, QC samples, defects')], ['left', L('Қолдиқ', 'Остаток', 'Balance')],
     ['buyers', L('Харидорлар', 'Покупатели', 'Buyers')], ['last', L('Охирги ҳаракат', 'Последнее движение', 'Last movement')]];
@@ -1610,7 +1666,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       + kv(L('Жўнатилган қадоқ', 'Отгружено упаковок', 'Packs sent out'), esc(num(r.sold))) + (r.back ? kv(L('Қайтиб келган қадоқ', 'Возвращено упаковок', 'Packs returned'), esc(num(r.back))) : '')
       + kv(L('Жами чиқим', 'Итого расход', 'Total out'), `<b>${esc(num(outT(r)))}</b>`)
       + (r.nocode ? kv(L('Кодсиз жўнатилган (фактурада маркировка коди йўқ)', 'Отгружено без кодов (в счёте-фактуре нет кодов)', 'Sent without codes'), esc(num(r.nocode))) : '')
-      + kv(L('Қолдиқ', 'Остаток', 'Balance'), l === null ? (early(r) ? L('ҳисобланмайди: серия давр бошланишидан олдин ишлаб чиқарилган ва бир қисми ундан олдин кодланган', 'не считается: серия выпущена до начала периода и частично промаркирована раньше', 'not counted: made before the period and partly marked before it') : '') : esc(num(l))) + kv(L('Харидорлар сони', 'Кол-во покупателей', 'Buyers'), esc(num(r.buyers)))
+      + kv(L('Қолдиқ', 'Остаток', 'Balance'), l === null ? (early(r) ? L('ҳисобланмайди: Asl Belgisi’да бу сериянинг қўллаш (кодлаш) ҳисоботлари тўлиқ эмас, сотилгани кодланганидан кўп', 'не считается: в Asl Belgisi отчёты о нанесении по этой серии неполные, продано больше, чем промаркировано', 'not counted: the utilisation reports of this batch are incomplete in Asl Belgisi, more was sold than marked') : '') : esc(num(l))) + kv(L('Харидорлар сони', 'Кол-во покупателей', 'Buyers'), esc(num(r.buyers)))
       + kv(L('Дори карточкаси', 'Карточка препарата', 'Medicine card'), r.gtin && pOf(r.gtin) ? prodLink(r.gtin) : '') + '</div>'
       // where the batch went (Alex 18.12: «умумий расход турсин, карточкаси босилганда кўринсин»)
       + (l === null ? '' : `<h3>${L('Кирим ва чиқим', 'Приход и расход', 'In and out')}</h3><div class="sled wl">${[[L('Кодланган', 'Маркировано', 'Marked'), r.marked], [L('+ Қайтган', '+ Возврат', '+ Returned'), r.back || 0], ...outParts(r).filter(p => p[2] || p[1]).map(p => ['− ' + p[0], p[1]])].map(([t, v]) => `<div><span>${esc(t)}</span><span>${esc(num(v))}</span></div>`).join('')}<div class="tot"><span>= ${L('Қолдиқ', 'Остаток', 'Balance')}</span><span class="${l < 0 ? 'neg' : ''}">${esc(num(l))}${unsT(unsN(r))}</span></div></div>`)
@@ -2044,7 +2100,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     if (!(ls('bayan-user-rt') || ls('bayan-admin-rt')))
       return gate(`<h2>${L('Аввал сайтга киринг', 'Сначала войдите на сайт', 'Sign in first')}</h2><p class="mut">${L('Бу саҳифа фақат тизимга кирган ходимлар учун. Асосий сайтда кириб, шу саҳифани қайта очинг.', 'Эта страница только для вошедших сотрудников. Войдите на основном сайте и откройте страницу снова.', 'This page is for signed-in staff only. Sign in on the main site and open this page again.')}</p><p><a class="btn p" href="./">${L('Асосий сайтга ўтиш', 'Перейти на основной сайт', 'Go to the main site')}</a></p>`);
     // The site catalogue (built-in list and barcodes the admin added) and this browser's saved MXIK checks.
-    try { const c = await fetch('catalog.json', { cache: 'no-cache' }).then(r => r.json()); (c.catalog || []).forEach(r => cat.add(String(r[0]))); } catch {}
+    try { const c = await fetch('catalog.json', { cache: 'no-cache' }).then(r => r.json()); catRows = (c.catalog || []).filter(Array.isArray); catRows.forEach(r => cat.add(String(r[0]))); } catch {}
     try { Object.keys(ls('bayan-cat-extra') || {}).forEach(g => cat.add(g)); } catch {}
     try { const t = await token(); const r = t && await fetch(`${DB}/settings/catalog.json?shallow=true&auth=${encodeURIComponent(t)}`); if (r && r.ok) Object.keys(await r.json() || {}).forEach(g => cat.add(g)); } catch {}
     try { for (const [g, r] of ls('bayan-ikpu-results') || []) setAns(String(g), r.state, (r.items || []).filter(i => i && i.mxikCode).map(i => ({ code: String(i.mxikCode), name: i.mxikName || '' })), 0); } catch {}
