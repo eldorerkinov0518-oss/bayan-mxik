@@ -58,6 +58,20 @@ tbody tr { cursor: pointer; } tbody tr:hover { background: #f7f9fd; }
 .pbx { border: 1px solid #f3d3a5; background: #fffaf0; border-radius: 10px; padding: 8px 14px; } .pbx ul { margin: 6px 0; padding-left: 20px; } .pbx .ok { color: #166534; font-weight: 600; } .pbx .no { color: #991b1b; font-weight: 600; }
 .cpv { cursor: copy; border-radius: 4px; } .cpv:hover { background: #fff3c4; outline: 1px dashed #d4a017; } .cpv.cpd { background: #dcfce7; outline: 1px solid #16a34a; }
 .cpt { position: fixed; z-index: 99; background: #14532d; color: #fff; font-size: 12.5px; padding: 5px 10px; border-radius: 7px; pointer-events: none; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+.kp.flow .dfold { flex: 1 1 100%; text-align: left; background: #fff; border: 1px solid #d8dee9; border-radius: 8px; padding: 4px 10px; font: 600 12.5px var(--font); color: #334155; cursor: pointer; } .kp.flow .dfold span { color: #64748b; font-weight: 500; margin-left: 4px; } html.nochart .sdns { display: none !important; }
+/* Desktop: everything above a big table stays in one compact block and only the table rows scroll, under a fixed head
+   (Alex, 2026-12-18, variant Б: tiles and small charts in one row, filters under them). */
+@media (min-width: 701px) {
+  #tS:not([hidden]), #tD:not([hidden]), #tP:not([hidden]) { display: flex; flex-direction: column; height: calc(100vh - var(--toph, 140px)); }
+  #tS > *, #tD > *, #tP > * { flex: none; } #sTw, #tD .tw, #tP .tw { flex: 1 1 auto; min-height: 120px; max-height: none !important; } #sCards:not([hidden]) { flex: 1 1 auto; overflow: auto; }
+  #tS .kp, #tD .kp, #tP .kp { margin: 8px 0; } #tS .kp .k, #tD .kp .k, #tP .kp .k { padding: 8px 12px; } #tS .kp .k b, #tD .kp .k b, #tP .kp .k b { font-size: 20px; }
+  #tS .sbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } #tS .sbar > .row { flex: 1 1 600px; margin: 0; } #tS .sbar .ssw { margin: 0; }
+  #tS .kp.flow { flex-wrap: nowrap; align-items: stretch; } #tS .kp.flow .k { flex: 1 1 120px; }
+  #tS .kp.flow .dfold { flex: 0 0 auto; order: 9; writing-mode: vertical-rl; padding: 6px 3px; font-size: 11.5px; } #tS .kp.flow .dfold span { margin: 4px 0 0; }
+  #tS .kp.flow .sdns { flex: 0 0 auto; display: flex; gap: 8px; } #tS .dnc { grid-template-columns: 64px auto; padding: 6px 10px; gap: 2px 10px; } #tS .dnc svg { width: 64px; height: 64px; } #tS .dnc h5 { font-size: 11px; } #tS .dnc ul { font-size: 11px; gap: 1px; } #tS .dnc li { grid-template-columns: 8px auto auto; } #tS .dnc li :nth-child(4) { display: none; }
+  #th, #sTh, #dTh { position: sticky; top: 0; z-index: 4; } #th th, #sTh th, #dTh th { position: static; }
+}
+@media print { #tS, #tD, #tP { height: auto !important; display: block !important; } #tP .tw, #sTw, #tD .tw { max-height: none !important; } }
 .b.gr { background: #dcfce7; color: #166534; } .b.or { background: #ffedd5; color: #9a3412; } .b.rd { background: #fee2e2; color: #991b1b; } .b.bl { background: #dbeafe; color: #1e40af; } .b.gy { background: #eef2f7; color: #475569; }
 .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; white-space: nowrap; }
 .note { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-top: 14px; }
@@ -287,8 +301,8 @@ nav small { display: none; }
     </div>
     <div id="dsMsgS" class="note err" hidden></div>
     <div class="kp" id="sKp"></div>
-    <div class="row"><span id="sChips" class="row"></span><input id="sq" class="q" type="search" autocomplete="off"></div>
-    <div class="ssw" id="sSw"></div>
+    <div class="sbar"><div class="row"><span id="sChips" class="row"></span><input id="sq" class="q" type="search" autocomplete="off"></div>
+    <div class="ssw" id="sSw"></div></div>
     <div class="tw" id="sTw"><table><thead id="sTh"></thead><tbody id="sTb"></tbody></table></div>
     <div class="scs" id="sCards" hidden></div>
     <div class="mut" id="sFoot" style="margin-top:8px"></div>
@@ -324,6 +338,11 @@ nav small { display: none; }
   const z = n => String(n).padStart(2, '0');
   const dmy = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`; };
   const dmyhm = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : `${dmy(d)} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+  const layH = () => { const n = document.querySelector('nav'), h = document.querySelector('header'), b = document.querySelector('#tS .sbar');
+    const st = document.documentElement.style; st.setProperty('--navh', (n?.offsetHeight || 70) + 'px'); st.setProperty('--toph', ((h?.offsetHeight || 0) + (n?.offsetHeight || 0) + 58) + 'px'); if (b) st.setProperty('--sbarh', b.offsetHeight + 'px'); };
+  addEventListener('resize', layH); setTimeout(layH, 0); setTimeout(layH, 800);
+  const chOff = () => { try { const v = localStorage.getItem('bayan-asl-charts'); return v === '0'; } catch { return false; } };
+  const chSet = () => document.documentElement.classList.toggle('nochart', chOff()); chSet();
   const g13 = g => String(g || '').replace(/^0+(?=\d{13}$)/, '');
   // A value that is copied when clicked (Alex, 2026-12-18: codes, ИКПУ, barcodes and ИНН are copied on a click, not opened).
   const cpv = (v, shown, cls = 'mono') => v ? `<span class="cpv ${cls}" data-v="${esc(v)}" title="${esc(L('Босинг: нусха олинади', 'Нажмите, чтобы скопировать', 'Click to copy'))}">${shown === undefined ? esc(v) : shown}</span>` : '';
@@ -372,7 +391,7 @@ nav small { display: none; }
     ['tC', L('🔎 Кодлар', '🔎 Коды', '🔎 Codes'), L('Код ҳолати ва ҳаракати', 'Статус и движение кода', 'Code status and moves')],
     ['tS', L('📊 Сериялар', '📊 Серии', '📊 Batches'), L('Қўлланган, сотилган, қолган', 'Нанесено, продано, остаток', 'Applied, sold, left')],
     ['tD', L('📄 Ҳужжатлар', '📄 Документы', '📄 Documents'), L('Фактуралар ва актлар', 'Счета-фактуры и акты', 'Invoices and acts')]];
-  const show = id => { TABS.forEach(([t]) => { $(t).hidden = t !== id; }); if (id === 'tC' && !matchMedia('(pointer: coarse)').matches) setTimeout(() => $('cq').focus(), 0); if (id === 'tS' || id === 'tD') dsLoad(); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id)); try { history.replaceState(null, '', '#' + id.slice(1).toLowerCase()); } catch {} };
+  const show = id => { TABS.forEach(([t]) => { $(t).hidden = t !== id; }); if (id === 'tC' && !matchMedia('(pointer: coarse)').matches) setTimeout(() => $('cq').focus(), 0); if (id === 'tS' || id === 'tD') dsLoad(); setTimeout(layH, 50); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id)); try { history.replaceState(null, '', '#' + id.slice(1).toLowerCase()); } catch {} };
   $('tabs').innerHTML = TABS.map(([t, n, d]) => { const k = n.indexOf(' '); return `<button type="button" data-t="${t}"><i>${n.slice(0, k)}</i><span>${n.slice(k + 1)}</span><small>${d}</small></button>`; }).join('')
     // The warehouse (shelves, samples, defects, certificates) lives on the main site; this tab opens it alone in its own window (Alex, 2026-12-17).
     + `<a class="tl" href="./?only=wh" target="bayan-wh"><i>🏬</i><span>${L('Омбор', 'Склад', 'Warehouse')}</span><small>${L('↗ Янги ойнада', '↗ В новом окне', '↗ In a new window')}</small></a>`;
@@ -1312,6 +1331,7 @@ nav small { display: none; }
       + ft('out', 'fs', cS, L('Сотилган', 'Продано', 'Sold'), L('ҳисоб-фактуралар билан', 'по счетам-фактурам', 'by invoices')) + '<i>=</i>'
       + ft('left', 'fl', cL, L('Қолдиқ', 'Остаток', 'Balance'), L(`${num(C.length)} серия бўйича`, `по ${num(C.length)} сериям`, `over ${num(C.length)} batches`))
       + ft('exp', nE ? 'warn' : '', nE, L('Муддати 6 ойдан кам', 'Срок менее 6 месяцев', 'Under 6 months left'), L('қолдиғи борлар', 'с остатком', 'with a balance'))
+      + `<button type="button" class="dfold" aria-expanded="${!chOff()}">📊 ${L('Диаграммалар', 'Диаграммы', 'Charts')} <span>${chOff() ? L('▸ очиш', '▸ показать', '▸ show') : L('▾ йиғиш', '▾ свернуть', '▾ fold')}</span></button>`
       + `<div class="sdns">${donut(L('Кирим тақсимоти', 'Куда ушёл приход', 'Where the received went'), [[cS, '#a9bedf', L('Сотилган', 'Продано', 'Sold')], [cL, '#8f92d6', L('Қолдиқ', 'Остаток', 'Balance')]], pc(Math.max(cL, 0), cI), L('қолдиқ', 'остаток', 'balance'))}`
       + donut(L('Қолдиқ яроқлилик муддати бўйича', 'Остаток по сроку годности', 'Balance by expiry'), EXB.map(([t, c, f]) => [C.filter(r => left(r) > 0 && f(daysTo(r.exp))).reduce((a, r) => a + left(r), 0), c, t]), num(C.reduce((a, r) => a + Math.max(left(r), 0), 0)), L('қадоқ', 'упаковок', 'packs')) + '</div>';
     $('sChips').innerHTML = SF.map(([k, t]) => `<button type="button" class="chip${k === sFilter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
@@ -1391,6 +1411,8 @@ nav small { display: none; }
   $('sq').placeholder = L('🔍 Дори номи, серия ёки GTIN бўйича излаш', '🔍 Поиск по препарату, серии или GTIN', '🔍 Search by medicine, batch or GTIN');
   $('sq').addEventListener('input', sDraw);
   const sPick = e => { const b = e.target.closest('[data-f]'); if (b) { sFilter = b.dataset.f; sDraw(); } };
+  // The charts fold away (Alex, 2026-12-18: «диаграммаларни ҳам йиғиб қўядиган қилиш керак»); the choice is kept in this browser.
+  $('sKp').addEventListener('click', e => { if (!e.target.closest('.dfold')) return; const off = !chOff(); try { localStorage.setItem('bayan-asl-charts', off ? '0' : '1'); } catch {} chSet(); sDraw(); });
   $('sKp').addEventListener('click', sPick); $('sChips').addEventListener('click', sPick);
   $('sTh').addEventListener('click', e => { if (e.target.closest('[data-fk]')) return;
     const k = e.target.closest('th')?.dataset.k; if (k) { sSort = [k, sSort[0] === k ? -sSort[1] : 1]; sDraw(); } });
