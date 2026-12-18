@@ -36,6 +36,7 @@ h2 { font-size: 17px; margin: 0 0 2px; }
 .gbar { border: 1px solid #f59e0b; background: #fffbeb; border-radius: 12px; padding: 10px 14px; margin: 10px 0 0; } .gbar b { display: block; color: #92400e; } .gbar span { display: block; font-size: 13px; color: #78350f; margin: 2px 0 6px; } .gbar div { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: #eef2f7; color: #475569; } .tag.bad { background: #fee2e2; color: #b91c1c; }
 .fbt { margin-left: 6px; width: 20px; height: 20px; padding: 0; border: 1px solid rgba(255,255,255,.45); border-radius: 5px; background: transparent; color: #fff; font-size: 12px; line-height: 18px; cursor: pointer; vertical-align: middle; }
+td.tmpw { color: #9a5b16; background: #fdf6ec; font-weight: 600; min-width: 150px; } .tw.cl td.mut { white-space: nowrap; }
 .fbt:hover, .fbt.on { background: #fff; color: var(--b1); } .fbt.on { box-shadow: 0 0 0 2px #fbbf24; }
 .fpop { position: absolute; z-index: 60; width: 290px; background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px -12px rgba(15,27,45,.45); padding: 10px; font-size: 13px; }
 .fpop .fq, .fpop .fr input { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
@@ -67,7 +68,8 @@ tbody tr { cursor: pointer; } tbody tr:hover { background: #f7f9fd; }
   #tS .kp, #tD .kp, #tP .kp { margin: 8px 0; } #tS .kp .k, #tD .kp .k, #tP .kp .k { padding: 8px 12px; } #tS .kp .k b, #tD .kp .k b, #tP .kp .k b { font-size: 20px; }
   #tS .sbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } #tS .sbar > .row { flex: 1 1 600px; margin: 0; } #tS .sbar .ssw { margin: 0; }
   #tS .kp.flow { flex-wrap: nowrap; align-items: stretch; } #tS .kp.flow .k { flex: 1 1 120px; }
-  #tS .kp.flow .dfold { flex: 0 0 auto; order: 9; writing-mode: vertical-rl; padding: 6px 3px; font-size: 11.5px; } #tS .kp.flow .dfold span { margin: 4px 0 0; }
+  #tS .kp.flow .dfold { flex: 0 0 auto; order: 9; writing-mode: vertical-rl; padding: 4px 2px; font-size: 10.5px; } #tS .kp.flow .dfold span { display: none; }
+  #tS #sChips .chip { padding: 5px 11px; font-size: 12.5px; } #tS .sbar #sq { flex: 1 1 200px; min-width: 180px; } #tS .sbar > .row { gap: 6px; }
   #tS .kp.flow .sdns { flex: 0 0 auto; display: flex; gap: 8px; } #tS .dnc { grid-template-columns: 64px auto; padding: 6px 10px; gap: 2px 10px; } #tS .dnc svg { width: 64px; height: 64px; } #tS .dnc h5 { font-size: 11px; } #tS .dnc ul { font-size: 11px; gap: 1px; } #tS .dnc li { grid-template-columns: 8px auto auto; } #tS .dnc li :nth-child(4) { display: none; }
   #th, #sTh, #dTh { position: sticky; top: 0; z-index: 4; } #th th, #sTh th, #dTh th { position: static; }
 }
@@ -138,7 +140,7 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
 .sft { display: flex; flex-wrap: wrap; gap: 6px; } .sft span { font-size: 12px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 2px 8px; color: #475569; } .sact { display: flex; flex-wrap: wrap; gap: 6px; } .sact .btn { font-size: 12px; padding: 4px 10px; text-decoration: none; }
 #sTb td.wh { width: 30%; } #sTb td.wh span, #sTb td.wh i { display: none; }
 /* the filter buttons widened every head cell and squeezed the medicine names (Alex, 2026-12-17): heads wrap, the name keeps room */
-@media (min-width: 701px) { #sTh th { white-space: normal; vertical-align: bottom; line-height: 1.3; } #sTh th .fbt { margin-left: 4px; } #sTb td.wh { min-width: 300px; } }
+@media (min-width: 701px) { #sTh th { white-space: nowrap; vertical-align: middle; line-height: 1.2; padding: 6px 7px; font-size: 12.5px; } #sTh tr.grp th { padding: 3px 6px 2px; font-size: 11px; } #sTh th .fbt { margin-left: 3px; width: 17px; height: 17px; line-height: 15px; font-size: 11px; } #sTb td.wh { min-width: 300px; } }
 .tw { border: 1px solid #c5cfe0; border-radius: 10px; }
 .tw > table { font-size: 13.5px; }
 .tw > table th { background: #2a1670; color: #fff; font-weight: 600; font-size: 12.5px; padding: 10px 11px; border-right: 1px solid rgba(255,255,255,.2); }
@@ -1192,7 +1194,28 @@ nav small { display: none; }
         rows, cells: c => `<td${c[3] ? ' class="in"' : ''}>${codeLink(c[0])}</td><td class="ty">${esc(pkn(c[2], c[4]))}</td><td>${codeLink(c[3])}</td><td class="dt">${esc(c[2] ? '' : dmy(c[1]))}</td>`,
         xrow: c => [c[0], PKN[c[2]], c[3], c[2] ? '' : dmy(c[1])] });
     } else {
-      const rows = (o.codes || []).map(c => [c.code, (CPK[c.pack] || c.pack || '') + (c.n ? ' · ' + L(`${num(c.n)} та қадоқ`, `упаковок: ${num(c.n)}`, `${num(c.n)} packs`) : ''), cst(c.status)[0], c.parent || '', c.pack && c.pack !== 'UNIT']);
+      let rows = (o.codes || []).map(c => [c.code, (CPK[c.pack] || c.pack || '') + (c.n ? ' · ' + L(`${num(c.n)} та қадоқ`, `упаковок: ${num(c.n)}`, `${num(c.n)} packs`) : ''), cst(c.status)[0], c.parent || '', c.pack && c.pack !== 'UNIT', '']);
+      // Alex 18.12: codes of an invoice the buyer has not signed yet stay ours in Asl Belgisi, but the medicine has left
+      // with the invoice: show them in a temporary place («⏳ фактура билан чиққан»), not in the warehouse balance.
+      const nk = c => { c = String(c || ''); return c.startsWith('01') ? c.slice(0, 31) : c; };
+      const uns = (r.inv || []).filter(i => accOf(i.id) === 'no'), onInv = new Map();
+      for (const v of uns) {
+        let c = null;
+        try { for (let t = 0; t < 15; t++) { c = await api(`doccodes/${encodeURIComponent(v.id)}.json`); if (!c.boxesPending || !alive()) break; await new Promise(ok => setTimeout(ok, 800)); } } catch { c = null; }
+        if (!alive()) return;
+        const where = { s: '⏳ ' + L(`Вақтинча · фактура № ${v.no || ''}`, `Временно · счёт № ${v.no || ''}`, `Temporary · invoice № ${v.no || ''}`), f: '⏳ ' + L(`Фактура № ${v.no || ''}, ${dmy(v.date)}${v.buyer ? ' · ' + v.buyer : ''} (харидор имзоламаган)`, `Счёт-фактура № ${v.no || ''}, ${dmy(v.date)}${v.buyer ? ' · ' + v.buyer : ''} (покупатель не подписал)`, `Invoice № ${v.no || ''}, ${dmy(v.date)}${v.buyer ? ' · ' + v.buyer : ''} (buyer has not signed)`) };
+        for (const g of c?.groups || []) { if (g.gtin && g.gtin !== r.gtin) continue; if (g.box) onInv.set(nk(g.box), where); for (const q of g.packs || []) onInv.set(nk(q), where); }
+      }
+      const here = '🏬 ' + L('Корхонада', 'У компании', 'With us');
+      if (onInv.size) {   // a box on the invoice takes its packs along; the temporary place goes to the end of the list
+        const A = [], T = []; let cur = null;
+        for (const x of rows) {
+          if (x[4]) cur = onInv.get(nk(x[0])) || '';
+          const t = onInv.get(nk(x[0])) || (!x[4] && x[3] && cur && nk(x[3]) && onInv.get(nk(x[3]))) || '';
+          x[5] = t || here; (t ? T : A).push(x); }
+        rows = [...A, ...T];
+      } else rows.forEach(x => { x[5] = here; });
+      const tmp = rows.filter(x => !x[4] && x[5] !== here).length;
       const by = Object.entries(o.by || {}).map(([p, m]) => `${CPK[p] || p}: ` + Object.entries(m).map(([st, n]) => `${cst(st)[0]} ${num(n)}`).join(', ')).join('; ');
       // Counted in packs (Alex, 2026-12-17: «7 333» added 120 box codes to 7 213 pack codes): packs, then how many sit in boxes.
       const isPk = p => !p || p === 'UNIT';
@@ -1202,12 +1225,13 @@ nav small { display: none; }
       const inBx = (o.codes || []).filter(c => isPk(c.pack) && c.parent).length;
       const split = !bx ? '' : o.capped ? L(`, ${num(bx)} та қути`, `, коробов ${num(bx)}`, `, ${num(bx)} boxes`)
         : L(` (${num(bx)} та қутида ${num(inBx)} та, донали ${num(pk - inBx)} та)`, ` (в ${num(bx)} коробах ${num(inBx)}, поштучно ${num(pk - inBx)})`, ` (${num(inBx)} in ${num(bx)} boxes, ${num(pk - inBx)} loose)`);
-      clShow(box, { title: L(`Ҳозир корхонада турган қадоқлар (Asl Belgisi бўйича): ${num(pk)} та`, `Упаковки, которые сейчас у компании (по Asl Belgisi): ${num(pk)}`, `Packs the company holds now (per Asl Belgisi): ${num(pk)}`) + split,
-        note: by + (by ? '. ' : '') + (o.asked ? L(`Қўлланган ${num(o.asked)} та коддан ${num(o.gone)} таси бошқа эгага ўтган. `, `Из ${num(o.asked)} нанесённых кодов ${num(o.gone)} перешли к другому владельцу. `, `Of ${num(o.asked)} codes applied, ${num(o.gone)} have passed to another owner. `) : '') + L(`Рўйхат ${dmyhm(o.at)} ҳолатига.`, `Список по состоянию на ${dmyhm(o.at)}.`, `The list is as of ${dmyhm(o.at)}.`) + cut,
-        file: f('qoldiq-kodlar'), head: [L('Код', 'Код', 'Code'), L('Тури', 'Тип', 'Kind'), L('Ҳолати', 'Статус', 'Status'), L('Қайси қутида (транспорт коди)', 'В каком коробе (транспортный код)', 'In box (transport code)')],
+      const tmpT = !tmp ? '' : L(`. Шундан ${num(tmp)} таси вақтинча жойда: фактура билан чиққан, харидор ҳали имзоламаган (рўйхат охирида)`, `. Из них ${num(tmp)} во временном месте: ушли по счёту-фактуре, покупатель ещё не подписал (в конце списка)`, `. Of them ${num(tmp)} sit in a temporary place: sent on an invoice the buyer has not signed yet (end of the list)`);
+      clShow(box, { title: L(`Ҳозир корхонада турган қадоқлар (Asl Belgisi бўйича): ${num(pk)} та`, `Упаковки, которые сейчас у компании (по Asl Belgisi): ${num(pk)}`, `Packs the company holds now (per Asl Belgisi): ${num(pk)}`) + split + tmpT,
+        note: (tmp ? L('Харидор фактурани имзолагунча бу кодлар Asl Belgisi’да бизнинг номимизда туради, лекин дори фактура билан чиқиб кетган: омбор қолдиғига қўшилмайди. Имзолангач, кодлар харидорга ўтади ва рўйхатдан тушади. ', 'Пока покупатель не подписал счёт-фактуру, эти коды числятся за нами в Asl Belgisi, но препарат уже ушёл по счёту: в остаток склада они не входят. После подписи коды перейдут покупателю и уйдут из списка. ', 'Until the buyer signs the invoice these codes stay ours in Asl Belgisi, but the medicine has left with the invoice: they are not in the warehouse balance. Once signed, the codes pass to the buyer and leave this list. ') : '') + by + (by ? '. ' : '') + (o.asked ? L(`Қўлланган ${num(o.asked)} та коддан ${num(o.gone)} таси бошқа эгага ўтган. `, `Из ${num(o.asked)} нанесённых кодов ${num(o.gone)} перешли к другому владельцу. `, `Of ${num(o.asked)} codes applied, ${num(o.gone)} have passed to another owner. `) : '') + L(`Рўйхат ${dmyhm(o.at)} ҳолатига.`, `Список по состоянию на ${dmyhm(o.at)}.`, `The list is as of ${dmyhm(o.at)}.`) + cut,
+        file: f('qoldiq-kodlar'), head: [L('Код', 'Код', 'Code'), L('Тури', 'Тип', 'Kind'), L('Ҳолати', 'Статус', 'Status'), L('Қайси қутида (транспорт коди)', 'В каком коробе (транспортный код)', 'In box (transport code)'), L('Жойи', 'Где', 'Place')],
         box: c => c[4],
         code: c => c[0], inb: c => c[3],
-        rows, cells: c => `<td${c[3] ? ' class="in"' : ''}>${codeLink(c[0])}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td>${codeLink(c[3])}</td>`, xrow: c => c.slice(0, 4) });
+        rows, cells: c => `<td${c[3] ? ' class="in"' : ''}>${codeLink(c[0])}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td>${codeLink(c[3])}</td>${c[5] === here ? `<td class="mut">${esc(here)}</td>` : `<td class="tmpw" title="${esc(c[5].f)}">${esc(c[5].s)}</td>`}`, xrow: c => [...c.slice(0, 4), c[5] === here ? here : c[5].f] });
     }
   };
   $('dTitle').textContent = L('Ҳужжатлар', 'Документы', 'Documents');
@@ -1254,16 +1278,24 @@ nav small { display: none; }
   // A batch made before the period is left uncounted («—») only when its numbers show that part of it was marked before the
   // period (more went out than was marked); otherwise its difference counts as usual (Alex, 2026-12-17: 2630726A 16 145 / 16 133).
   const early = r => before(r) && (!(r.marked > 0) || r.marked - r.sold + (r.back || 0) < 0);
+  // Sold but not accepted yet (Alex, 2026-12-18): an invoice the buyer has not signed still counts as sold — the medicine left
+  // with it — but its codes stay with the company until the buyer signs. Shown apart: packs of this batch on such invoices.
+  const accOf = id => (docs?.docs || []).find(d => d.id === id)?.acc?.st || '';
+  const unsN = r => (r.inv || []).reduce((a, i) => a + (accOf(i.id) === 'no' ? +i.n || 0 : 0), 0);
+  const unsT = n => n ? ` <span class="b or" title="${esc(L('Шундан харидор ҳали имзоламаган фактураларда: дори кетган, кодлар ҳали бизда', 'Из них в счетах-фактурах, ещё не подписанных покупателем: товар ушёл, коды пока у нас', 'Of these, on invoices the buyer has not signed yet: the goods left, the codes are still ours'))}">⏳ ${esc(num(n))}</span>` : '';
   const left = r => r.marked > 0 && !early(r) ? r.marked - r.sold + (r.back || 0) : null;
   // Alex, 2026-12-17: the batch report reads like the warehouse report — received (marked + returned) − sent out = balance.
   const inn = r => r.marked > 0 && !early(r) ? r.marked + (r.back || 0) : null;
   const SF = [['all', L('Ҳаммаси', 'Все', 'All'), () => true], ['left', L('Қолдиғи бор', 'Есть остаток', 'With a remainder'), r => left(r) > 0],
     ['out', L('Тўлиқ жўнатилган', 'Отгружены полностью', 'Fully sent out'), r => r.marked > 0 && left(r) <= 0],
     ['exp', L('Муддати 6 ойдан кам', 'Срок менее 6 месяцев', 'Under 6 months left'), r => { const d = daysTo(r.exp); return d !== null && d < 183 && left(r) > 0; }],
+    ['uns', L('⏳ Харидор имзоламаган', '⏳ Покупатель не подписал', '⏳ Not signed by the buyer'), r => unsN(r) > 0],
     ['nou', L('Қўллаш ҳисоботи даврдан олдин', 'Нанесение до начала периода', 'Applied before the period'), r => !r.marked || early(r)]];
   const SCOLS = [['name', L('Дори', 'Препарат', 'Medicine')], ['series', L('Серия', 'Серия', 'Batch')], ['made', L('Ишлаб чиқарилган', 'Произведено', 'Made')], ['exp', L('Яроқлилик муддати', 'Годен до', 'Expires')],
     ['marked', L('Кодланган', 'Маркировано', 'Marked')], ['back', L('Қайтган', 'Возврат', 'Returned')], ['inn', L('Жами кирим', 'Итого приход', 'Total in')], ['sold', L('Сотилган (фактура)', 'Продано (счёт-фактуры)', 'Sold (invoices)')], ['left', L('Қолдиқ', 'Остаток', 'Balance')],
     ['buyers', L('Харидорлар', 'Покупатели', 'Buyers')], ['last', L('Охирги ҳаракат', 'Последнее движение', 'Last movement')]];
+  // short head titles (Alex 18.12 «ихчамлаштир»); the full name stays in the tooltip and Excel
+  const SSHORT = { made: L('Ишл. чиқ.', 'Произв.', 'Made'), exp: L('Яроқли', 'Годен до', 'Expires'), inn: L('Жами', 'Итого', 'Total'), sold: L('Сотилган', 'Продано', 'Sold'), buyers: L('Харидор', 'Покуп.', 'Buyers'), last: L('Охирги ҳаракат', 'Посл. движение', 'Last move'), marked: L('Кодланган', 'Маркир.', 'Marked') };
   const sName = r => gName(r.gtin, r.name), sAlt = r => gAlt(r.gtin, r.name);
   const sVal = (r, k) => k === 'name' ? sName(r).toLowerCase() : k === 'left' ? (left(r) ?? -1e15) : k === 'inn' ? (inn(r) ?? -1e15) : ['marked', 'back', 'sold', 'buyers'].includes(k) ? +r[k] || 0 : String(r[k] || '');
   // Column filters like Excel (Alex, 2026-12-17: «фильтрлашни қўш»): ▾ in a column head opens a list of its values with ticks
@@ -1328,23 +1360,23 @@ nav small { display: none; }
     const ft = (k, cls, v, t, sub) => `<button type="button" class="k ${cls}${k === sFilter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === sFilter}"><b>${esc(num(v))}</b><span>${t}</span>${sub ? `<small>${sub}</small>` : ''}</button>`;
     $('sKp').className = 'kp flow';
     $('sKp').innerHTML = ft('all', 'fi', cI, L('Кирим', 'Приход', 'In'), L(`кодланган ${num(cs(r => r.marked))} + қайтган ${num(cs(r => r.back))}`, `маркировано ${num(cs(r => r.marked))} + возврат ${num(cs(r => r.back))}`, `marked ${num(cs(r => r.marked))} + returned ${num(cs(r => r.back))}`)) + '<i>−</i>'
-      + ft('out', 'fs', cS, L('Сотилган', 'Продано', 'Sold'), L('ҳисоб-фактуралар билан', 'по счетам-фактурам', 'by invoices')) + '<i>=</i>'
+      + ft('out', 'fs', cS, L('Сотилган', 'Продано', 'Sold'), (() => { const u = S.reduce((a, r) => a + unsN(r), 0); return u ? L(`фактуралар билан · ⏳ ${num(u)} имзоланмаган`, `по счетам-фактурам · ⏳ ${num(u)} не подписано`, `by invoices · ⏳ ${num(u)} not signed`) : L('ҳисоб-фактуралар билан', 'по счетам-фактурам', 'by invoices'); })()) + '<i>=</i>'
       + ft('left', 'fl', cL, L('Қолдиқ', 'Остаток', 'Balance'), L(`${num(C.length)} серия бўйича`, `по ${num(C.length)} сериям`, `over ${num(C.length)} batches`))
       + ft('exp', nE ? 'warn' : '', nE, L('Муддати 6 ойдан кам', 'Срок менее 6 месяцев', 'Under 6 months left'), L('қолдиғи борлар', 'с остатком', 'with a balance'))
-      + `<button type="button" class="dfold" aria-expanded="${!chOff()}">📊 ${L('Диаграммалар', 'Диаграммы', 'Charts')} <span>${chOff() ? L('▸ очиш', '▸ показать', '▸ show') : L('▾ йиғиш', '▾ свернуть', '▾ fold')}</span></button>`
+      + `<button type="button" class="dfold" aria-expanded="${!chOff()}">📊 ${L('Диаграммалар', 'Диаграммы', 'Charts')} ${chOff() ? '▸' : '▾'}<span>${chOff() ? L('очиш', 'показать', 'show') : L('йиғиш', 'свернуть', 'fold')}</span></button>`
       + `<div class="sdns">${donut(L('Кирим тақсимоти', 'Куда ушёл приход', 'Where the received went'), [[cS, '#a9bedf', L('Сотилган', 'Продано', 'Sold')], [cL, '#8f92d6', L('Қолдиқ', 'Остаток', 'Balance')]], pc(Math.max(cL, 0), cI), L('қолдиқ', 'остаток', 'balance'))}`
       + donut(L('Қолдиқ яроқлилик муддати бўйича', 'Остаток по сроку годности', 'Balance by expiry'), EXB.map(([t, c, f]) => [C.filter(r => left(r) > 0 && f(daysTo(r.exp))).reduce((a, r) => a + left(r), 0), c, t]), num(C.reduce((a, r) => a + Math.max(left(r), 0), 0)), L('қадоқ', 'упаковок', 'packs')) + '</div>';
     $('sChips').innerHTML = SF.map(([k, t]) => `<button type="button" class="chip${k === sFilter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
     const GC = { marked: 'si', back: 'si', inn: 'si', sold: 'so', left: 'sl' };
     $('sTh').innerHTML = `<tr class="grp"><th colspan="4"></th><th colspan="3" class="gi">⬇ ${L('КИРИМ', 'ПРИХОД', 'IN')}</th><th class="go">⬆ ${L('ЧИҚИМ', 'РАСХОД', 'OUT')}</th><th class="gl">= ${L('ҚОЛДИҚ', 'ОСТАТОК', 'BALANCE')}</th><th colspan="2"></th></tr>`
-      + '<tr>' + SCOLS.map(([k, t]) => `<th data-k="${k}" class="${['marked', 'back', 'inn', 'sold', 'left', 'buyers'].includes(k) ? 'r ' : ''}${GC[k] || ''}">${esc(t)}${sSort[0] === k ? (sSort[1] > 0 ? ' ▲' : ' ▼') : ''}${fxTh('s', k)}</th>`).join('') + '</tr>';
+      + '<tr>' + SCOLS.map(([k, t]) => `<th data-k="${k}" class="${['marked', 'back', 'inn', 'sold', 'left', 'buyers'].includes(k) ? 'r ' : ''}${GC[k] || ''}"${SSHORT[k] ? ` title="${esc(t)}"` : ''}>${esc(SSHORT[k] || t)}${sSort[0] === k ? (sSort[1] > 0 ? ' ▲' : ' ▼') : ''}${fxTh('s', k)}</th>`).join('') + '</tr>';
     fxClr('s', $('sChips'));
     const R = sRows(), V = localStorage.getItem('bayan-asl-sv') || 't';
     $('sSw').innerHTML = `<button type="button" data-sv="t" class="${V === 't' ? 'on' : ''}">▦ ${L('Жадвал', 'Таблица', 'Table')}</button><button type="button" data-sv="c" class="${V === 'c' ? 'on' : ''}">▤ ${L('Карточкалар', 'Карточки', 'Cards')}</button>`;
     $('sTw').hidden = V === 'c'; $('sCards').hidden = V !== 'c';
     if (V === 'c') $('sCards').innerHTML = R.slice(0, 600).map(sCard).join('') || `<p class="mut">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</p>`;
     $('sTb').innerHTML = R.slice(0, 1500).map(r => { const l = left(r);
-      return `<tr data-s="${esc(r.gtin + '|' + r.series)}"><td class="wh" title="${esc([sName(r), sAlt(r)].filter(Boolean).join('\n'))}">${sName(r) ? `<b>${esc(sName(r))}</b>${an(sAlt(r))}` : `<span class="mut">${L('дори аниқланмади', 'препарат не определён', 'medicine not identified')}</span>`}${r.gtin && sName(r) ? `<i> · </i><span>GTIN ${esc(r.gtin)}</span>` : ''}</td><td class="nm">${esc(r.series)}</td><td class="dt"><span>${esc(dmy(r.made))}</span></td><td class="dt"><span>${expCell(r)}</span></td><td class="r">${r.marked ? esc(num(r.marked)) : '<span class="mut">—</span>'}</td><td class="r">${r.back ? esc(num(r.back)) : '<span class="mut">0</span>'}</td><td class="r bb">${inn(r) === null ? '<span class="mut">—</span>' : esc(num(inn(r)))}</td><td class="r">${esc(num(r.sold))}</td><td class="r sl">${l === null ? '<span class="mut">—</span>' : l < 0 ? `<span class="b rd">${esc(num(l))}</span>` : `<b>${esc(num(l))}</b>`}</td><td class="r">${esc(num(r.buyers))}</td><td class="dt"><span>${esc(dmy(r.last))}</span></td></tr>`; }).join('')
+      return `<tr data-s="${esc(r.gtin + '|' + r.series)}"><td class="wh" title="${esc([sName(r), sAlt(r)].filter(Boolean).join('\n'))}">${sName(r) ? `<b>${esc(sName(r))}</b>${an(sAlt(r))}` : `<span class="mut">${L('дори аниқланмади', 'препарат не определён', 'medicine not identified')}</span>`}${r.gtin && sName(r) ? `<i> · </i><span>GTIN ${esc(r.gtin)}</span>` : ''}</td><td class="nm">${esc(r.series)}</td><td class="dt"><span>${esc(dmy(r.made))}</span></td><td class="dt"><span>${expCell(r)}</span></td><td class="r">${r.marked ? esc(num(r.marked)) : '<span class="mut">—</span>'}</td><td class="r">${r.back ? esc(num(r.back)) : '<span class="mut">0</span>'}</td><td class="r bb">${inn(r) === null ? '<span class="mut">—</span>' : esc(num(inn(r)))}</td><td class="r">${esc(num(r.sold))}${unsT(unsN(r))}</td><td class="r sl">${l === null ? '<span class="mut">—</span>' : l < 0 ? `<span class="b rd">${esc(num(l))}</span>` : `<b>${esc(num(l))}</b>`}</td><td class="r">${esc(num(r.buyers))}</td><td class="dt"><span>${esc(dmy(r.last))}</span></td></tr>`; }).join('')
       || `<tr><td colspan="${SCOLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
     $('sFoot').textContent = L(`Кўрсатилди: ${R.length} та. Кирим = кодланган + қайтариш фактуралари билан қайтган қадоқ. Қолдиқ = кирим − ҳисоб-фактура билан сотилган. Отбор (ОКК), брак ва ҳисобдан чиқариш бу ерда йўқ, улар омбор ҳисоботида. «—» белгиси: серия давр бошланишидан олдин қисман кодланган, ҳисобланмайди.`,
       `Показано: ${R.length}. Приход = маркировано + возвращено по возвратным счетам-фактурам. Остаток = приход − продано по счетам-фактурам. Отбор (ОКК), брак и списания здесь не учтены, они в отчёте склада. «—»: серия частично промаркирована до начала периода, не считается.`,
@@ -1366,7 +1398,7 @@ nav small { display: none; }
     const ln = (t, v) => `<div><span>${t}</span><span>${v}</span></div>`;
     return `<div class="scd" data-s="${esc(k)}" role="button" tabindex="0"><span class="sh"><span><b>${esc(sName(r) || L('дори аниқланмади', 'препарат не определён', 'medicine not identified'))}</b> <span class="mut">· ${esc(r.series)}</span>${r.exp ? `<small class="mut" style="display:block">${L('Яроқли', 'Годен до', 'Expires')}: ${esc(dmy(r.exp))}</small>` : ''}</span><span class="sbg ${bd[0]}">${esc(bd[1])}</span></span>`
       + (n === null ? '<div class="sbr"></div>' : sBar(n, r.sold, l))
-      + `<div class="sled">${ln(L('Кодланган', 'Маркировано', 'Marked'), r.marked ? esc(num(r.marked)) : '—')}${ln(L('+ Қайтган', '+ Возврат', '+ Returned'), esc(num(r.back || 0)))}${ln(L('− Сотилган (фактура)', '− Продано (счёт-фактуры)', '− Sold (invoices)'), esc(num(r.sold)))}<div class="tot"><span>= ${L('Қолдиқ', 'Остаток', 'Balance')}</span><span class="${l < 0 ? 'neg' : ''}">${l === null ? '—' : esc(num(l))}</span></div></div>`
+      + `<div class="sled">${ln(L('Кодланган', 'Маркировано', 'Marked'), r.marked ? esc(num(r.marked)) : '—')}${ln(L('+ Қайтган', '+ Возврат', '+ Returned'), esc(num(r.back || 0)))}${ln(L('− Сотилган (фактура)', '− Продано (счёт-фактуры)', '− Sold (invoices)'), esc(num(r.sold)) + unsT(unsN(r)))}<div class="tot"><span>= ${L('Қолдиқ', 'Остаток', 'Balance')}</span><span class="${l < 0 ? 'neg' : ''}">${l === null ? '—' : esc(num(l))}</span></div></div>`
       + `<div class="sft"><span>👥 ${L('Харидорлар', 'Покупатели', 'Buyers')}: ${esc(num(r.buyers))}</span>${r.last ? `<span>🕘 ${esc(dmy(r.last))}</span>` : ''}</div>`
       + `<div class="sact">${r.util.length ? `<button type="button" class="btn s" data-sa="codes">🏷 ${L('Кодлар', 'Коды', 'Codes')}</button>` : ''}${r.gtin ? `<a class="btn s" target="bayan-wh" href="./?only=wh&med=${encodeURIComponent(g13(r.gtin) + ':' + r.series)}">📍 ${L('Жойлар', 'Места', 'Places')}</a>` : ''}<button type="button" class="btn s" data-sa="inv">🧾 ${L('Фактуралар', 'Счета-фактуры', 'Invoices')}</button></div></div>`; };
   // Open a batch's window at a part: «inv» scrolls to its invoices, «codes» starts the list of applied codes.
@@ -1400,7 +1432,7 @@ nav small { display: none; }
       + (r.util.length ? `<h3>${L(`Қўллаш ҳисоботлари (${r.nUtil ?? r.util.length} та)`, `Отчёты о нанесении (${r.nUtil ?? r.util.length})`, `Utilisation reports (${r.nUtil ?? r.util.length})`)}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th class="r">${L('Кодлар сони', 'Кодов', 'Codes')}</th></tr></thead><tbody>`
         + r.util.map(u => `<tr data-d="${esc(u.id)}" class="lk"><td>${esc(dmyhm(u.date))}</td><td class="r">${esc(num(u.n))}</td></tr>`).join('') + '</tbody></table></div>' : '')
       + (r.inv.length ? `<h3>${L(`Ҳисоб-фактуралар (${r.nInv ?? r.inv.length} та)`, `Счета-фактуры (${r.nInv ?? r.inv.length})`, `Invoices (${r.nInv ?? r.inv.length})`)}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Рақами', 'Номер', 'Number')}</th><th>${L('Харидор', 'Покупатель', 'Buyer')}</th><th class="r">${L('Қадоқ', 'Упаковок', 'Packs')}</th></tr></thead><tbody>`
-        + r.inv.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.buyer || '')}${'pk' in i && !i.pk && !i.bx ? ` <span class="tag bad">${L('кодсиз', 'без кодов', 'no codes')}</span>` : ''}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '')
+        + r.inv.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.buyer || '')}${'pk' in i && !i.pk && !i.bx ? ` <span class="tag bad">${L('кодсиз', 'без кодов', 'no codes')}</span>` : ''}${accOf(i.id) === 'no' ? ` <span class="b or">${L('⏳ имзоланмаган', '⏳ не подписан', '⏳ not signed')}</span>` : accOf(i.id) === 'yes' ? ` <span class="b gr">${L('✔ имзоланган', '✔ подписан', '✔ signed')}</span>` : ''}</td><td class="r">${esc(num(i.n))}</td></tr>`).join('') + '</tbody></table></div>' : '')
       + (r.drop?.length ? `<h3>${L(`Ҳисобга олинмаган фактуралар (${r.drop.length} та)`, `Неучтённые счета-фактуры (${r.drop.length})`, `Invoices left out (${r.drop.length})`)}</h3><p class="mut" style="margin:0 0 6px">${L('Бу фактуралар жўнатилган қадоқлар сонига қўшилмаган. Сабаби нотўғри бўлса, хабар беринг.', 'Эти счета-фактуры не вошли в «Отгружено». Если причина неверна, сообщите нам.', 'These invoices are not in "Packs sent out". Tell us if the reason is wrong.')}</p><div class="tw"><table class="st"><thead><tr><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Рақами', 'Номер', 'Number')}</th><th>${L('Харидор', 'Покупатель', 'Buyer')}</th><th class="r">${L('Қадоқ', 'Упаковок', 'Packs')}</th><th>${L('Сабаби', 'Причина', 'Reason')}</th></tr></thead><tbody>`
         + r.drop.map(i => `<tr data-d="${esc(i.id)}" class="lk"><td>${esc(dmy(i.date))}</td><td class="mono">${esc(i.no || '')}</td><td>${esc(i.buyer || '')}</td><td class="r">${esc(num(i.n))}</td><td>${esc(dropWhy(i))}</td></tr>`).join('') + '</tbody></table></div>' : '')
       + (r.ret?.length ? `<h3>${L(`Қайтарилган (${r.nRet ?? r.ret.length} та фактура)`, `Возвраты (${r.nRet ?? r.ret.length})`, `Returns (${r.nRet ?? r.ret.length})`)}</h3><div class="tw"><table class="st"><tbody>`
