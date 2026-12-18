@@ -1340,6 +1340,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .whrq { flex: 1 1 110px; display: grid; justify-items: center; align-content: center; padding: 8px 12px; border-radius: 12px; background: #ecfdf5; border: 1px solid #bbf7d0; } .whrq b { font-size: 30px; line-height: 1.1; color: #065f46; } .whrq span { font-size: 12px; color: #065f46; font-weight: 600; }
   .whexp { margin: 6px 0 8px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: var(--card); } .whexp summary { cursor: pointer; font-weight: 600; } .whexp summary small { color: var(--muted); font-weight: 400; } .whexp .whtbl { margin-top: 6px; max-height: 320px; }
   .whrl input { width: 100%; max-width: 320px; margin-top: 4px; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--line); font: inherit; } .whrls input { width: 100%; min-width: 160px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--b2, #0a8ee0); font: inherit; }
+  .whdst { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .whdst span { flex: 1 1 300px; } .whdst small { font-weight: 500; }
   .whwarn2 { margin: 6px 0; padding: 7px 10px; border-radius: 9px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 12.5px; font-weight: 600; }
   .whexl { font-size: 12px; max-height: 200px; overflow: auto; } .whexl code { font-size: 11.5px; }
   .whflow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 8px 0 6px; } .whflow > i { align-self: center; font: 700 22px var(--font), sans-serif; color: var(--muted); font-style: normal; }
@@ -1852,7 +1853,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v18.12-2300</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v18.12-2310</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -7115,6 +7116,7 @@ document.addEventListener('click', e => {
     let s = `<div class="whmgs">${MG.map(([cap, ms]) => { const b = ms.filter(m => m === 'where' || can(m)); return b.length ? `<div class="whmg"><small>${H(cap)}</small><div class="whmodes">${b.map(m => `<button type="button" data-mode="${m}" class="m-${m}${mode === m ? ' on' : ''}">${MODES[m][0]} ${H(MODES[m][1])}</button>`).join('')}</div></div>` : ''; }).join('')}</div>`;
     if (mode !== 'recv') s += `<div class="whloc">📍 ${loc ? `<b>${H(locName(loc))}</b>` : `<span>${H(L('Жой танланмаган. Полка ёрлиғидаги QR кодни ўқитинг.', 'Место не выбрано. Отсканируйте QR на этикетке полки.', 'No place yet. Scan the QR on the shelf label.'))}</span>`}${loc ? `<button type="button" class="copy" data-noloc>✕</button>` : ''}</div>`;
     if (mode === 'recv') s += recvHtml();
+    if (mode === 'dest') s += destBar();
     if (mode !== 'where') s += `<details class="whcur"${cur ? '' : ''}><summary>💊 ${cur ? `<b>${H(cur.n)}</b> · ${H(cur.s || '—')}${cur.q ? ` · 📦 ${cur.q}` : ''}` : H(L('Дори ва серия (код ўзи айтмаса)', 'Препарат и серия (если код не скажет сам)', 'Medicine and series (if the code does not tell)'))}</summary><form class="whcf"><input name="prod" list="ibprods" autocomplete="off" placeholder="${H(L('Дори номи', 'Название препарата', 'Medicine name'))}" value="${H(cur ? prodLbl(ownOf(cur.g)) : '')}"><input name="ser" maxlength="40" list="whsers" autocomplete="off" placeholder="${H(L('Серия', 'Серия', 'Series'))}" value="${H(cur?.s || '')}"><datalist id="whsers">${cur ? serOpts(cur.g) : ''}</datalist><input name="qty" type="number" min="1" max="10000" placeholder="${H(L('Битта қутида', 'В коробе', 'Per box'))}" value="${H(cur?.q || '')}"><button type="submit" class="copy">✓</button>${cur ? `<button type="button" class="copy" data-nocur>✕</button>` : ''}</form></details>`;
     if (['lab', 'brak', 'exp', 'bad', 'ship', 'dest'].includes(mode)) {
       s += `<div class="whform">${mode === 'lab' || mode === 'brak' || OUTM(mode) ? `<label><span>${H(mode === 'ship' ? L('Фактура рақами', 'Номер счёт-фактуры', 'Invoice number') : L('Акт рақами', 'Номер акта', 'Act number'))}</span><input name="act" maxlength="60" value="${H(form.act)}"></label>` : ''}<div class="whchips">${WHY[mode].map(w => `<button type="button" data-why="${H(w)}" class="${form.why === w ? 'on' : ''}">${H(w)}</button>`).join('')}</div><label><span>${H(L('Сабаби ёки изоҳ', 'Причина или примечание', 'Reason or note'))}</span><input name="note" maxlength="200" value="${H(form.note)}"></label>`
@@ -7208,8 +7210,7 @@ document.addEventListener('click', e => {
       + `<span class="whsw"><button type="button" data-msrc="asl" class="${matSrc !== 'rc' ? 'on' : ''}" title="${H(L('Кирим = Asl Belgisi’да кодланган, сотилди = фактуралар', 'Приход = маркировано в Asl Belgisi, продано = счета-фактуры', 'In = marked in Asl Belgisi, sold = invoices'))}">${H(L('Asl Belgisi бўйича', 'По Asl Belgisi', 'Per Asl Belgisi'))}</button><button type="button" data-msrc="rc" class="${matSrc === 'rc' ? 'on' : ''}" title="${H(L('Кирим = «📥 Қабул» сканлари, сотилди = «🚚 Сотиш» сканлари', 'Приход = сканы «📥 Приёмка», продано = сканы «🚚 Продажа»', 'In = «📥 Receive» scans, sold = «🚚 Sale» scans'))}">${H(L('Омбор скани бўйича', 'По сканам склада', 'Per warehouse scans'))}</button></span>`
       + `<input type="search" data-mq value="${H(matQ)}" placeholder="${H(L('Дори ёки серия', 'Препарат или серия', 'Medicine or series'))}"><button type="button" class="copy" data-mx>⬇ Excel</button><button type="button" class="copy" data-mp>🖨 ${H(L('Чоп этиш', 'Печать', 'Print'))}</button></div>`;
     s += `<div class="whflow"><div class="fi"><b>${S('op')}</b><span>${H(L('Бошидаги қолдиқ', 'Остаток на начало', 'Opening balance'))}</span></div><i>+</i><div class="fi"><b>${S('inn')}</b><span>${H(L('Кирим', 'Приход', 'In'))}</span></div><i>−</i><div class="fs"><b>${S('outT')}</b><span>${H(L('Чиқим', 'Расход', 'Out'))}</span></div><i>=</i><div class="fl"><b>${S('cl')}</b><span>${H(L('Охиридаги қолдиқ', 'Остаток на конец', 'Closing balance'))}</span></div></div>`;
-    const WT = R.reduce((t2, r) => t2 + r.wait, 0);
-    if (WT && aslS) s += `<p class="whwarn2">🔥 ${H(L(`${WT} та қадоқ омборда йўқ қилинган, лекин Asl Belgisi’да ҳисобдан чиқариш хабарномаси ҳали расмийлаштирилмаган.`, `${WT} ${ruN(WT, 'упаковка уничтожена', 'упаковки уничтожены', 'упаковок уничтожено')} на складе, но уведомление о списании в Asl Belgisi ещё не оформлено.`, `${WT} packs were destroyed in the warehouse, but there is no write-off notice in Asl Belgisi yet.`))}</p>`;
+    s += destBar();
     if (!R.length) return s + `<p class="s">${H(L('Бу даврда ҳаракат йўқ.', 'За этот период движения нет.', 'No movement in this period.'))}</p></div>`;
     const n = v => v ? v : '<span class="z">0</span>';
     s += `<div class="whtbl whmw"><table class="whmt"><thead><tr><th rowspan="2">${H(L('Дори', 'Препарат', 'Medicine'))}</th><th rowspan="2">${H(L('Серия', 'Серия', 'Series'))}</th><th rowspan="2">${H(L('Яроқли', 'Годен до', 'Expiry'))}</th><th rowspan="2" class="n">${H(L('Бошидаги қолдиқ', 'Остаток на начало', 'Opening'))}</th><th rowspan="2" class="n gi">${H(L('Кирим', 'Приход', 'In'))}</th><th colspan="4" class="go">${H(L('Чиқим', 'Расход', 'Out'))}</th><th rowspan="2" class="n">${H(L('Охиридаги қолдиқ', 'Остаток на конец', 'Closing'))}</th><th rowspan="2" class="n" title="${H(L('Қолдиқ ичида, брак деб белгиланган', 'В остатке, отмечено как брак', 'In the balance, marked defective'))}">${H(L('шундан брак', 'в т.ч. брак', 'of which defective'))}</th></tr>`
@@ -7221,6 +7222,42 @@ document.addEventListener('click', e => {
   };
   const matTable = () => { const D = matData(), f = matF <= matT ? matF : matT, t = matF <= matT ? matT : matF; return { f, t, R: matRows(D, f, t) }; };
   const matHead = () => [L('Дори', 'Препарат', 'Medicine'), 'GTIN', L('Серия', 'Серия', 'Series'), L('Яроқли', 'Годен до', 'Expiry'), L('Бошидаги қолдиқ', 'Остаток на начало', 'Opening'), L('Кирим', 'Приход', 'In'), L('Сотилди', 'Продано', 'Sold'), L('ОКК намуна', 'Отбор ОКК', 'QC samples'), L('Йўқ қилинди', 'Уничтожено, списано', 'Destroyed'), L('Чиқим жами', 'Расход итого', 'Out total'), L('Охиридаги қолдиқ', 'Остаток на конец', 'Closing'), L('шундан брак', 'в т.ч. брак', 'of which defective')];
+  // Alex 18.12 (card «Сайт тайёрлайди, ўзим имзолайман»): the codes destroyed in the warehouse that Asl Belgisi has not written
+  // off yet come out as a ready file; Alex uploads it in the Asl Belgisi cabinet and signs the write-off notice with E-IMZO.
+  // The site still only reads Asl Belgisi: the code states are asked through the reader (200 codes per request).
+  let destSt = '';
+  const destList = () => [...recs.values()].filter(x => x.st === 'out' && x.ot === 'dest').sort((a, b) => (a.t || 0) - (b.t || 0));
+  const destFile = async kind => {
+    const all = destList(); if (!all.length || destSt) return;
+    const st = new Map(), full = k => k[0] === 'S' ? '00' + k.slice(1) : show(k);
+    let asked = false;
+    if (ADM() || localStorage.getItem('bayan-asl-ok') === '1') try {
+      for (let i = 0; i < all.length; i += 200) {
+        destSt = L(`Asl Belgisi’дан ҳолат сўралмоқда: ${i} / ${all.length}…`, `Запрашивается статус в Asl Belgisi: ${i} / ${all.length}…`, `Asking Asl Belgisi for the states: ${i} / ${all.length}…`); draw();
+        const part = all.slice(i, i + 200), t = await window.userToken?.();
+        const r = await fetch(ASLB + '/asl/codes', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ codes: part.map(x => full(x.k)) }) });
+        if (!r.ok) throw new Error(r.status);
+        const o = (await r.json()).codes || []; part.forEach((x, n) => { if (o[n]?.found !== false && o[n]?.status) st.set(x.k, String(o[n].status)); });
+      }
+      asked = true;
+    } catch {}
+    destSt = '';
+    const rows = all.filter(x => st.get(x.k) !== 'WRITTEN_OFF'), done = all.length - rows.length, a = document.createElement('a'), day = new Date().toISOString().slice(0, 10);
+    if (!rows.length) { draw(); return alert(L('Ҳамма кодлар Asl Belgisi’да аллақачон ҳисобдан чиқарилган.', 'Все коды уже списаны в Asl Belgisi.', 'Every code is already written off in Asl Belgisi.')); }
+    if (kind === 'txt') a.href = URL.createObjectURL(new Blob([rows.map(x => full(x.k)).join('\r\n') + '\r\n'], { type: 'text/plain' })), a.download = `Hisobdan-chiqarish-kodlar-${day}.txt`;
+    else {
+      const wb = new ExcelJS.Workbook(), w1 = wb.addWorksheet(L('Кодлар', 'Коды', 'Codes')), w2 = wb.addWorksheet(L('Тафсилот', 'Подробно', 'Details')), hd = (ws, c) => { const h = ws.addRow(c); h.font = { bold: true }; h.eachCell(x => { x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0E7FF' } }; }); ws.views = [{ state: 'frozen', ySplit: 1 }]; };
+      hd(w1, [L('Код', 'Код', 'Code')]); rows.forEach(x => w1.addRow([full(x.k)])); w1.getColumn(1).width = 44; w1.getColumn(1).numFmt = '@';
+      hd(w2, [L('Код', 'Код', 'Code'), L('Тури', 'Тип', 'Kind'), L('Дори', 'Препарат', 'Medicine'), 'GTIN', L('Серия', 'Серия', 'Series'), L('Қадоқ сони', 'Упаковок', 'Packs'), L('Акт рақами', 'Номер акта', 'Act number'), L('Сабаби', 'Причина', 'Reason'), L('Изоҳ', 'Примечание', 'Note'), L('Ким', 'Кто', 'By'), L('Қачон', 'Когда', 'When'), L('Asl Belgisi’даги ҳолати', 'Статус в Asl Belgisi', 'State in Asl Belgisi')]);
+      rows.forEach(x => w2.addRow([full(x.k), x.k[0] === 'S' ? L('қути', 'короб', 'box') : L('қадоқ', 'упаковка', 'pack'), x.n, x.g, x.s, recQ(x), x.a, x.r, x.no, x.by, fmt(x.t), st.get(x.k) || (asked ? L('топилмади', 'не найден', 'not found') : L('сўралмади', 'не запрошен', 'not asked'))]));
+      w2.columns.forEach((c, i) => { c.width = [44, 9, 36, 16, 12, 9, 14, 26, 24, 16, 17, 20][i]; }); w2.getColumn(1).numFmt = '@'; w2.getColumn(4).numFmt = '@';
+      a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = `Hisobdan-chiqarish-xabarnoma-${day}.xlsx`;
+    }
+    document.body.append(a); a.click(); a.remove(); draw();
+    if (done) res = null;
+  };
+  const destBar = () => { const l = destList(); if (!l.length) return ''; const pk = l.reduce((t, x) => t + recQ(x), 0);
+    return `<div class="whwarn2 whdst"><span>🔥 ${H(L(`Омборда йўқ қилинган: ${l.length} та код (${pk} та қадоқ). Asl Belgisi кабинетида «Ҳисобдан чиқариш хабарномаси» учун тайёр рўйхат:`, `Уничтожено на складе: ${l.length} ${ruN(l.length, 'код', 'кода', 'кодов')} (${pk} ${ruN(pk, 'упаковка', 'упаковки', 'упаковок')}). Готовый список для «Уведомления о списании» в кабинете Asl Belgisi:`, `Destroyed in the warehouse: ${l.length} codes (${pk} packs). A ready list for the write-off notice in the Asl Belgisi cabinet:`))}</span>${destSt ? `<small>⏳ ${H(destSt)}</small>` : `<button type="button" class="copy" data-dstf="xlsx">⬇ Excel</button><button type="button" class="copy" data-dstf="txt">⬇ TXT (${H(L('фақат кодлар', 'только коды', 'codes only'))})</button>`}</div>`; };
   const matExcel = async () => {
     const { f, t, R } = matTable(), wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(L('Материал ҳисобот', 'Материальный отчёт', 'Material report'));
     ws.addRow([`BAYAN MEDICAL · ${L('Материал ҳисобот', 'Материальный отчёт', 'Material report')} · ${ymName(f)}${f !== t ? ' — ' + ymName(t) : ''}`]).font = { bold: true, size: 13 };
@@ -7475,6 +7512,7 @@ document.addEventListener('click', e => {
     if (t.matches('[data-rec]')) return recRun();
     if (t.dataset.msrc) { matSrc = t.dataset.msrc; localStorage.setItem('bayan-wh-msrc', matSrc); return draw(); }
     if (t.matches('[data-mx]')) return matExcel();
+    if (t.dataset.dstf) return destFile(t.dataset.dstf);
     if (t.matches('[data-mp]')) return matPrint();
     if (t.dataset.exb) { if (expList?.k === t.dataset.exb && expList.st !== 'busy') { expList = null; return draw(); } return expBoxes(t.dataset.exb); }
     if (t.dataset.rced) { recvEdit = recvEdit === t.dataset.rced ? '' : t.dataset.rced; draw(); const i = box.querySelector('[data-rcmv]'); if (i) { i.focus(); i.select(); } return; }
