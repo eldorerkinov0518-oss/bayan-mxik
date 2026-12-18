@@ -29,7 +29,7 @@ h2 { font-size: 17px; margin: 0 0 2px; }
 .btn.g { background: var(--ok); color: #fff; border-color: var(--ok); }
 .btn.s { padding: 3px 9px; font-size: 12px; }
 .btn[disabled] { opacity: .55; cursor: default; }
-.kp { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 12px 0; } #kp, #dKp { grid-template-columns: repeat(6, 1fr); }
+.kp { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 12px 0; } #dKp { grid-template-columns: repeat(6, 1fr); } #kp { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }   /* 6 or 7 tiles, always one row */
 .k { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
 .k b { display: block; font-size: 22px; }
 .k span { font-size: 12px; color: var(--muted); }
@@ -172,7 +172,7 @@ td.dt span { font-weight: 600; } td.r, td.nm { font-weight: 600; }
 @media (max-width: 700px) { .cadd .cf { grid-template-columns: 1fr; } .cadd .cm { display: block; margin: 8px 0 0; } }
 .mxk .big { font: 700 19px ui-monospace, Consolas, monospace; letter-spacing: .6px; } .mxk .row { gap: 8px; } .mxk p { margin: 4px 0 0; font-size: 13px; }
 [hidden] { display: none !important; }
-@media (max-width: 900px) { .kp, #kp, #dKp { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .kp, #kp, #dKp { grid-template-columns: repeat(2, 1fr); grid-auto-flow: row; } .grid { grid-template-columns: 1fr; } }
 nav button i, nav a.tl i { font-style: normal; margin-right: 5px; } nav a.tl { margin-left: auto; }
 nav small { display: none; }
 /* ---- computer: tabs as a bar of tiles with an icon, a name and what is inside (Alex, 2026-12-17) ---- */
