@@ -263,6 +263,26 @@ nav #stOpen { margin-left: auto; --tc: #e8f6ef; } nav #stOpen + a.tl { margin-le
 #stx { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; padding: 0; border: 0; background: #eef1f6; color: #0f172a; }
 /* the summary scrolls as one page (dialog[open] above hides overflow for the other windows, which scroll inside) */
 #stx[open] { display: block; overflow-y: auto; overscroll-behavior: contain; }
+/* Alex 18.12 «вариантлар кўрсат»: three layouts of the summary window (switch А/Б/В in the bar, localStorage bayan-asl-stv)
+   А: the whole sheet scrolls, the bar and the period chips stay on top.
+   Б: everything on one screen: 8 small cards in a row, 4 charts in a row, the table fills the rest and scrolls inside.
+   В: side panel: the cards stay on the left, charts and table scroll on the right. */
+#stx .sxv { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 9px; overflow: hidden; margin-right: 4px; } #stx .sxv button { border: 0; background: #fff; padding: 6px 11px; font: inherit; font-size: 12.5px; font-weight: 700; color: #334155; cursor: pointer; } #stx .sxv button + button { border-left: 1px solid #cbd5e1; } #stx .sxv button.on { background: var(--b1); color: #fff; } #stx .sxv span { padding: 6px 8px; font-size: 12px; color: #64748b; align-self: center; }
+#stx.sva .sxm { position: sticky; top: 52px; z-index: 4; background: #eef1f6; padding-bottom: 8px; }
+@media (min-width: 901px) {
+  #stx.svb[open] { display: flex; flex-direction: column; overflow: hidden; } #stx.svb .sxm { padding-top: 6px; } #stx.svb .sxy .chip { padding: 4px 10px; font-size: 12.5px; }
+  #stx.svb .sxs { flex: 1 1 auto; min-height: 0; overflow: auto; max-width: none; margin: 8px 14px 10px; padding: 12px 16px; border-radius: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 12px; }
+  #stx.svb .sxs > :not(.sxg) { grid-column: 1 / -1; } #stx.svb .sxg { display: contents; } #stx.svb .sxh { padding-bottom: 8px; } #stx.svb .sxh h2 { font-size: 18px; } #stx.svb .sxh p { display: none; } #stx.svb .sxh svg { width: 30px; height: 30px; } #stx.svb .sxh .sxp b { font-size: 14px; }
+  #stx.svb .sxk { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 10px 0; } #stx.svb .sxk div { min-height: 0; padding: 9px 11px; border-radius: 11px; } #stx.svb .sxk b { font-size: 18px; } #stx.svb .sxk b em { font-size: 11px; } #stx.svb .sxk span { font-size: 11.5px; } #stx.svb .sxk small { font-size: 10.5px; } #stx.svb .sxk div::after { width: 60px; height: 60px; }
+  #stx.svb .sxc { padding: 8px 10px; margin: 0 0 10px; display: flex; flex-direction: column; } #stx.svb .sxc h3 { font-size: 12.5px; margin-bottom: 4px; } #stx.svb .sxc svg { max-height: 21vh; } #stx.svb .sxl { font-size: 11px; gap: 8px; }
+  #stx.svb .sxcm { grid-column: 1 / -1; } #stx.svb .sxcm svg { max-height: 20vh; } #stx.svb .sxmet { margin: 2px 0 6px; }
+  #stx.svb .sxtw { overflow: auto; min-height: 110px; border: 1px solid #e5e9f2; border-radius: 10px; } #stx.svb .sxt { margin: 0; font-size: 12.5px; } #stx.svb .sxt th { position: sticky; top: 0; z-index: 1; padding: 6px 10px; } #stx.svb .sxt td { padding: 5px 10px; } #stx.svb .sxf { margin-top: 6px; }
+  #stx.svc .sxm { position: sticky; top: 52px; z-index: 4; background: #eef1f6; padding-bottom: 8px; }
+  #stx.svc .sxs { max-width: none; margin: 8px 14px 20px; display: grid; grid-template-columns: 330px minmax(0, 1fr); column-gap: 18px; align-items: start; }
+  #stx.svc .sxs > * { grid-column: 2; } #stx.svc .sxs > .sxh { grid-column: 1 / -1; } #stx.svc .sxs > .sxk { grid-column: 1; grid-row: 2 / span 20; position: sticky; top: 140px; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; }
+  #stx.svc .sxk div { min-height: 0; padding: 10px 12px; } #stx.svc .sxk b { font-size: 19px; white-space: normal; } #stx.svc .sxk span { font-size: 12px; } #stx.svc .sxk small { font-size: 10.5px; } #stx.svc .sxs > :nth-child(n+3) { margin-top: 14px; }
+  #stx.svc .sxg { grid-template-columns: 1fr 1fr; }
+}
 #stx::backdrop { background: rgba(15,23,42,.5); }
 #stx .sxbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 20px; background: #fff; border-bottom: 1px solid #e2e8f0; }
 #stx .sxbar b { font-size: 15px; margin-right: auto; } #stx .sxbar .chip.on { background: var(--b1); color: #fff; border-color: var(--b1); }
@@ -370,7 +390,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     <div class="mut" id="dFoot" style="margin-top:8px"></div>
   </section>
 </main>
-<dialog id="stx"><div class="sxbar"><b id="sxT"></b><button type="button" class="btn" data-sx="print" id="sxPr"></button><button type="button" class="btn p" data-sx="pdf">⬇ PDF</button><button type="button" class="btn" data-sx="xls">⬇ Excel</button><button type="button" class="btn" data-sx="close">✕</button></div><div class="sxm" id="sxM"></div><div class="sxs" id="sxS"></div></dialog>
+<dialog id="stx"><div class="sxbar"><b id="sxT"></b><span class="sxv" id="sxV"></span><button type="button" class="btn" data-sx="print" id="sxPr"></button><button type="button" class="btn p" data-sx="pdf">⬇ PDF</button><button type="button" class="btn" data-sx="xls">⬇ Excel</button><button type="button" class="btn" data-sx="close">✕</button></div><div class="sxm" id="sxM"></div><div class="sxs" id="sxS"></div></dialog>
 <dialog id="dlg"><div class="dh"><div id="dHead"></div><span class="dx"><button type="button" class="btn" id="dMax"></button><button type="button" class="btn" id="dClose">✕</button></span></div><div class="db" id="dBody"></div><i class="rz" data-d="n"></i><i class="rz" data-d="e"></i><i class="rz" data-d="s"></i><i class="rz" data-d="w"></i><i class="rz" data-d="sw"></i><i class="rz" data-d="se"></i></dialog>
 <dialog id="pv"><div class="pvs" id="pvS"><img id="pvI" alt="" draggable="false"></div><div class="pvb"><button type="button" data-p="prev">‹</button><span id="pvN"></span><button type="button" data-p="next">›</button><i></i><button type="button" data-p="out">−</button><span id="pvZ"></span><button type="button" data-p="in">+</button><button type="button" data-p="fit"></button><i></i><button type="button" data-p="x">✕</button><small id="pvH"></small></div></dialog>
 
@@ -1807,7 +1827,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       + stFoot();
   };
   const stOpen = async () => {
-    const d = $('stx'); if (!d.open) d.showModal();
+    const d = $('stx'); stV(); if (!d.open) d.showModal();
     $('sxS').innerHTML = `<p class="mut">${esc(L('Юкланмоқда…', 'Загрузка…', 'Loading…'))}</p>`;
     await dsLoad(); if (!ser) { $('sxS').innerHTML = `<p class="mut">${esc(L('Маълумотни ўқиб бўлмади.', 'Не удалось прочитать данные.', 'The data could not be read.'))}</p>`; return; }
     stDraw();
@@ -1826,14 +1846,24 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       c.getContext('2d').drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h); if (i) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', .92), 'JPEG', 10, 10, pw, h * pw / cv.width); });
     pdf.save(name);
   };
+  // layout Б: one grid row per block (both chart groups share one row), the table's row takes the rest of the height
+  const stRows = () => { const s = $('sxS'); let g = 0;
+    s.style.gridTemplateRows = [...s.children].map(c => c.classList.contains('sxg') ? (g++ ? '' : 'auto') : c.classList.contains('sxtw') ? 'minmax(120px, 1fr)' : 'auto').filter(Boolean).join(' '); };
+  new MutationObserver(stRows).observe($('sxS'), { childList: true });
+  const stV = only => { const v = only || localStorage.getItem('bayan-asl-stv') || 'a', x = $('stx');
+    ['a', 'b', 'c'].forEach(k => x.classList.toggle('sv' + k, k === v));
+    $('sxV').innerHTML = `<span>${L('Кўриниш', 'Вид', 'Layout')}</span>` + [['a', L('А', 'А', 'A'), L('Саҳифа пастга айланади', 'Страница прокручивается', 'The sheet scrolls')], ['b', L('Б', 'Б', 'B'), L('Ҳаммаси бир экранда', 'Всё на одном экране', 'All on one screen')], ['c', L('В', 'В', 'C'), L('Карточкалар чапда туради', 'Карточки слева на месте', 'Cards stay on the left')]]
+      .map(([k, s, ti]) => `<button type="button" data-sv2="${k}" class="${k === v ? 'on' : ''}" title="${esc(ti)}">${s}</button>`).join(''); };
   $('stx').addEventListener('click', async e => {
     const m = e.target.closest('[data-m]'); if (m) { stSel = m.dataset.m; return stDraw(); }
     const mt = e.target.closest('[data-met]'); if (mt) { stMet = mt.dataset.met; return stDraw(); }
     const cm = e.target.closest('[data-cm]'); if (cm) { stCm = +cm.dataset.cm === stCm && cm.tagName === 'TR' ? 0 : +cm.dataset.cm; return stDraw(); }
+    const sv = e.target.closest('[data-sv2]'); if (sv) { localStorage.setItem('bayan-asl-stv', sv.dataset.sv2); return stV(); }
     const a = e.target.closest('[data-sx]')?.dataset.sx; if (!a) return;
     if (a === 'close') return $('stx').close();
-    if (a === 'print') { document.documentElement.classList.add('pst'); setTimeout(() => { print(); document.documentElement.classList.remove('pst'); }, 50); }
-    if (a === 'pdf') { const b = e.target.closest('button'); b.disabled = true; try { await toPdf($('sxS'), `Statistika-${stSel || 'umumiy'}-${day()}.pdf`, [...$('sxS').querySelectorAll('.sxg.s2')]); } finally { b.disabled = false; } }
+    // print and PDF always take the plain sheet (layout А), whatever layout is on the screen
+    if (a === 'print') { stV('a'); document.documentElement.classList.add('pst'); setTimeout(() => { print(); document.documentElement.classList.remove('pst'); stV(); }, 50); }
+    if (a === 'pdf') { const b = e.target.closest('button'); b.disabled = true; stV('a'); try { await toPdf($('sxS'), `Statistika-${stSel || 'umumiy'}-${day()}.pdf`, [...$('sxS').querySelectorAll('.sxg.s2')]); } finally { b.disabled = false; stV(); } }
     if (a === 'xls') { if (!await xlsx()) return; const D = stData(), H = [L('Ой', 'Месяц', 'Month'), L('Ишлаб чиқарилган, қадоқ', 'Произведено, упак.', 'Made, packs'), L('Серия', 'Серий', 'Batches'), L('Сотилган, қадоқ', 'Продано, упак.', 'Sold, packs'), L('Сумма, сўм', 'Сумма, сум', 'Sum'), L('Қайтган, қадоқ', 'Возврат, упак.', 'Returned, packs'), L('Бошқа чиқим (ҳисобдан чиқ., отбор, брак), қадоқ', 'Прочий расход (списано, отбор, брак), упак.', 'Other out (written off, samples, defects), packs'), L('Фактуралар', 'Счета-фактуры', 'Invoices'), L('Харидорлар', 'Покупатели', 'Buyers'), L('Имзо кутилмоқда', 'Ждут подписи', 'Awaiting signature'), L('Рад этилган ҳужжатлар', 'Отклонённые документы', 'Refused documents')];
       const ws = XLSX.utils.aoa_to_sheet([H, ...D.months.map(m => [monN(m.k), m.made, m.ser.size, m.sold, Math.round(m.sum), m.back, m.oth, m.inv.size, m.buy.size, m.uns.size, m.err])]); ws['!cols'] = H.map(() => ({ wch: 18 }));
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, L('Ойлар', 'Месяцы', 'Months'));
