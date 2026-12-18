@@ -458,6 +458,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const FILTERS = [['all', L('Ҳаммаси', 'Все', 'All'), () => true], ['new', L('🆕 Янги', '🆕 Новые', '🆕 New'), isNew],
     ['nomx', L(`${CODE} олинмаган`, `${CODE} не получен`, `No ${CODE}`), p => p.status === 'PUBLISHED' && mxSt(p) === 'none'],
     ['appl', L('📨 Ариза юборилган', '📨 Заявка отправлена', '📨 Applied'), p => p.status === 'PUBLISHED' && mxSt(p) === 'applied'],
+    ['twin', L('🔀 Икки штрих-кодли', '🔀 Два штрихкода', '🔀 Two barcodes'), p => twinsOf(p).length > 0],
     ['mxbad', L('⚠ ҲФ’да бошқа штрих-код МХИК’и', '⚠ В СФ ИКПУ другого штрихкода', '⚠ Wrong code on invoices'), p => mxWrong(p).length > 0],
     ['ru', L('РУ тугаяпти', 'РУ истекает', 'RC expiring'), p => { const d = daysTo(p.ruTo); return d !== null && d < 90; }],
     ['other', L('Нашр қилинмаган', 'Не опубликованы', 'Not published'), p => p.status !== 'PUBLISHED']];
@@ -514,7 +515,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     return `<div class="mxk"><b>📨 ${L('Тасниф’га ариза юборилган', 'Заявка в Тасниф отправлена', 'Application sent to Tasnif')}: ${esc(dmyhm(a.sentAt))}</b><p class="mut">${a.code
       ? esc(L(`Олинган код: ${a.code}`, `Полученный код: ${a.code}`, `Code received: ${a.code}`))
       : L('Тасниф ҳали код бермаган, жавоб кутилмоқда. Код берилгач, шу ерда кўринади.', 'Тасниф ещё не присвоил код, ждём ответа. Когда код будет присвоен, он появится здесь.', 'Tasnif has not given a code yet. It will show here once given.')}</p></div>`; };
-  const mxCard = p => appLine(p) + wrongCard(p) + mxCard0(p);
+  const mxCard = p => appLine(p) + wrongCard(p) + twinCard(p) + mxCard0(p);
   const mxCard0 = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p), code = mxCode(p);
     const inv = i ? L(`Ҳисоб-фактураларда: ${i.code} (охиргиси ${dmy(i.date)}, ${num(i.n)} та қатор)`, `В счетах-фактурах: ${i.code} (последний ${dmy(i.date)}, строк: ${num(i.n)})`, `In the invoices: ${i.code} (latest ${dmy(i.date)}, ${num(i.n)} lines)`) : '';
     if (!code && mxSt(p) === 'applied') return i ? `<div class="mxk no"><p class="mut">${esc(inv)} ${L('Тасниф’да бу штрих-кодга ҳали код боғланмаган.', 'В Тасниф к этому штрихкоду код ещё не привязан.', 'Tasnif has no code for this barcode yet.')}</p></div>` : '';
@@ -547,6 +548,21 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     const p = pOf(g), right = p ? mxRight(p) : '';
     return ` <span class="b rd" title="${esc(L(`Бу код Тасниф’да ${bcList(c)} штрих-кодига тегишли, маркировка кодлари эса ${g13(g)}`, `Этот код в Тасниф привязан к штрихкоду ${bcList(c)}, а коды маркировки — ${g13(g)}`, `On Tasnif this code belongs to ${bcList(c)}, the marking codes are ${g13(g)}`))}">⚠ ${L('штрих-кодга мос эмас', 'не совпадает со штрихкодом', 'barcode mismatch')}</span>`
       + (right ? `<div class="mut" style="font-size:12px">${L('Тўғри код: ', 'Правильный код: ', 'Right code: ')}${cpv(right, undefined, 'mono')}</div>` : ''); };
+  // One medicine, two (or more) barcodes: each barcode has its own MXIK on Tasnif, and an invoice must carry the code of the
+  // barcode on the packs (Alex, 2026-12-18 «бунака ҳолатларни ҳисобга олиш керак», after Raviten 4780090865111 / 4780090866354).
+  let twinSrc = null, twinMap = new Map();
+  const tKey = p => String(p.ru || p.uz || '').toLowerCase().replace(/[«»"'“”]/g, '').replace(/\s+/g, ' ').trim();
+  const twinsOf = p => { if (twinSrc !== data.products) { twinSrc = data.products; twinMap = new Map();
+      for (const q of data.products) if (q.status === 'PUBLISHED' && q.pack !== 'BOX' && tKey(q)) { const k = tKey(q); if (!twinMap.has(k)) twinMap.set(k, []); if (!twinMap.get(k).some(x => g13(x.gtin) === g13(q.gtin))) twinMap.get(k).push(q); } }
+    if (p.status !== 'PUBLISHED' || p.pack === 'BOX') return [];
+    return (twinMap.get(tKey(p)) || []).filter(q => g13(q.gtin) !== g13(p.gtin)); };
+  const twinBadge = p => { const t = twinsOf(p); if (!t.length) return '';
+    return ` <span class="b or" title="${esc(L(`Бу дорининг бошқа штрих-коди ҳам бор: ${t.map(q => g13(q.gtin) + ' → ' + (mxCode(q) || '?')).join('; ')}. Фактурада қадоқдаги штрих-кодга мос ${CODE}’ни танланг.`, `У этого препарата есть и другой штрихкод: ${t.map(q => g13(q.gtin) + ' → ' + (mxCode(q) || '?')).join('; ')}. В счёте-фактуре выбирайте ${CODE} по штрихкоду на упаковке.`, `This medicine has another barcode too: ${t.map(q => g13(q.gtin) + ' → ' + (mxCode(q) || '?')).join('; ')}. Pick the code of the barcode on the pack.`))}">${L(`${t.length + 1} та штрих-код`, `${t.length + 1} штрихкода`, `${t.length + 1} barcodes`)}</span>`; };
+  const twinCard = p => { const t = twinsOf(p); if (!t.length) return '';
+    const row = (q, me) => `<tr${me ? ' style="font-weight:600"' : ''}><td class="mono">${cpv(g13(q.gtin))}</td><td class="mono">${mxCode(q) ? cpv(mxCode(q)) : `<span class="mut">${L('топилмади', 'не найден', 'none')}</span>`}</td><td>${me ? L('шу маҳсулот', 'этот товар', 'this one') : `<a href="#" data-g="${esc(q.gtin)}">${L('очиш', 'открыть', 'open')}</a>`}</td></tr>`;
+    return `<div class="mxk no"><b>⚠ ${L(`Бу дорининг ${t.length + 1} та штрих-коди бор, ҳар бирининг ўз ${CODE}’и бор`, `У этого препарата ${t.length + 1} штрихкода, у каждого свой ${CODE}`, `This medicine has ${t.length + 1} barcodes, each with its own code`)}</b>`
+      + `<p class="mut">${L(`Фактура тузишда маркировка кодидаги штрих-кодга (GTIN) мос ${CODE}’ни танланг, акс ҳолда харидорда «Штрих-код маркировки не совпадает» хатоси чиқади.`, `При выписке счёта-фактуры выбирайте ${CODE} по штрихкоду (GTIN) в коде маркировки, иначе у покупателя будет ошибка «Штрих-код маркировки не совпадает».`, `On an invoice pick the code that matches the GTIN in the marking codes, or the buyer’s import fails.`)}</p>`
+      + `<div class="tw"><table class="st"><thead><tr><th>${L('Штрих-код', 'Штрихкод', 'Barcode')}</th><th>${CODE} (${L('Тасниф', 'Тасниф', 'Tasnif')})</th><th></th></tr></thead><tbody>${row(p, true)}${t.map(q => row(q)).join('')}</tbody></table></div></div>`; };
   const val = (p, k) => k === 'name' ? nameOf(p).toLowerCase() : k === 'mx' ? (mxCode(p) || ' ' + (mxOf(p) || '')) : k === 'ruTo' || k === 'updatedAt' ? (p[k] ? +new Date(p[k]) || 0 : 0) : p[k] ?? '';
   const MXL = { code: L('код бор', 'код есть', 'has a code'), applied: L('ариза юборилган', 'заявка отправлена', 'applied'), none: L('олинмаган', 'не получен', 'none yet'), unk: L('текширилмаган', 'не проверен', 'not checked') };
   FX.p = { fil: {}, T: { gtin: 'set', name: 'set', ruNo: 'set', ruTo: 'date', mx: 'set', status: 'set', updatedAt: 'date' },
@@ -570,7 +586,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     fxClr('p', $('chips'));
     const R = rows();
     $('tb').innerHTML = R.slice(0, 1500).map(p => { const st = ST[p.status] || [p.status || '', 'gy'];
-      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${cpv(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${an(altOf(p))}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) + wrongBadge(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
+      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${cpv(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${twinBadge(p)}${an(altOf(p))}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) + wrongBadge(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
       || `<tr><td colspan="${COLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
     $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устуни Тасниф’га мос: Тасниф’да код бўлса код, ариза юборилган бўлса «ариза юборилган», акс ҳолда «${CODE} олинмаган». «${INV}» белгиси корхона ҳисоб-фактураларида ишлатилган кодни кўрсатади.`,
       `Показано: ${R.length}. Столбец «${CODE}» соответствует Тасниф: есть код в Тасниф — код, заявка отправлена — «заявка отправлена», иначе — «${CODE} не получен». Пометка «${INV}» — код из счетов-фактур компании.`,
