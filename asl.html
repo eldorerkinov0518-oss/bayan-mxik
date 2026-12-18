@@ -480,6 +480,14 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const COLS = [['gtin', 'GTIN'], ['name', L('Маҳсулот номи', 'Наименование', 'Product name')], ['ruNo', L('РУ рақами', 'Номер РУ', 'RC number')], ['ruTo', L('РУ муддати', 'Срок РУ', 'RC valid until')],
     ['mx', CODE], ['status', L('Ҳолати', 'Статус', 'Status')], ['updatedAt', L('Янгиланган', 'Обновлено', 'Updated')]];
   const nameOf = p => (UI === 'uz' ? p.uz || p.ru : p.ru || p.uz) || '';
+  // Search the same in both writings (Alex 18.12: «равитен» found nothing because invoices write «Raviten»): Cyrillic and Latin
+  // are both turned into one loose Latin form (х/x/h, қ/q/k, ў/o', ғ/g', ц/c/ts…) before comparing.
+  const CYR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 's', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'o', қ: 'k', ғ: 'g', ҳ: 'h' };
+  const fold = (v, xk) => String(v || '').toLowerCase().replace(/[а-яёўқғҳ]/g, c => CYR[c] ?? c).replace(/[ʻʼ'’`‘]/g, '').replace(/kh/g, 'h').replace(/zh/g, 'j').replace(/ts/g, 's')
+    .replace(/q/g, 'k').replace(/x/g, xk ? 'ks' : 'h').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/w/g, 'v');
+  // a Latin x is х in Uzbek words but кс in medicine names (Xilat = Ксилат): both readings are tried
+  const hit = (q, vals) => { if (!q) return true; const f = fold(q), fx = fold(q, 1);
+    return vals.some(v => { const s = String(v || '').toLowerCase(); return s.includes(q) || (f && (fold(s).includes(f) || fold(s, 1).includes(fx))); }); };
   // The name in the other writing as well: the Uzbek (Latin) and the Russian (Cyrillic) names are shown together.
   const other = (n, a) => a && String(a).trim().toLowerCase() !== String(n).trim().toLowerCase() ? String(a).trim() : '';
   const altOf = p => other(nameOf(p), UI === 'uz' ? p.ru : p.uz);
@@ -554,7 +562,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     v: (p, k) => k === 'name' ? nameOf(p) || '—' : k === 'mx' ? MXL[mxSt(p)] || '' : k === 'status' ? (ST[p.status] || [p.status || ''])[0] : k === 'ruTo' || k === 'updatedAt' ? String(p[k] || '').slice(0, 10) : String(p[k] || '—'),
     base: k => data.products.filter(p => FILTERS.find(x => x[0] === filter)[2](p) && fxOk(FX.p, p, k)), draw: () => draw() };
   const rows = () => { const f = FILTERS.find(x => x[0] === filter)[2], q = $('q').value.trim().toLowerCase();
-    return data.products.filter(p => f(p) && fxOk(FX.p, p) && (!q || [p.gtin, p.ru, p.uz, p.ruNo, p.atc, mxCode(p)].some(v => String(v || '').toLowerCase().includes(q))))
+    return data.products.filter(p => f(p) && fxOk(FX.p, p) && hit(q, [p.gtin, p.ru, p.uz, p.ruNo, p.atc, mxCode(p)]))
       .sort((a, b) => { const x = val(a, sort[0]), y = val(b, sort[0]); return (x < y ? -1 : x > y ? 1 : 0) * sort[1]; }); };
   const draw = () => {
     const P = data.products, n = k => P.filter(FILTERS.find(x => x[0] === k)[2]).length;
@@ -949,7 +957,11 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       : k === 'status' ? (DS[d.status] || [d.status || ''])[0] : k === 'acc' ? (AC[accK(d)] || ['—'])[0] : k === 'no' ? String(d.s?.no || '—') : d.s?.[k] == null || d.s[k] === '' ? null : +d.s[k],
     base: k => (docs?.docs || []).filter(d => DF.find(x => x[0] === dFilter)[2](d) && fxOk(FX.d, d, k)), draw: () => dDraw() };
   const dRows = () => { const f = DF.find(x => x[0] === dFilter)[2], q = $('dq').value.trim().toLowerCase();
-    return (docs?.docs || []).filter(d => f(d) && fxOk(FX.d, d) && (!q || [d.s?.no, dWhat(d), d.s?.series, d.s?.buyerTin, (DT[d.type] || [])[0], d.id].some(v => String(v || '').toLowerCase().includes(q))))
+    // a medicine name finds its documents also through its batches (an invoice line may name it differently)
+    const P = q.length > 2 ? new Set((data?.products || []).filter(p => hit(q, [p.ru, p.uz])).map(p => g13(p.gtin))) : new Set();
+    const S = P.size ? new Set((ser?.series || []).filter(r => P.has(g13(r.gtin))).map(r => serK(r.series))) : new Set();
+    return (docs?.docs || []).filter(d => f(d) && fxOk(FX.d, d) && (!q || hit(q, [d.s?.no, dWhat(d), d.s?.series, d.s?.buyerTin, (DT[d.type] || [])[0], d.id])
+        || (d.s?.gtin && P.has(g13(d.s.gtin))) || (S.size && String(d.s?.series || '').split(/,\s*/).some(x => S.has(serK(x))))))
       .sort((a, b) => { const x = dVal(a, dSort[0]), y = dVal(b, dSort[0]); return (x < y ? -1 : x > y ? 1 : 0) * dSort[1]; }); };
   const since = v => v ? dmy(v) : '';
   const dDraw = () => {
@@ -1449,14 +1461,14 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   document.addEventListener('input', e => { if (!fpop || !e.target.matches('.fq')) return; const q = e.target.value.trim().toLowerCase(); fpop.querySelectorAll('.fl label').forEach(l => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); }); });
   document.addEventListener('keydown', e => { if (!fpop) return; if (e.key === 'Escape') fpClose(); else if (e.key === 'Enter') { e.preventDefault(); fpApply(); } });
   const sRows = () => { const f = SF.find(x => x[0] === sFilter)[2], q = $('sq').value.trim().toLowerCase();
-    return (ser?.series || []).filter(r => f(r) && sFok(r) && (!q || [sName(r), sAlt(r), r.series, r.gtin].some(v => String(v || '').toLowerCase().includes(q))))
+    return (ser?.series || []).filter(r => f(r) && sFok(r) && hit(q, [sName(r), sAlt(r), r.series, r.gtin]))
       .sort((a, b) => { const x = sVal(a, sSort[0]), y = sVal(b, sSort[0]); return (x < y ? -1 : x > y ? 1 : 0) * sSort[1]; }); };
   const expCell = r => { const d = daysTo(r.exp); return !r.exp ? '' : esc(dmy(r.exp)) + (d < 0 ? ` <span class="b rd">${L('тугаган', 'истёк', 'expired')}</span>` : d < 183 ? ` <span class="b or">${L(`${Math.max(1, Math.round(d / 30))} ой қолди`, `осталось ${Math.max(1, Math.round(d / 30))} мес.`, `${Math.max(1, Math.round(d / 30))} months left`)}</span>` : ''); };
   // Nothing found (Alex 18.12, «равитен» → nothing): a medicine can be in the product list and still have no batch here, because
   // the table counts only the documents registered since the start of the period. Say so and link the medicine's card.
   const sNone = () => { const q = $('sq').value.trim().toLowerCase(), nf = L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.');
     if (q.length < 3) return nf;
-    const P = (data?.products || []).filter(p => [p.gtin, p.ru, p.uz].some(v => String(v || '').toLowerCase().includes(q)));
+    const P = (data?.products || []).filter(p => hit(q, [p.gtin, p.ru, p.uz]));
     if (!P.length) return nf;
     const s = since(ser?.from), more = String(ser?.from || '').slice(0, 10) > '2021-01-01', A = P.slice(0, 8).map(p => `<a href="#" data-g="${esc(p.gtin)}">${esc(nameOf(p))}</a> <span class="mono">${esc(p.gtin)}</span>`).join('<br>');
     return `${nf}<div class="snone">${L(`Бу ном маҳсулотлар рўйхатида бор, лекин унинг сериялари бўйича ${s} дан бери Asl Belgisi’да ҳужжат (кодлаш ёки фактура) йўқ, шунинг учун бу ҳисобда кўринмайди.${more ? ' Олдинги ойлар ва йиллар ҳужжатлари серверда ўқилмоқда, тугагач бу сериялар ҳам чиқади.' : ''} Маҳсулот карточкасини очинг:`,
