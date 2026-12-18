@@ -293,7 +293,8 @@ nav #stOpen { margin-left: auto; --tc: #e8f6ef; } nav #stOpen + a.tl { margin-le
 #stx .sxbar b { font-size: 15px; margin-right: auto; } #stx .sxbar .chip.on { background: var(--b1); color: #fff; border-color: var(--b1); }
 #stx .sxm { display: flex; flex-direction: column; gap: 6px; padding: 10px 20px 0; } #stx .sxy { display: flex; gap: 6px; flex-wrap: wrap; } #stx .sxy + .sxy .chip { font-size: 12.5px; padding: 5px 10px; }
 .sxt small.dl { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #64748b; } .sxt small.up { color: #15803d; } .sxt small.dn { color: #b91c1c; } .sxt tr.mut td { color: #94a3b8; }
-.sxk small strong { font-weight: 800; } .sxcm svg { max-height: 330px; } .sxmet { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; } .sxmet .chip.on { background: var(--b1); color: #fff; border-color: var(--b1); }
+.sxk small strong { font-weight: 800; } .sxk .sxc2 span { margin: 0 0 4px; } .sxk b i, .sxk small i { font-style: normal; display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0; background: rgba(255,255,255,.22); border-radius: 6px; padding: 1px 6px; margin-right: 7px; vertical-align: 5px; } .sxk small i { vertical-align: 0; font-size: 10.5px; background: rgba(255,255,255,.16); }
+.sxcy { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 12px; } .sxcy > span { font-weight: 700; font-size: 13px; margin-right: 4px; } .sxcy small { color: var(--mut, #64748b); font-size: 12px; } .sxcy .chip.on { background: #10b981; color: #fff; border-color: #10b981; } .sxcy .chip.on.yb { background: #64748b; border-color: #64748b; } .sxcm svg { max-height: 330px; } .sxmet { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; } .sxmet .chip.on { background: var(--b1); color: #fff; border-color: var(--b1); }
 .sxs { max-width: 1480px; margin: 14px auto 30px; background: #fff; border-radius: 18px; padding: 26px 30px 30px; box-shadow: 0 10px 40px rgba(15,23,42,.08); font-family: var(--font); }
 .sxh { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 2px solid #eef0f6; } .sxh svg { width: 46px; height: 46px; flex: none; }
 .sxh h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; color: #1e1b4b; } .sxh p { margin: 3px 0 0; color: #64748b; font-size: 13px; } .sxh .sxp { margin-left: auto; text-align: right; color: #475569; font-size: 13px; } .sxh .sxp b { display: block; font-size: 17px; color: #1e1b4b; }
@@ -1815,7 +1816,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     return o; };
   const pct = (a, b) => !b ? (a ? null : 0) : Math.round((a - b) / b * 100);
   const dlt = (a, b, title) => { const p = pct(a, b); return p === null ? `<small class="dl up" title="${esc(title || '')}">${esc(L('янги', 'новое', 'new'))}</small>` : !p ? `<small class="dl" title="${esc(title || '')}">0%</small>` : `<small class="dl ${p > 0 ? 'up' : 'dn'}" title="${esc(title || '')}">${p > 0 ? '▲' : '▼'} ${esc(num(Math.abs(p)))}%</small>`; };
-  let stMet = 'sold', stCm = 0;   // stCm: one month (1–12) compared in both years, 0 = January up to now
+  let stMet = 'sold', stCm = 0, stYA = '', stYB = '';   // stCm: one month (1–12) compared in both years, 0 = January up to now, 13 = the whole year; stYA/stYB: the two years (Alex 18.12: «2026 ни ҳам танласа бўлмайдими»)
   const MET = () => [['sold', L('Сотилган', 'Продано', 'Sold'), num], ['made', L('Ишлаб чиқарилган', 'Произведено', 'Made'), num], ['sum', L('Сотув суммаси', 'Сумма продаж', 'Sales sum'), v => money(v)], ['back', L('Қайтган', 'Возвращено', 'Returned'), num], ['oth', L('Бошқа чиқим', 'Прочий расход', 'Other out'), num]];
   const stDraw = () => {
     const D = stData(), ms = D.months, yrs = [...new Set(ms.map(m => m.k.slice(0, 4)))], byK = new Map(ms.map(m => [m.k, m]));
@@ -1825,7 +1826,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     const U = L('қадоқ', 'упак.', 'packs'), head = (title, period) => `<div class="sxh">${document.querySelector('header .pmi')?.outerHTML.replace(/pmg/g, 'pmgS') || ''}<div><h2>${esc(title)}</h2><p>${esc(L('Маҳсулот ҳаракати · BAYAN MEDICAL · маълумотлар Asl Belgisi’дан', 'Движение продукции · BAYAN MEDICAL · данные Asl Belgisi', 'Product movement · BAYAN MEDICAL · Asl Belgisi data'))}</p></div><div class="sxp">${esc(L('Давр', 'Период', 'Period'))}<b>${esc(period)}</b></div></div>`;
     const chip = (k, n, on) => `<button type="button" class="chip${on ? ' on' : ''}" data-m="${k}">${esc(n)}</button>`;
     const cmpOk = yrs.length > 1;
-    $('sxM').innerHTML = `<div class="sxy">${chip('', L('Бутун давр', 'Весь период', 'Whole period'), !sel)}${yrs.length > 1 ? yrs.map(y => chip(y, monN(y), sel === y)).join('') : ''}${cmpOk ? chip('cmp', '⚖ ' + L(`${yrs.at(-2)} ва ${yrs.at(-1)} солиштириш`, `Сравнение ${yrs.at(-2)} и ${yrs.at(-1)}`, `${yrs.at(-2)} vs ${yrs.at(-1)}`), sel === 'cmp') : ''}</div>`
+    $('sxM').innerHTML = `<div class="sxy">${chip('', L('Бутун давр', 'Весь период', 'Whole period'), !sel)}${yrs.length > 1 ? yrs.map(y => chip(y, monN(y), sel === y)).join('') : ''}${cmpOk ? chip('cmp', '⚖ ' + L('Йилларни солиштириш', 'Сравнение лет', 'Compare years'), sel === 'cmp') : ''}</div>`
       + ((Y || (!sel && yrs.length === 1)) ? `<div class="sxy">${ms.filter(m => m.k.startsWith(Y || yrs[0])).map(m => chip(m.k, monN(m.k), m.k === sel)).join('')}</div>` : '');
     if (sel === 'cmp') return stCmp(D, yrs, head, U);
     const t = f => P.reduce((a, m) => a + f(m), 0), uni = f => new Set(P.flatMap(m => [...f(m)])).size;
@@ -1864,34 +1865,40 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const stFoot = () => `<div class="sxf"><span>${esc(L(`Ҳисоб ${since(ser?.from)} дан бери Asl Belgisi’да рўйхатга олинган ҳужжатлар бўйича. Сумма — фактуралардаги ҚҚС билан нарх; қайтган ва қолдиқ суммаси ўртача сотув нархида (≈).`, `Расчёт по документам Asl Belgisi с ${since(ser?.from)}. Сумма — цена с НДС из счетов-фактур; возврат и остаток — по средней цене продажи (≈).`, `From the Asl Belgisi documents since ${since(ser?.from)}. Sum = invoice price with VAT; returns and balance at the average sale price (≈).`))}</span><span>${esc(dmyhm(new Date().toISOString()))}</span></div>`;
   // Last year against this year, month by month (the same months: January up to this month)
   const stCmp = (D, yrs, head, U) => {
-    const A = yrs.at(-1), B = yrs.at(-2), ms = D.months, byK = new Map(ms.map(m => [m.k, m])), nowM = +new Date().toISOString().slice(5, 7);
+    if (!yrs.includes(stYA)) stYA = yrs.at(-1); if (!yrs.includes(stYB) || stYB === stYA) stYB = yrs.filter(y => y !== stYA).at(-1);
+    const A = stYA > stYB ? stYA : stYB, B = stYA > stYB ? stYB : stYA, ms = D.months, byK = new Map(ms.map(m => [m.k, m])), nowM = +new Date().toISOString().slice(5, 7);
     const lastA = Math.max(...ms.filter(m => m.k.startsWith(A)).map(m => +m.k.slice(5)), 1), upto = A === new Date().toISOString().slice(0, 4) ? Math.min(lastA, nowM) : 12;
     const mon = (y, i) => byK.get(`${y}-${z(i)}`) || agg([], `${y}-${z(i)}`);
     const M12 = Array.from({ length: 12 }, (_, i) => ({ k: z(i + 1), a: mon(A, i + 1), b: mon(B, i + 1) }));
-    const same = stCm ? [M12[stCm - 1]] : M12.slice(0, upto), sa = agg(same.map(x => x.a), A), sb = agg(same.map(x => x.b), B);
+    const curY = A === new Date().toISOString().slice(0, 4); if (stCm === 13 && !(curY && upto < 12)) stCm = 0; const rng = stCm === 13 ? 12 : upto, same = stCm && stCm < 13 ? [M12[stCm - 1]] : M12.slice(0, rng), sa = agg(same.map(x => x.a), A), sb = agg(same.map(x => x.b), B);
+    // a metric the earlier year has no data for at all (Asl Belgisi has no utilisation reports or returns then) is not compared
+    const fb = agg(M12.map(x => x.b), B), none = { made: !fb.made, ser: !fb.made, back: !fb.back, oth: !fb.oth };
     const met = MET().find(x => x[0] === stMet) || MET()[0], fm = met[2];
-    const card = (c1, c2, label, a, b, f, unit) => `<div style="--c1:${c1};--c2:${c2}"><b>${esc(f(a))}${unit ? `<em>${esc(unit)}</em>` : ''}</b><span>${esc(label)}</span><small>${esc(B)}: ${esc(f(b))} · <strong>${esc(pctT(a, b))}</strong></small></div>`;
-    const period = stCm ? `${MON[stCm - 1]} ${B} / ${MON[stCm - 1]} ${A}` : `${MON[0]} — ${MON[upto - 1]}: ${B} / ${A}`;
+    const card = (c1, c2, label, a, b, f, unit, nd) => `<div class="sxc2" style="--c1:${c1};--c2:${c2}"><span>${esc(label)}</span><b><i>${esc(A)}</i>${esc(f(a))}${unit ? `<em>${esc(unit)}</em>` : ''}</b><small><i>${esc(B)}</i>${nd ? esc(L('маълумот йўқ', 'нет данных', 'no data')) : `${esc(f(b))}${unit ? ` ${esc(unit)}` : ''} · <strong>${esc(pctT(a, b))}</strong>`}</small></div>`;
+    const period = stCm && stCm < 13 ? `${MON[stCm - 1]} ${B} / ${MON[stCm - 1]} ${A}` : `${MON[0]} — ${MON[rng - 1]}: ${B} / ${A}`;
     const bars = M12.map(x => ({ k: x.k, b: x.b[stMet] || 0, a: x.a[stMet] || 0 }));
     $('sxS').innerHTML = head(L(`${B} ва ${A} йилларни солиштириш`, `Сравнение ${B} и ${A} годов`, `${B} vs ${A}`), period)
-      + `<div class="sxmet" style="margin-top:12px">${[[0, L(`Январь — ${MON[upto - 1].toLowerCase()}`, `Январь — ${MON[upto - 1].toLowerCase()}`, `January — ${MON[upto - 1]}`)], ...MON.map((n, i) => [i + 1, n])].map(([k, n]) => `<button type="button" class="chip${k === stCm ? ' on' : ''}" data-cm="${k}">${esc(n)}</button>`).join('')}</div>`
-      + (stCm ? `<p class="mut" style="margin:6px 0 0">${esc(L(`${MON[stCm - 1]} ${B} ва ${MON[stCm - 1]} ${A} солиштирилмоқда.`, `Сравниваются ${MON[stCm - 1].toLowerCase()} ${B} и ${MON[stCm - 1].toLowerCase()} ${A}.`, `${MON[stCm - 1]} ${B} vs ${MON[stCm - 1]} ${A}.`))}</p>` : `<p class="mut" style="margin:6px 0 0">${esc(L(`Иккала йилнинг бир хил ойлари солиштирилади (январь — ${MON[upto - 1].toLowerCase()})${upto === nowM && A === new Date().toISOString().slice(0, 4) ? '; жорий ой ҳали тугамаган' : ''}.`, `Сравниваются одинаковые месяцы обоих лет (январь — ${MON[upto - 1].toLowerCase()})${upto === nowM && A === new Date().toISOString().slice(0, 4) ? '; текущий месяц ещё не закончился' : ''}.`, `The same months of both years are compared (January — ${MON[upto - 1]})${upto === nowM ? '; this month is not over yet' : ''}.`))}</p>`)
+      + `<div class="sxcy"><span>${esc(L('Йиллар', 'Годы', 'Years'))}</span>${yrs.map(y => `<button type="button" class="chip${y === B ? ' on yb' : y === A ? ' on' : ''}" data-cy="${y}">${esc(y)}</button>`).join('')}<small>${esc(L('Иккита йилни танланг: босилган йил олдинги танланганнинг ўрнига ўтади.', 'Выберите два года: нажатый год заменяет выбранный раньше.', 'Pick two years: the year pressed replaces the one picked earlier.'))}</small></div>`
+      + `<div class="sxmet" style="margin-top:8px">${[...(curY && upto < 12 ? [[13, L(`Бутун йил`, `Весь год`, `Whole year`)], [0, L(`Январь — ${MON[upto - 1].toLowerCase()}`, `Январь — ${MON[upto - 1].toLowerCase()}`, `January — ${MON[upto - 1]}`)]] : [[0, L('Бутун йил', 'Весь год', 'Whole year')]]), ...MON.map((n, i) => [i + 1, n])].map(([k, n]) => `<button type="button" class="chip${k === stCm ? ' on' : ''}" data-cm="${k}">${esc(n)}</button>`).join('')}</div>`
+      + `<p class="mut" style="margin:6px 0 0">${esc(stCm && stCm < 13 ? L(`${MON[stCm - 1]} ${B} ва ${MON[stCm - 1]} ${A} солиштирилмоқда.`, `Сравниваются ${MON[stCm - 1].toLowerCase()} ${B} и ${MON[stCm - 1].toLowerCase()} ${A}.`, `${MON[stCm - 1]} ${B} vs ${MON[stCm - 1]} ${A}.`)
+        : stCm === 13 ? L(`${B} йилнинг ҳаммаси ва ${A} йилнинг шу кунгача бўлгани солиштирилмоқда; ${A} йил ҳали тугамаган.`, `Сравниваются весь ${B} год и ${A} год по сей день; ${A} год ещё не закончился.`, `All of ${B} against ${A} so far; ${A} is not over yet.`)
+        : L(`Иккала йилнинг бир хил ойлари солиштирилади (январь — ${MON[rng - 1].toLowerCase()})${curY && upto === nowM ? '; жорий ой ҳали тугамаган' : ''}.`, `Сравниваются одинаковые месяцы обоих лет (январь — ${MON[rng - 1].toLowerCase()})${curY && upto === nowM ? '; текущий месяц ещё не закончился' : ''}.`, `The same months of both years are compared (January — ${MON[rng - 1]})${curY && upto === nowM ? '; this month is not over yet' : ''}.`))}</p>`
       + `<div class="sxk">`
       + card('#10b981', '#047857', L('Сотилган', 'Продано', 'Sold'), sa.sold, sb.sold, num, U)
       + card('#0ea5e9', '#0369a1', L('Сотув суммаси', 'Сумма продаж', 'Sales sum'), sa.sum, sb.sum, v => money(v), '')
-      + card('#6366f1', '#4338ca', L('Ишлаб чиқарилган', 'Произведено', 'Made'), sa.made, sb.made, num, U)
-      + card('#f59e0b', '#b45309', L('Қайтган', 'Возвращено', 'Returned'), sa.back, sb.back, num, U)
+      + card('#6366f1', '#4338ca', L('Ишлаб чиқарилган', 'Произведено', 'Made'), sa.made, sb.made, num, U, none.made)
+      + card('#f59e0b', '#b45309', L('Қайтган', 'Возвращено', 'Returned'), sa.back, sb.back, num, U, none.back)
       + card('#64748b', '#334155', L('Фактуралар', 'Счета-фактуры', 'Invoices'), sa.inv.size, sb.inv.size, num, '')
       + card('#ec4899', '#be185d', L('Харидорлар', 'Покупатели', 'Buyers'), sa.buy.size, sb.buy.size, num, '')
-      + card('#8b5cf6', '#6d28d9', L('Сериялар', 'Серии', 'Batches'), sa.ser.size, sb.ser.size, num, '')
-      + card('#a16207', '#78350f', L('Бошқа чиқим', 'Прочий расход', 'Other out'), sa.oth, sb.oth, num, U)
-      + `</div><div class="sxmet">${MET().map(([k, n]) => `<button type="button" class="chip${k === stMet ? ' on' : ''}" data-met="${k}">${esc(n)}</button>`).join('')}</div>`
+      + card('#8b5cf6', '#6d28d9', L('Сериялар', 'Серии', 'Batches'), sa.ser.size, sb.ser.size, num, '', none.ser)
+      + card('#a16207', '#78350f', L('Бошқа чиқим', 'Прочий расход', 'Other out'), sa.oth, sb.oth, num, U, none.oth)
+      + `</div>${Object.values(none).some(Boolean) ? `<p class="mut" style="margin:-6px 0 10px">${esc(L(`«маълумот йўқ»: ${B} йил учун Asl Belgisi’да бу кўрсаткич бўйича ҳужжат йўқ (масалан, ишлаб чиқариш қўллаш ҳисоботидан олинади), шунинг учун у солиштирилмайди.`, `«нет данных»: за ${B} год в Asl Belgisi нет документов по этому показателю (например, производство берётся из отчётов о нанесении), поэтому он не сравнивается.`, `«no data»: Asl Belgisi has no documents for this figure in ${B} (made comes from utilisation reports), so it is not compared.`))}</p>` : ''}<div class="sxmet">${MET().map(([k, n]) => `<button type="button" class="chip${k === stMet ? ' on' : ''}" data-met="${k}">${esc(n)}</button>`).join('')}</div>`
       + `<div class="sxc sxcm"><h3>${esc(met[1])} ${esc(L('ойлар бўйича', 'по месяцам', 'by month'))}<small>${esc(stMet === 'sum' ? L('сўм, ҚҚС билан', 'сум, с НДС', 'sum, VAT incl.') : U)}</small></h3>${stBars(bars, [['b', '#a5b4cf'], ['a', '#10b981']], stCm ? z(stCm) : '', null, k => MON[+k - 1].slice(0, 3))}`
       + `<div class="sxl"><span><i style="background:#a5b4cf"></i>${esc(B)}</span><span><i style="background:#10b981"></i>${esc(A)}</span></div></div>`
       + `<div class="sxtw"><table class="sxt"><thead><tr><th>${esc(L('Ой', 'Месяц', 'Month'))}</th><th>${esc(B)}</th><th>${esc(A)}</th><th>${esc(L('Фарқ', 'Разница', 'Difference'))}</th><th>${esc(L('Ўзгариш', 'Изменение', 'Change'))}</th><th>${esc(A)}: ${esc(L('ўтган ойга', 'к прошлому месяцу', 'vs month before'))}</th></tr></thead><tbody>`
-      + M12.map((x, i) => { const a = x.a[stMet] || 0, b = x.b[stMet] || 0, pa = i ? M12[i - 1].a[stMet] || 0 : (byK.get(`${B}-12`)?.[stMet] || 0), later = i >= upto;
+      + M12.map((x, i) => { const a = x.a[stMet] || 0, b = x.b[stMet] || 0, pa = i ? M12[i - 1].a[stMet] || 0 : (byK.get(`${+A - 1}-12`)?.[stMet] || 0), later = i >= upto;
         return `<tr class="${later ? 'mut' : ''}${stCm === i + 1 ? ' on' : ''}" data-cm="${i + 1}"><td>${esc(MON[i])}</td><td>${esc(fm(b))}</td><td class="g">${later && !a ? '—' : esc(fm(a))}</td><td>${later && !a ? '' : esc((a - b > 0 ? '+' : '') + fm(a - b))}</td><td>${later && !a ? '' : dlt(a, b)}</td><td>${later && !a ? '' : dlt(a, pa)}</td></tr>`; }).join('')
-      + `<tr class="tot"><td>${esc(L(`Жами (январь — ${MON[upto - 1].toLowerCase()})`, `Итого (январь — ${MON[upto - 1].toLowerCase()})`, `Total (January — ${MON[upto - 1]})`))}</td><td>${esc(fm(sb[stMet]))}</td><td>${esc(fm(sa[stMet]))}</td><td>${esc((sa[stMet] - sb[stMet] > 0 ? '+' : '') + fm(sa[stMet] - sb[stMet]))}</td><td>${dlt(sa[stMet], sb[stMet])}</td><td></td></tr></tbody></table></div>`
+      + `<tr class="tot"><td>${esc(L(`Жами (январь — ${MON[rng - 1].toLowerCase()})`, `Итого (январь — ${MON[rng - 1].toLowerCase()})`, `Total (January — ${MON[rng - 1]})`))}</td><td>${esc(fm(sb[stMet]))}</td><td>${esc(fm(sa[stMet]))}</td><td>${esc((sa[stMet] - sb[stMet] > 0 ? '+' : '') + fm(sa[stMet] - sb[stMet]))}</td><td>${dlt(sa[stMet], sb[stMet])}</td><td></td></tr></tbody></table></div>`
       + stFoot();
   };
   const stOpen = async () => {
@@ -1925,6 +1932,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   $('stx').addEventListener('click', async e => {
     const m = e.target.closest('[data-m]'); if (m) { stSel = m.dataset.m; return stDraw(); }
     const mt = e.target.closest('[data-met]'); if (mt) { stMet = mt.dataset.met; return stDraw(); }
+    const cy = e.target.closest('[data-cy]')?.dataset.cy; if (cy) { if (cy !== stYA && cy !== stYB) { stYB = stYA; stYA = cy; } return stDraw(); }
     const cm = e.target.closest('[data-cm]'); if (cm) { stCm = +cm.dataset.cm === stCm && cm.tagName === 'TR' ? 0 : +cm.dataset.cm; return stDraw(); }
     const sv = e.target.closest('[data-sv2]'); if (sv) { localStorage.setItem('bayan-asl-stv', sv.dataset.sv2); return stV(); }
     const a = e.target.closest('[data-sx]')?.dataset.sx; if (!a) return;
@@ -1938,7 +1946,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       const yrs = [...new Set(D.months.map(m => m.k.slice(0, 4)))], Ys = yrs.map(y => agg(D.months.filter(m => m.k.startsWith(y)), y));
       const wy = XLSX.utils.aoa_to_sheet([[L('Йил', 'Год', 'Year'), ...H.slice(1)], ...Ys.map(m => [m.k, m.made, m.ser.size, m.sold, Math.round(m.sum), m.back, m.oth, m.inv.size, m.buy.size, m.uns.size, m.err])]); wy['!cols'] = H.map(() => ({ wch: 18 }));
       XLSX.utils.book_append_sheet(wb, wy, L('Йиллар', 'Годы', 'Years'));
-      if (yrs.length > 1) { const A = yrs.at(-1), B = yrs.at(-2), g = k => D.months.find(m => m.k === k) || agg([], k);
+      if (yrs.length > 1) { const y1 = yrs.includes(stYA) ? stYA : yrs.at(-1), y2 = yrs.includes(stYB) && stYB !== y1 ? stYB : yrs.filter(y => y !== y1).at(-1), A = y1 > y2 ? y1 : y2, B = y1 > y2 ? y2 : y1, g = k => D.months.find(m => m.k === k) || agg([], k);
         const hc = [L('Ой', 'Месяц', 'Month'), ...[['made', L('Ишлаб чиқарилган', 'Произведено', 'Made')], ['sold', L('Сотилган', 'Продано', 'Sold')], ['sum', L('Сумма, сўм', 'Сумма, сум', 'Sum')], ['back', L('Қайтган', 'Возврат', 'Returned')]].flatMap(([, n]) => [`${n} ${B}`, `${n} ${A}`, `${n}: %`])];
         const wc = XLSX.utils.aoa_to_sheet([hc, ...MON.map((mn, i) => { const a = g(`${A}-${z(i + 1)}`), b = g(`${B}-${z(i + 1)}`); return [mn, ...['made', 'sold', 'sum', 'back'].flatMap(f => [Math.round(b[f]), Math.round(a[f]), pct(a[f], b[f]) ?? ''])]; })]);
         wc['!cols'] = hc.map(() => ({ wch: 16 })); XLSX.utils.book_append_sheet(wb, wc, L('Солиштириш', 'Сравнение', 'Comparison')); }
