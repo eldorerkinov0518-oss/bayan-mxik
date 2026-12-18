@@ -1335,7 +1335,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .whft { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; } .whft span { font-size: 12px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 2px 8px; color: #475569; }
   .whact { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; } .whact .copy { font-size: 12px; padding: 4px 10px; text-decoration: none; }
   html.mob .whrcs { grid-template-columns: 1fr; } html.mob .whrn { grid-template-columns: repeat(2, 1fr); } html.mob .whrn b { font-size: 16px; } .whrep tr.tot td { position: sticky; bottom: 0; background: #f1f5f9; font-weight: 800; border-top: 2px solid #94a3b8; color: #1e293b; } .whrep tr.tot td.wl { background: #eef0fb; color: #3f3d8f; }
-  .whrep th.n, .whrep td.n { text-align: right; white-space: nowrap; } .whrep td.wl { background: rgba(99, 102, 241, .04); } .whrep .whcs { display: block; font-size: 11px; } .whrep .whc { font-size: 11px; text-decoration: none; } .whnote { font-size: 11.5px; margin-top: 6px; }
+  .whrep th.n, .whrep td.n { text-align: right; white-space: nowrap; } .whrep td.wl { background: rgba(99, 102, 241, .04); } .whrep .whcs { display: block; font-size: 11px; } .whrep .whc { font-size: 11px; text-decoration: none; } .whnote { font-size: 11.5px; margin-top: 6px; } .wuns { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 6px; background: #fdf1e2; color: #9a5b16; font-size: 11px; font-weight: 700; }
   html.mob .whflow > i { display: none; } html.mob .whflow > div { flex-basis: 45%; } html.mob .whflow b { font-size: 19px; }
   .whpick { margin: 10px 0; border: 1px dashed #b7c3e6; border-radius: 12px; padding: 8px 12px; background: #f8faff; } .whpick > summary { cursor: pointer; font-weight: 700; } .whpick > summary small { font-weight: 500; color: #12824c; margin-left: 6px; }
   .whpl { max-height: 320px; overflow: auto; display: grid; gap: 3px; margin: 6px 0; } .whpl label { display: grid; grid-template-columns: 22px minmax(0, 1.4fr) 90px minmax(0, 1fr); gap: 8px; align-items: center; padding: 5px 8px; border-radius: 8px; background: #fff; border: 1px solid #e6eaf3; cursor: pointer; font-size: 13px; }
@@ -1813,7 +1813,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v18.12-1500</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v18.12-1530</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -6512,7 +6512,10 @@ document.addEventListener('click', e => {
     const ok = ADM() || localStorage.getItem('bayan-asl-ok') === '1'; if (!ok) { aslSt = 'no'; return; }
     aslSt = 'busy';
     try { const t = await window.userToken?.(); const r = await fetch(ASLB + '/asl/series.json', { headers: { Authorization: 'Bearer ' + t } }); if (!r.ok) throw new Error(r.status);
-      const j = await r.json(), m = new Map(); for (const x of j.series || []) m.set(`${strip0(x.gtin)}|${serKey(x.series)}`, x); aslFrom = String(j.from || ''); aslS = m; aslSt = 'ok'; }
+      const j = await r.json(), m = new Map();
+      // Alex 18.12 (card): packs on an invoice the buyer has not signed yet stay in the balance (codes still ours), shown apart
+      let no = new Set(); try { const d = await fetch(ASLB + '/asl/docs.json', { headers: { Authorization: 'Bearer ' + t } }); if (d.ok) no = new Set(((await d.json()).docs || []).filter(x => x.acc?.st === 'no').map(x => x.id)); } catch {}
+      for (const x of j.series || []) { x.uns = (x.inv || []).reduce((a, i) => a + (no.has(i.id) ? +i.n || 0 : 0), 0); m.set(`${strip0(x.gtin)}|${serKey(x.series)}`, x); } aslFrom = String(j.from || ''); aslS = m; aslSt = 'ok'; }
     catch { aslSt = 'err'; }
     draw();
   };
@@ -6748,7 +6751,8 @@ document.addEventListener('click', e => {
     return m.length ? m : c.length === 1 && !b.length ? c : null; };
   // A batch made before the Asl Belgisi period and partly marked before it: its marked number is not whole (as on asl.html).
   const aslEarly = a => !!(a.made && aslFrom && String(a.made).slice(0, 10) < aslFrom.slice(0, 10)) && (!(+a.marked > 0) || +a.marked - (+a.sold || 0) + (+a.back || 0) < 0);
-  const aslIn = a => +a.marked > 0 && !aslEarly(a) && +a.marked - (+a.sold || 0) + (+a.back || 0) > 0;
+  const aslIn = a => +a.marked > 0 && !aslEarly(a) && +a.marked - (+a.sold || 0) + (+a.uns || 0) + (+a.back || 0) > 0;
+  const unsTag = g => g.uns ? ` <small class="wuns" title="${L('Шундан фактура билан жўнатилган, харидор ҳали имзоламаган: кодлар корхона ҳисобида, омборда санаганда топилмайди', 'Из них отгружено по счёту-фактуре, покупатель ещё не подписал: коды на балансе компании, на складе их не будет', 'Of these, sent on an invoice the buyer has not signed yet: still on the books, not in the warehouse')}">⏳ ${g.uns}</small>` : '';
   const groups = filter => {
     const G = new Map();
     for (const x of recs.values()) {
@@ -6761,7 +6765,7 @@ document.addEventListener('click', e => {
     // Series Asl Belgisi says still have packs (marked − sold + returned > 0) are in the report even before anyone scans them.
     for (const [id, a] of aslS || []) { if (G.has(id) || !aslIn(a)) continue; const r = ownOf(a.gtin), n = r ? catName(r) : a.name?.uz || a.name?.ru || a.gtin;
       if (!filter || filter({ g: a.gtin, n, s: a.series, st: 'ok', loc: '' })) G.set(id, { g: r ? r[0] : a.gtin, n, s: a.series, ok: 0, lab: 0, used: 0, brak: 0, exp: 0, bad: 0, out: 0, boxes: 0 }); }
-    for (const g of G.values()) { const o = oneOf(g), a = aslS?.get(`${strip0(g.g)}|${serKey(g.s)}`); g.c1 = o ? o.reduce((t, r) => t + (+r.q || 0), 0) : null; g.e1 = o?.find(r => r.e)?.e || ''; g.ae = a?.exp ? dmy(a.exp) : ''; g.mk = a ? +a.marked || 0 : null; g.sold = a ? +a.sold || 0 : null;
+    for (const g of G.values()) { const o = oneOf(g), a = aslS?.get(`${strip0(g.g)}|${serKey(g.s)}`); g.c1 = o ? o.reduce((t, r) => t + (+r.q || 0), 0) : null; g.e1 = o?.find(r => r.e)?.e || ''; g.ae = a?.exp ? dmy(a.exp) : ''; g.mk = a ? +a.marked || 0 : null; g.uns = a ? +a.uns || 0 : 0; g.sold = a ? (+a.sold || 0) - g.uns : null;
       g.e = g.ae || g.e1; g.dl = g.e ? daysTo(g.e) : null; g.ex = g.e && dnum(g.e) < today();
       // Alex, 2026-12-17: «келиб тушган ва сотилган ёки бошқа чиқимлар, охирида қолдиқ». Received = packs Asl Belgisi has marked
       // for the batch plus packs that came back by a return invoice; sold = packs sent by invoice; other outgoings = samples
@@ -6770,7 +6774,7 @@ document.addEventListener('click', e => {
       g.inn = a && g.mk > 0 && !g.early ? g.mk + g.back : null; g.oth = g.lab + g.used + g.brak + g.out;
       g.left = g.inn == null ? null : g.inn - g.sold - g.oth; g.seen = g.ok + g.exp;
       g.scan = g.ok + g.lab + g.used + g.brak + g.exp + g.bad + g.out > 0;
-      g.dS = g.left == null || !g.scan ? null : g.seen - g.left;
+      g.dS = g.left == null || !g.scan ? null : g.seen - (g.left - g.uns);   // packs awaiting the buyer's signature have left the warehouse
       const base = g.left ?? (g.scan ? g.seen : null); g.d1 = g.c1 == null || base == null ? null : g.c1 - base; }
     return [...G.values()].sort((a, b) => String(a.n).localeCompare(String(b.n)) || String(a.s).localeCompare(String(b.s)));
   };
@@ -6976,7 +6980,7 @@ document.addEventListener('click', e => {
       return `<tr><td><button type="button" class="whn" data-med='${H(JSON.stringify([g.g, g.s]))}'>${H(g.n || g.g)}</button> <small>· ${H(g.s || '—')}</small></td><td>${expTag(g)}</td>`
         + (A ? `<td class="n">${g.inn == null ? dash : n0(g.mk)}</td><td class="n">${g.inn == null && !g.back ? dash : n0(g.back)}</td><td class="n b">${g.inn == null ? dash : g.inn}</td><td class="n">${n0(g.sold)}</td>` : '')
         + `<td class="n">${c('lab', g.lab + g.used)}</td><td class="n">${c('brak', g.brak)}</td><td class="n">${c('out', g.out)}</td><td class="n b">${A ? (g.sold ?? 0) + g.oth : g.oth}</td>`
-        + (A ? `<td class="n wl">${g.left == null ? dash : `<b class="${g.left < 0 ? 'er' : ''}">${g.left}</b>`}</td>` : '')
+        + (A ? `<td class="n wl">${g.left == null ? dash : `<b class="${g.left < 0 ? 'er' : ''}">${g.left}</b>${unsTag(g)}`}</td>` : '')
         + `<td class="n">${g.scan ? c('ok', g.ok) : `<span class="z" title="${H(L('Бу серия омборда ҳали сканланмаган', 'Серия на складе ещё не сканировалась', 'Not scanned in the warehouse yet'))}">${H(L('сканланмаган', 'не скан.', 'not scanned'))}</span>`}${[ch('exp', g.exp, ST.exp[1]), ch('bad', g.bad, ST.bad[1])].filter(Boolean).map(x => `<span class="whcs">${x}</span>`).join('')}</td>`
         + (A ? `<td class="n">${P(g.dS)}</td>` : '') + (onec ? `<td class="n">${g.c1 ?? '<span class="z">—</span>'}</td><td class="n">${P(g.d1)}</td>` : '')
         + `<td>${(k => !k ? '<span class="z">—</span>' : `<span class="${W2.has(id) ? 'er' : 'okk'}" title="№ ${H(k.c.no || '')}">${k.c.qty}${W2.has(id) ? ' ⚠' : ' ✓'}</span>`)(certCheck(g))}</td></tr>`; };
@@ -6992,7 +6996,7 @@ document.addEventListener('click', e => {
       const ln = (t, v, x = '') => `<div><span>${H(t)}</span><span>${v ?? '—'}${x}</span></div>`, sub = [ch('lab', g.lab + g.used), ch('brak', g.brak), ch('out', g.out)].filter(Boolean).join(' ');
       const led = (A ? ln(L('Кодланган', 'Маркировано', 'Marked'), g.inn == null ? '—' : g.mk) + ln(L('+ Қайтган', '+ Возврат', '+ Returned'), g.back) + ln(L('− Сотилган (фактура)', '− Продано (счёт-фактуры)', '− Sold (invoices)'), g.sold) : '')
         + ln(L('− Отбор ОКК · брак · ҳисобдан чиқ.', '− Отбор ОКК · брак · списано', '− QC samples · defects · written off'), g.oth, sub ? ` <small>${sub}</small>` : '')
-        + (A ? `<div class="tot"><span>= ${H(L('Қолдиқ', 'Остаток', 'Balance'))}</span><span class="${g.left < 0 ? 'er' : ''}">${g.left ?? '—'}</span></div>` : '');
+        + (A ? `<div class="tot"><span>= ${H(L('Қолдиқ', 'Остаток', 'Balance'))}</span><span class="${g.left < 0 ? 'er' : ''}">${g.left ?? '—'}${g.left == null ? '' : unsTag(g)}</span></div>` : '');
       const chips = [`📦 ${H(L('Омборда (скан)', 'На складе (скан)', 'In stock (scan)'))}: ${g.scan ? g.seen : H(L('сканланмаган', 'не скан.', 'not scanned'))}`, g.bad ? `${ST.bad[0]} ${H(L('Муаммоли', 'Проблемные', 'Problem'))}: ${g.bad}` : '', g.exp ? `${ST.exp[0]} ${H(L('Муддати ўтган', 'Просрочено', 'Expired'))}: ${g.exp}` : '', onec ? `1С: ${g.c1 ?? '—'}` : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('');
       const acts = `<button type="button" class="copy" data-v='${H(JSON.stringify({ ...d, st: 'ok' }))}'>🏷 ${H(L('Кодлар', 'Коды', 'Codes'))}</button><button type="button" class="copy" data-med='${H(JSON.stringify([g.g, g.s]))}'>📍 ${H(L('Жойлар', 'Места', 'Places'))}</button>`
         + (A ? `<a class="copy" target="bayan-asl" href="asl.html#s=${encodeURIComponent(`${strip0(g.g)}|${g.s}`)}&v=inv">🧾 ${H(L('Фактуралар', 'Счета-фактуры', 'Invoices'))}</a>` : '');
