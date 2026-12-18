@@ -55,6 +55,7 @@ th { background: #f1f4fa; text-align: left; font-size: 12px; color: var(--muted)
 td { padding: 8px 10px; border-top: 1px solid #edf1f6; vertical-align: top; }
 tbody tr { cursor: pointer; } tbody tr:hover { background: #f7f9fd; }
 .b { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.pbx { border: 1px solid #f3d3a5; background: #fffaf0; border-radius: 10px; padding: 8px 14px; } .pbx ul { margin: 6px 0; padding-left: 20px; } .pbx .ok { color: #166534; font-weight: 600; } .pbx .no { color: #991b1b; font-weight: 600; }
 .b.gr { background: #dcfce7; color: #166534; } .b.or { background: #ffedd5; color: #9a3412; } .b.rd { background: #fee2e2; color: #991b1b; } .b.bl { background: #dbeafe; color: #1e40af; } .b.gy { background: #eef2f7; color: #475569; }
 .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; white-space: nowrap; }
 .note { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-top: 14px; }
@@ -800,6 +801,12 @@ nav small { display: none; }
       : k === 'nocode' ? L('Фактурада маркировка коди йўқ: имзони кодлар бўйича билиб бўлмайди', 'В счёте-фактуре нет кодов маркировки: подпись по кодам не определить', 'The invoice has no marking codes: the signature cannot be told from codes')
       : k === 'wait' ? L('Сервер ҳали текширмади, бироздан кейин янгиланг', 'Сервер ещё не проверил, обновите чуть позже', 'Not checked by the server yet, reload a little later') : ''; };
   const accB = d => { const k = accK(d); return k ? `<span class="b ${AC[k][1]}" title="${esc(accT(d))}">${esc(AC[k][0])}</span>` : '<span class="mut">—</span>'; };
+  // Documents that ended in an error or were done in part (Alex, 2026-12-18): the server keeps the service's reasons (d.pb.why,
+  // problems/<id>.json) and the later document that did the same work again (d.pb.redo).
+  const isBad = d => d.status === 'ERROR' || d.status === 'PARTIALLY_PROCESSED' || d.warn;
+  const pbOpen = d => isBad(d) && !d.pb?.redo;
+  const pbB = d => !isBad(d) ? '' : d.pb?.redo ? ` <span class="b gr" title="${esc(L(`Кейин шу иш қайта юборилган ва бажарилган: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Позже эта работа отправлена заново и обработана: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Sent again later and done: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`))}">${L('↻ қайта бажарилган', '↻ исправлен позже', '↻ redone later')}</span>`
+    : ` <span class="b rd" title="${esc((d.pb?.why || []).join('\n') || L('Сабаби кейинги янгиланишда ўқилади', 'Причина будет прочитана при следующем обновлении', 'The reason is read on the next update'))}">${L('ҳал қилинмаган', 'не исправлен', 'not fixed')}</span>`;
   const pOf = g => data.products.find(p => g13(p.gtin) === g13(g));
   const gName = (g, alt) => { const p = g && pOf(g); return p ? nameOf(p) : alt && typeof alt === 'object' ? (UI === 'uz' ? alt.uz || alt.ru : alt.ru || alt.uz) || '' : alt || ''; };
   const dKind = d => (DT[d.type] || ['', 'x'])[1];
@@ -818,12 +825,12 @@ nav small { display: none; }
     ['u', L('Қўллаш ҳисоботлари', 'Отчёты о нанесении', 'Utilisation reports'), d => dKind(d) === 'u'], ['a', L('Агрегация', 'Агрегация', 'Aggregation'), d => dKind(d) === 'a'],
     ['o', L('Кодлар буюртмаси', 'Заказы кодов', 'Code orders'), d => dKind(d) === 'o'], ['x', L('Бошқа', 'Прочие', 'Other'), d => dKind(d) === 'x'],
     ['sig', L('✔ Имзоланган', '✔ Подписанные', '✔ Signed'), d => accK(d) === 'yes'], ['uns', L('⏳ Имзоланмаган', '⏳ Не подписанные', '⏳ Not signed'), d => accK(d) === 'no'],
-    ['err', L('⚠ Хатолик билан', '⚠ С ошибкой', '⚠ With an error'), d => d.status === 'ERROR' || d.warn]];
+    ['err', L('⚠ Хатолик билан', '⚠ С ошибкой', '⚠ With an error'), isBad], ['erro', L('⛔ Ҳал қилинмаган хатолар', '⛔ Неисправленные ошибки', '⛔ Errors not fixed'), pbOpen]];
   // Direction of a document in the same received / sent-out terms as the batch and warehouse reports (Alex, 2026-12-17).
   const dDir = d => { const k = dKind(d), s = d.s || {}; if (k === 'u') return 'in'; if (k === 'i') return +s.total < 0 || !ours(s) ? 'in' : 'out'; return ['WITHDRAWAL', 'WRITE_OFF_NOTICE', 'SALES_RECEIPT'].includes(d.type) ? 'out' : ''; };
   const DIR = { in: L('⬇ Кирим', '⬇ Приход', '⬇ In'), out: L('⬆ Чиқим', '⬆ Расход', '⬆ Out'), '': '—' };
   const DCOLS = [['date', L('Сана', 'Дата', 'Date')], ['dir', L('Йўналиш', 'Движение', 'Direction')], ['type', L('Ҳужжат тури', 'Тип документа', 'Document type')], ['no', L('Рақами', 'Номер', 'Number')], ['what', L('Мазмуни', 'Содержание', 'Contents')],
-    ['n', L('Сони', 'Кол-во', 'Quantity')], ['total', L('Суммаси, сўм', 'Сумма, сум', 'Amount, UZS')], ['status', L('Ҳолати', 'Статус', 'Status')], ['acc', L('Харидор имзоси', 'Подпись покупателя', 'Buyer signature')]];
+    ['n', L('Сони', 'Кол-во', 'Quantity')], ['total', L('Суммаси, сўм', 'Сумма, сум', 'Amount, UZS')], ['status', L('Asl Belgisi текшируви', 'Проверка Asl Belgisi', 'Asl Belgisi check')], ['acc', L('Харидор имзоси', 'Подпись покупателя', 'Buyer signature')]];
   const dVal = (d, k) => k === 'date' ? String(d.date || '') : k === 'type' ? (DT[d.type] || [d.type])[0] : k === 'what' ? dWhat(d).toLowerCase() : k === 'status' ? d.status || '' : k === 'acc' ? accK(d) : k === 'dir' ? dDir(d) : k === 'no' ? String(d.s?.no || '') : +(d.s?.[k]) || 0;
   FX.d = { fil: {}, T: { date: 'date', dir: 'set', type: 'set', no: 'set', what: 'set', n: 'num', total: 'num', status: 'set', acc: 'set' },
     v: (d, k) => k === 'date' ? String(d.date || '').slice(0, 10) : k === 'dir' ? DIR[dDir(d)] : k === 'type' ? (DT[d.type] || [d.type || ''])[0] : k === 'what' ? dParts(d)[0] || '—'
@@ -839,7 +846,7 @@ nav small { display: none; }
       docs?.synced ? L(`охирги янгиланиш: ${dmyhm(docs.synced)}`, `последнее обновление: ${dmyhm(docs.synced)}`, `last update: ${dmyhm(docs.synced)}`) : '',
       D.some(d => !d.s && ['SUCCESS', 'ERROR', 'PARTIALLY_PROCESSED'].includes(d.status)) ? '⏳ ' + L('мазмуни ҳали ўқилмоқда, бироздан кейин саҳифани янгиланг', 'содержание ещё читается, обновите страницу чуть позже', 'the contents are still being read, reload the page a little later') : ''].filter(Boolean).join(' · ');
     $('dKp').innerHTML = [['i', '', L('Ҳисоб-фактуралар', 'Счета-фактуры', 'Invoices')], ['u', '', L('Қўллаш ҳисоботлари', 'Отчёты о нанесении', 'Utilisation reports')], ['a', '', L('Агрегация ҳужжатлари', 'Документы агрегации', 'Aggregation documents')],
-      ['o', '', L('Кодлар буюртмалари', 'Заказы кодов', 'Code orders')], ['uns', n('uns') ? 'warn' : '', L('Харидор имзоламаган фактуралар', 'Счета-фактуры без подписи покупателя', 'Invoices the buyer has not signed')], ['err', n('err') ? 'bad' : '', L('Хатолик ёки огоҳлантириш билан', 'С ошибкой или предупреждением', 'With an error or a warning')]]
+      ['o', '', L('Кодлар буюртмалари', 'Заказы кодов', 'Code orders')], ['uns', n('uns') ? 'warn' : '', L('Харидор имзоламаган фактуралар', 'Счета-фактуры без подписи покупателя', 'Invoices the buyer has not signed')], ['erro', n('erro') ? 'bad' : '', L(`Ҳал қилинмаган хатолар (жами хатолик билан: ${n('err')})`, `Неисправленные ошибки (всего с ошибкой: ${n('err')})`, `Errors not fixed (with an error in all: ${n('err')})`)]]
       .map(([k, c, t]) => `<button type="button" class="k ${c}${k === dFilter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === dFilter}"><b>${n(k)}</b><span>${t}</span></button>`).join('');
     $('dChips').innerHTML = DF.map(([k, t]) => `<button type="button" class="chip${k === dFilter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
     $('dTh').innerHTML = '<tr>' + DCOLS.map(([k, t]) => `<th data-k="${k}"${k === 'n' || k === 'total' ? ' class="r"' : ''}>${esc(t)}${dSort[0] === k ? (dSort[1] > 0 ? ' ▲' : ' ▼') : ''}${fxTh('d', k)}</th>`).join('') + '</tr>';
@@ -847,7 +854,7 @@ nav small { display: none; }
     const R = dRows();
     $('dTb').innerHTML = R.slice(0, 1500).map(d => { const st = DS[d.status] || [d.status || '', 'gy'], s = d.s || {};
       const [who, what] = dParts(d), dt = dmyhm(d.date).split(' ');
-      return `<tr data-d="${esc(d.id)}"><td class="dt"><span>${esc(dt[0] || '')}</span> <small>${esc(dt[1] || '')}</small></td><td class="dr"><span class="dir ${dDir(d) || 'no'}">${esc(DIR[dDir(d)])}</span></td><td class="ty"><span class="tg tg-${dKind(d)}">${esc((DT[d.type] || [d.type])[0])}</span>${dKind(d) === 'i' && !ours(s) ? ` <span class="b bl">${L('кирим', 'входящий', 'incoming')}</span>` : ''}${dKind(d) === 'i' && +s.total < 0 ? ` <span class="b or">${L('қайтариш', 'возврат', 'return')}</span>` : ''}</td><td class="nm">${esc(s.no || '')}</td><td class="wh" title="${esc([who, what].filter(Boolean).join(' · '))}"><b>${esc(who)}</b>${who && what ? '<i> · </i>' : ''}<span>${esc(what)}</span></td><td class="r">${esc(num(s.n))}</td><td class="r">${esc(num(s.total))}</td><td><span class="b ${st[1]}">${esc(st[0])}</span>${d.warn ? ' ⚠' : ''}</td><td class="ac">${accB(d)}</td></tr>`; }).join('')
+      return `<tr data-d="${esc(d.id)}"><td class="dt"><span>${esc(dt[0] || '')}</span> <small>${esc(dt[1] || '')}</small></td><td class="dr"><span class="dir ${dDir(d) || 'no'}">${esc(DIR[dDir(d)])}</span></td><td class="ty"><span class="tg tg-${dKind(d)}">${esc((DT[d.type] || [d.type])[0])}</span>${dKind(d) === 'i' && !ours(s) ? ` <span class="b bl">${L('кирим', 'входящий', 'incoming')}</span>` : ''}${dKind(d) === 'i' && +s.total < 0 ? ` <span class="b or">${L('қайтариш', 'возврат', 'return')}</span>` : ''}</td><td class="nm">${esc(s.no || '')}</td><td class="wh" title="${esc([who, what].filter(Boolean).join(' · '))}"><b>${esc(who)}</b>${who && what ? '<i> · </i>' : ''}<span>${esc(what)}</span></td><td class="r">${esc(num(s.n))}</td><td class="r">${esc(num(s.total))}</td><td><span class="b ${st[1]}">${esc(st[0])}</span>${d.warn ? ' ⚠' : ''}${pbB(d)}</td><td class="ac">${accB(d)}</td></tr>`; }).join('')
       || `<tr><td colspan="${DCOLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
     $('dFoot').textContent = L(`Кўрсатилди: ${R.length} та${R.length > 1500 ? ' (биринчи 1500 таси)' : ''}. Қаторни боссангиз, ҳужжат мазмуни очилади.`, `Показано: ${R.length}${R.length > 1500 ? ' (первые 1500)' : ''}. Нажмите строку, чтобы открыть документ.`, `Shown: ${R.length}${R.length > 1500 ? ' (the first 1500)' : ''}. Click a row to open the document.`);
   };
@@ -880,11 +887,27 @@ nav small { display: none; }
       if (s.items?.length) h += `<h3>${L('Буюртмадаги маҳсулотлар', 'Товары в заказе', 'Products in the order')}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Маҳсулот', 'Товар', 'Product')}</th><th>GTIN</th><th>${L('Код тури', 'Тип кода', 'Code type')}</th><th class="r">${L('Сони', 'Кол-во', 'Qty')}</th></tr></thead><tbody>`
         + s.items.map(i => `<tr><td>${prodLink(i.gtin)}</td><td class="mono">${esc(i.gtin || '')}</td><td>${esc(CPK[i.pack] || i.pack || '')}</td><td class="r">${esc(num(i.qty))}</td></tr>`).join('') + '</tbody></table></div>';
     }
+    if (isBad(d)) h += '<div id="pbBox"></div>';
     if (dKind(d) !== 'o') h += '<div id="dcBox"></div>';
     h += `<p class="mut" style="margin-top:12px">${L('Asl Belgisi’даги ҳужжат идентификатори', 'Идентификатор документа в Asl Belgisi', 'Document id in Asl Belgisi')}: <span class="mono">${esc(id)}</span></p>`;
     $('dBody').innerHTML = h;
+    if (isBad(d)) pbShow(id, d);
     docCodes(id, d, s);
   };
+
+  // Why a document ended in an error or was done in part, and whether the same work was sent again later.
+  const DSW = { ERROR: L('Asl Belgisi бу ҳужжатни қабул қилмаган: ундаги ишлар (кодлар) бажарилмаган.', 'Asl Belgisi не принял этот документ: действия с кодами не выполнены.', 'Asl Belgisi refused this document: nothing in it was done.'),
+    PARTIALLY_PROCESSED: L('Asl Belgisi ҳужжатнинг бир қисмини бажарган: баъзи кодлар ўтмаган.', 'Asl Belgisi обработал документ частично: часть кодов не прошла.', 'Asl Belgisi did part of the document: some codes did not pass.') };
+  const pbShow = async (id, d) => { const box = $('pbBox'); if (!box) return;
+    let p = null; try { p = await api(`problems/${encodeURIComponent(id)}.json`); } catch {}
+    if (!$('pbBox')) return;
+    const why = p?.why || d.pb?.why || [], bad = p?.codes || [];
+    box.innerHTML = `<h3>${L('⚠ Нега шундай бўлган', '⚠ Почему так', '⚠ Why')}</h3><div class="pbx">`
+      + `<p>${esc(DSW[d.status] || L('Ҳужжат огоҳлантириш билан бажарилган.', 'Документ обработан с предупреждением.', 'Done with a warning.'))}</p>`
+      + (why.length ? `<ul>${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : `<p class="mut">${p ? L('Asl Belgisi сабабини ёзмаган.', 'Asl Belgisi не указал причину.', 'Asl Belgisi gave no reason.') : L('Сабаби ҳали ўқилмаган: сервер кейинги янгиланишда ўқийди.', 'Причина ещё не прочитана: сервер прочитает при следующем обновлении.', 'Not read yet: the server reads it on the next update.')}</p>`)
+      + (bad.length ? `<p><b>${L('Ўтмаган кодлар', 'Не прошедшие коды', 'Codes that failed')}: ${num(bad.length)}</b></p><div class="tw"><table class="st"><tbody>${bad.slice(0, 50).map(c => `<tr><td>${codeLink(c.code)}</td><td>${esc((c.why || []).join('; '))}</td></tr>`).join('')}</tbody></table></div>` : '')
+      + (d.pb?.redo ? `<p class="ok">✔ ${L('Кейин шу иш қайта юборилган ва бажарилган', 'Позже эта работа отправлена заново и обработана', 'Sent again later and done')}: <a href="#" data-d="${esc(d.pb.redo)}">${esc(d.pb.redoNo || L('ҳужжат', 'документ', 'document'))}</a> · ${esc(dmyhm(d.pb.redoDate))}</p>`
+        : `<p class="no">⛔ ${L('Кейин шу иш қайта бажарилгани топилмади: ҳужжатни Asl Belgisi кабинетида тузатиб, қайта юбориш керак.', 'Повторной успешной отправки не найдено: документ нужно исправить в кабинете Asl Belgisi и отправить заново.', 'No later successful resend found: fix the document in the Asl Belgisi cabinet and send it again.')}</p>`) + '</div>'; };
 
   // ---- Code lists: the codes inside a document, and the codes of one batch (sent out, applied, still with the company) ----
   let CL = null, serCur = null;   // the list on the screen (for its Excel button) and the batch whose dialog is open
@@ -1160,7 +1183,7 @@ nav small { display: none; }
   $('dXls').addEventListener('click', async () => {
     if (!await xlsx()) return;
     const head = [L('Сана', 'Дата', 'Date'), L('Йўналиш', 'Движение', 'Direction'), L('Ҳужжат тури', 'Тип документа', 'Document type'), L('Рақами', 'Номер', 'Number'), L('Харидор ёки сотувчи', 'Покупатель или продавец', 'Buyer or seller'), L('СТИР', 'ИНН', 'TIN'),
-      L('Дори', 'Препарат', 'Medicine'), L('Серия', 'Серия', 'Batch'), L('Сони', 'Кол-во', 'Quantity'), L('Суммаси, сўм', 'Сумма, сум', 'Amount, UZS'), L('Ҳолати', 'Статус', 'Status'), L('Харидор имзоси', 'Подпись покупателя', 'Buyer signature'), 'ID'];
+      L('Дори', 'Препарат', 'Medicine'), L('Серия', 'Серия', 'Batch'), L('Сони', 'Кол-во', 'Quantity'), L('Суммаси, сўм', 'Сумма, сум', 'Amount, UZS'), L('Asl Belgisi текшируви', 'Проверка Asl Belgisi', 'Asl Belgisi check'), L('Харидор имзоси', 'Подпись покупателя', 'Buyer signature'), 'ID'];
     const body = dRows().map(d => { const s = d.s || {}, inv = dKind(d) === 'i';
       return [dmyhm(d.date), DIR[dDir(d)].replace(/^[⬇⬆] /, ''), (DT[d.type] || [d.type])[0], s.no || '', inv ? (ours(s) ? s.buyer : s.seller) || '' : '', inv ? (ours(s) ? s.buyerTin : s.sellerTin) || '' : '', inv ? s.names || '' : gName(s.gtin), s.series || '',
         typeof s.n === 'number' ? s.n : '', typeof s.total === 'number' ? s.total : '', (DS[d.status] || [d.status])[0], accK(d) ? AC[accK(d)][0].replace(/^[✔⏳↩] /, '') : '', d.id]; });
