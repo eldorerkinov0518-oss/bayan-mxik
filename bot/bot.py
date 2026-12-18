@@ -348,11 +348,14 @@ def link_step(msg):
     """Site sign-in link: (text, keyboard) for this message, or None when it is an ordinary question."""
     chat = msg["chat"]["id"]
     text = (msg.get("text") or "").strip()
-    m = re.fullmatch(r"/start L([A-Za-z0-9]{8,40})", text)
+    m = re.fullmatch(r"/start ([LR])([A-Za-z0-9]{8,40})", text)
     if m:
         if not AUTH_URL:
             return "Сайтга кириш учун боғлаш ҳали ёқилмаган.", NO_KB
-        link_wait[chat] = m.group(1)
+        link_wait[chat] = (m.group(1), m.group(2))
+        if m.group(1) == "R":
+            return ("📝 BAYAN MEDICAL сайтида рўйхатдан ўтиш.\n\nПастдаги «📱 Рақамимни юбориш» тугмасини босинг. Сўровингиз "
+                    "администраторга боради; у рухсат берса, шу ерга код келади."), SHARE_KB
         return ("🔐 BAYAN MEDICAL сайтига Telegram орқали кириш.\n\nПастдаги «📱 Рақамимни юбориш» тугмасини босинг. "
                 "Шундан кейин сайтга шу рақам билан кирсангиз, кириш коди шу ерга келади."), SHARE_KB
     c = msg.get("contact")
@@ -361,18 +364,36 @@ def link_step(msg):
             return "Аввал сайтдаги профилингизда «✈️ Telegram’ни боғлаш» тугмасини босинг.", NO_KB
         if c.get("user_id") != (msg.get("from") or {}).get("id"):
             return "Фақат ўзингизнинг рақамингизни юборинг (пастдаги тугма орқали).", SHARE_KB
-        key = link_wait.pop(chat)
+        kind, key = link_wait.pop(chat)
         try:
-            r = post_auth("/int/link", {"key": key, "chat": chat, "phone": c.get("phone_number", ""),
+            r = post_auth("/int/reqlink" if kind == "R" else "/int/link", {"key": key, "chat": chat, "phone": c.get("phone_number", ""),
                                         "name": " ".join(x for x in (c.get("first_name"), c.get("last_name")) if x)})
         except Exception as ex:
             print("auth link error:", ex, flush=True)
             return "❌ Сервер билан боғланиб бўлмади. Бироздан кейин сайтдан қайта уриниб кўринг.", NO_KB
         if not r.get("ok"):
+            if kind == "R":
+                return "⌛ Сўровнинг муддати ўтган. Сайтда «Рўйхатдан ўтиш»ни қайта тўлдиринг.", NO_KB
             return "⌛ Ҳаволанинг муддати ўтган. Сайтдаги профилда «✈️ Telegram’ни боғлаш»ни қайта босинг.", NO_KB
+        if kind == "R":
+            return (f"📨 Сўровингиз администраторга юборилди ({html.escape(r.get('phone', ''))}).\n\nУ рухсат берса, шу ерга код келади. "
+                    "Кодни сайтдаги рўйхатдан ўтиш ойнасига ёзасиз."), NO_KB
         return (f"✅ Боғланди: {html.escape(r.get('phone', ''))}\n\nЭнди сайтнинг кириш ойнасида «✈️ Telegram» бўлимини танлаб, "
                 "шу рақамни ёзинг. Кириш коди шу ерга келади."), NO_KB
     return None
+
+
+def decide_step(cq):
+    """Admin's ✅/❌ under a sign-up request: (answer for the button, new message text)."""
+    m = re.fullmatch(r"rq:(ok|no):([0-9a-f]{8,40})", cq.get("data") or "")
+    if not m or not AUTH_URL:
+        return None
+    try:
+        r = post_auth("/int/decide", {"id": m.group(2), "ok": m.group(1) == "ok", "chat": ((cq.get("message") or {}).get("chat") or {}).get("id")})
+    except Exception as ex:
+        print("auth decide error:", ex, flush=True)
+        return "Сервер билан боғланиб бўлмади.", None
+    return r.get("text", ""), (r.get("text") if r.get("ok") else None)
 
 
 class Bot:
@@ -407,6 +428,19 @@ class Bot:
                 continue
             for u in updates:
                 offset = u["update_id"] + 1
+                cq = u.get("callback_query")
+                if cq:
+                    try:
+                        res = decide_step(cq)
+                        if res:
+                            self.call("answerCallbackQuery", callback_query_id=cq["id"], text=re.sub("<[^>]+>", "", res[0])[:190])
+                            msg0 = cq.get("message") or {}
+                            if res[1] and msg0.get("message_id"):
+                                self.call("editMessageText", chat_id=msg0["chat"]["id"], message_id=msg0["message_id"], parse_mode="HTML",
+                                          text=(msg0.get("text") or "").split("\n\nРухсат берсангиз")[0] + "\n\n" + res[1])
+                    except Exception as ex:
+                        print("Тугмага жавобда хато:", ex, flush=True)
+                    continue
                 msg = u.get("message") or {}
                 chat = (msg.get("chat") or {}).get("id")
                 if not chat:
