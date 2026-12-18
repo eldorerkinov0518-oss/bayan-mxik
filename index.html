@@ -1263,7 +1263,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .aslcard { display: inline-flex; align-items: center; gap: 7px; vertical-align: middle; margin: 0; padding: 5px 13px 5px 6px; border-radius: 10px; text-decoration: none; color: #fff;
     background: linear-gradient(110deg, #065f46, #10b981); box-shadow: 0 2px 8px rgba(4, 120, 87, .3); font: 700 14px var(--font), sans-serif; white-space: nowrap; transition: transform .15s, box-shadow .15s; }
   .aslcard[hidden] { display: none; } .aslcard:hover, .aslcard:focus-visible { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(4, 120, 87, .4); outline: 0; }
-  .aslcard .ai { flex: none; width: 25px; height: 25px; border-radius: 7px; background: #fff; display: grid; place-items: center; }
+  .aslcard .ai { flex: none; width: 25px; height: 25px; border-radius: 7px; background: #fff; display: grid; place-items: center; } .aslcard .ai { background: none !important; border-radius: 0 !important; } .aslcard .ai svg { width: 100% !important; height: 100% !important; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.18)); }
   .aslcard .at b { font-weight: 700; } .aslcard .ag { font-weight: 700; }
   .chkasl { display: grid; gap: 8px; margin: 6px 0 10px; padding: 10px; border: 1px dashed #0b7a55; border-radius: 12px; background: var(--card); } .chkasl p { margin: 0; }
   .chkasl input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; font: 13.5px var(--font), sans-serif; background: var(--card); color: var(--text); }
@@ -1480,7 +1480,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 </style>
 </head>
 <body>
-<div id="whtop" data-noi18n><b>🏬 Омбор · BAYAN MEDICAL</b><span class="nr" id="whtopn"></span><a href="asl.html" target="bayan-asl">🏷 Asl Belgisi</a><a href="./" id="whback" target="bayan-main">← Асосий сайт</a></div>
+<div id="whtop" data-noi18n><b>🏬 Омбор · BAYAN MEDICAL</b><span class="nr" id="whtopn"></span><a href="asl.html" target="bayan-asl" id="whasl">📦 Маҳсулот ҳаракати</a><a href="./" id="whback" target="bayan-main">← Асосий сайт</a></div>
 <div id="gate"><div class="gbox">
   <div class="glogo"><img id="glogo" alt="BAYAN MEDICAL"><div class="gcodes" id="gcodes" aria-hidden="true"><i class="gbeam"></i></div></div>
   <div class="gnote"><span class="gico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><b>Фақат BAYAN MEDICAL ходимлари учун</b><small>Бу ички платформа. Кириш ва рўйхатдан ўтиш фақат компания ходимларига мўлжалланган.</small></div></div>
@@ -1718,7 +1718,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
       <div class="calwrap"><button class="clock" id="clock" type="button" title="Календарни очиш">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
         <span class="cmon" id="cmon"></span><span class="week" id="week"></span><span class="wnow" id="wnow" hidden></span><b id="ctime"></b></button>
-        <div class="calpop" id="calpop" hidden></div></div><div class="tqb" id="tqb"><button type="button" class="invbtn" id="whbtn" hidden><span class="ic">🏬</span> <span class="tx">Омбор</span></button><a class="aslcard" id="aslbtn" href="asl.html" target="bayan-asl" hidden data-noi18n><span class="ai"><svg viewBox="0 0 48 48" width="19" height="19" aria-hidden="true"><path d="M7 5v36h36" fill="none" stroke="#064e3b" stroke-width="5"/><g fill="#064e3b"><rect x="14" y="5" width="5" height="5"/><rect x="24" y="5" width="5" height="5"/><rect x="34" y="5" width="5" height="5"/><rect x="14" y="14" width="10" height="5"/><rect x="29" y="14" width="5" height="5"/><rect x="38" y="14" width="5" height="5"/><rect x="19" y="23" width="5" height="5"/><rect x="14" y="28" width="5" height="5"/></g><circle cx="34" cy="32" r="12.5" fill="#fff"/><circle cx="34" cy="32" r="10" fill="#10b981"/><path d="M28.8 32.3l3.6 3.6 6.9-7.4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="at"><b>Asl Belgisi</b></span><span class="ag" aria-hidden="true">→</span></a></div></div>
+        <div class="calpop" id="calpop" hidden></div></div><div class="tqb" id="tqb"><button type="button" class="invbtn" id="whbtn" hidden><span class="ic">🏬</span> <span class="tx">Омбор</span></button><a class="aslcard" id="aslbtn" href="asl.html" target="bayan-asl" hidden data-noi18n><span class="ai"><svg width="22" height="22" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="pmg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#pmg2)"/><path d="M24 9.5 36 15.5 24 21.5 12 15.5Z" fill="#ecfdf5"/><path d="M12 15.5 24 21.5V35.5L12 29.5Z" fill="#fff"/><path d="M36 15.5 24 21.5V35.5L36 29.5Z" fill="#a7f3d0"/><path d="M18 12.5 30 18.5V22" fill="none" stroke="#047857" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 36.5c4.5 3.6 10 4.6 15.5 3.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M21.6 36.8 25 39.5 21.8 42.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 11.5c-4.5-3.6-10-4.6-15.5-3.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/><path d="M26.4 11.2 23 8.5 26.2 5.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg></span><span class="at"><b>Маҳсулот ҳаракати</b></span><span class="ag" aria-hidden="true">→</span></a></div></div>
   </div>
 </div>
 <header class="hero">
@@ -1827,7 +1827,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v18.12-1700</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v18.12-1730</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -5835,7 +5835,10 @@ document.addEventListener('click', e => {
   // in the admin panel (settings/aslUsers/<uid>). Anyone can sign up on the site, so no other list opens it.
   {
     const ab = document.getElementById('aslbtn');
-    ab.title = L('Маркировка тизими: маҳсулотлар, кодлар, сериялар ва ҳужжатлар', 'Система маркировки: товары, коды, серии и документы', 'The marking system: products, codes, batches and documents');
+    // Alex 18.12: the page is called «Маҳсулот ҳаракати» (data from Asl Belgisi)
+    const nm = () => { const t = L('Маҳсулот ҳаракати', 'Движение продукции', 'Product movement'); ab.querySelector('.at b').textContent = t; const w = document.getElementById('whasl'); if (w) w.textContent = '📦 ' + t;
+      ab.title = L('Маҳсулот ҳаракати (Asl Belgisi маълумотлари): маҳсулотлар, кодлар, сериялар, фактуралар ва қолдиқ', 'Движение продукции (данные Asl Belgisi): товары, коды, серии, счета-фактуры и остаток', 'Product movement (Asl Belgisi data): products, codes, batches, invoices and balance'); };
+    nm(); document.getElementById('langs')?.addEventListener('click', () => setTimeout(nm, 60));
 
     const set = v => { aslOk = !!v; ab.hidden = !v; try { localStorage.setItem('bayan-asl-ok', v ? '1' : ''); } catch {} setTimeout(() => draw()); };
     aslOk = ADM() || localStorage.getItem('bayan-asl-ok') === '1'; ab.hidden = !aslOk;
