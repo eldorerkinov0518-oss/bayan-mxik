@@ -370,7 +370,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   <section id="tS" hidden>
     <div class="row" style="justify-content:space-between">
       <div><h2 id="sTitle"></h2><div class="mut" id="sInfo"></div></div>
-      <div class="row"><button type="button" class="btn" id="kpFold"></button><button type="button" class="btn" id="sXls">⬇ Excel</button><button type="button" class="btn" data-pdf="tS" data-pdfn="Seriyalar">⬇ PDF</button></div>
+      <div class="row"><button type="button" class="btn" id="kpFold"></button><button type="button" class="btn" data-rf></button><button type="button" class="btn" id="sXls">⬇ Excel</button><button type="button" class="btn" data-pdf="tS" data-pdfn="Seriyalar">⬇ PDF</button></div>
     </div>
     <div id="dsMsgS" class="note err" hidden></div>
     <div class="kp" id="sKp"></div>
@@ -383,7 +383,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   <section id="tD" hidden>
     <div class="row" style="justify-content:space-between">
       <div><h2 id="dTitle"></h2><div class="mut" id="dInfo"></div></div>
-      <div class="row"><button type="button" class="btn" id="dXls">⬇ Excel</button><button type="button" class="btn" data-pdf="tD" data-pdfn="Hujjatlar">⬇ PDF</button></div>
+      <div class="row"><button type="button" class="btn" data-rf></button><button type="button" class="btn" id="dXls">⬇ Excel</button><button type="button" class="btn" data-pdf="tD" data-pdfn="Hujjatlar">⬇ PDF</button></div>
     </div>
     <div id="dsMsgD" class="note err" hidden></div>
     <div class="kp" id="dKp"></div>
@@ -639,6 +639,8 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   };
   $('pTitle').textContent = L('Маҳсулот тавсифлари', 'Описания товаров', 'Product descriptions');
   $('refresh').textContent = L('↻ Ҳозир янгилаш', '↻ Обновить сейчас', '↻ Update now');
+  // Alex 18.12: the same update button on Сериялар and Ҳужжатлар, so nobody has to go back to Маҳсулотлар for it.
+  document.querySelectorAll('[data-rf]').forEach(b => { b.textContent = L('↻ Янгилаш', '↻ Обновить', '↻ Update'); b.title = L('Asl Belgisi’дан янги маълумотни ҳозир олиш (5 дақиқада бир марта)', 'Получить новые данные из Asl Belgisi сейчас (раз в 5 минут)', 'Take new data from Asl Belgisi now (once in 5 minutes)'); });
   $('cab').textContent = L('↗ Кабинетни очиш', '↗ Открыть кабинет', '↗ Open the cabinet');
   $('xls').textContent = '⬇ Excel';
   $('q').placeholder = L('🔍 Ном, GTIN, РУ рақами ёки ' + CODE + ' бўйича излаш', '🔍 Поиск по названию, GTIN, номеру РУ или ' + CODE, '🔍 Search by name, GTIN, RC number or ' + CODE);
@@ -2021,8 +2023,10 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       draw();
     }).catch(() => {}).finally(() => checkTasnif());
   };
-  $('refresh').addEventListener('click', async () => {
-    const b = $('refresh'), t = b.textContent; b.disabled = true; b.textContent = L('Янгиланмоқда…', 'Обновляется…', 'Updating…');
+  const doRefresh = async () => {
+    const bs = [$('refresh'), ...document.querySelectorAll('[data-rf]')], ts = bs.map(b => b.textContent);
+    if (bs[0].disabled) return;
+    bs.forEach(b => { b.disabled = true; b.textContent = L('Янгиланмоқда…', 'Обновляется…', 'Updating…'); });
     try {
       await api('refresh', { method: 'POST' });
       for (let i = 0; i < 90; i++) { await new Promise(r => setTimeout(r, 4000)); const s = await api('status.json').catch(() => null); if (s && s.state !== 'syncing') break; }
@@ -2031,8 +2035,10 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       if (e.status === 429) { await load().catch(() => {}); alertBox(L('Маълумот яқинда янгиланган. 5 дақиқадан кейин қайта уриниб кўринг.', 'Данные обновлялись недавно. Повторите попытку через 5 минут.', 'The data was updated a moment ago. Try again in 5 minutes.')); }
       else alertBox(L('Янгилаб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', 'Не удалось обновить. Проверьте интернет и повторите попытку.', 'The update failed. Check the connection and try again.'));
     }
-    b.disabled = false; b.textContent = t;
-  });
+    bs.forEach((b, i) => { b.disabled = false; b.textContent = ts[i]; });
+  };
+  $('refresh').addEventListener('click', doRefresh);
+  document.querySelectorAll('[data-rf]').forEach(b => b.addEventListener('click', doRefresh));
 
   (async () => {
     if (!(ls('bayan-user-rt') || ls('bayan-admin-rt')))
