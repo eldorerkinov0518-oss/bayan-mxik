@@ -1862,7 +1862,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v19.12-0020</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v19.12-0030</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -6936,6 +6936,8 @@ document.addEventListener('click', e => {
     if (mode !== 'ship') return null;
     const g = info?.g || old?.g, sr = info?.s || old?.s, id = sid(g, sr);
     if (inQ(g, sr)) return R('err', L('🟡 Карантинда: сотиб бўлмайди', '🟡 В карантине: продавать нельзя', '🟡 In quarantine: cannot be sold'), L('Бу серияга ОКК сертификати ҳали юкланмаган. Сертификат «📄 Сертификатлар» бўлимига юклангач, серия ўзи рухсат этилганга ўтади.', 'Сертификат ОКК на эту серию ещё не загружен. Когда его загрузят в раздел «📄 Сертификаты», серия сама станет разрешённой.', 'No QC certificate for this series yet. Once it is uploaded in «📄 Certificates», the series is released by itself.'));
+    { const e = old?.st === 'exp' ? { e: '' } : groups(x => sid(x.g, x.s) === id).find(g => g.ex);
+      if (e) return R('err', L('⌛ Муддати ўтган: сотиб бўлмайди', '⌛ Просрочено: продавать нельзя', '⌛ Expired: cannot be sold'), L(`Бу сериянинг яроқлилик муддати ўтган${e.e ? ` (${e.e})` : ''}. Уни «Ҳисобдан чиқариш» орқали ҳисобдан чиқаринг.`, `Срок годности этой серии истёк${e.e ? ` (${e.e})` : ''}. Спишите её через «Списать».`, `This batch has expired${e.e ? ` (${e.e})` : ''}. Write it off instead.`)); }
     const c = certOf(id); if (!c) return null;
     const q = k[0] === 'S' ? +info?.q || +old?.q || 0 : 1, done = shipQ(id), room = Math.max(c.qty - done, 0);
     return done + q > c.qty ? R('err', L('⛔ Сертификатдан ортиқча сотиб бўлмайди', '⛔ Нельзя продать больше сертификата', '⛔ Cannot sell over the certificate'), L(`Сертификатда ${c.qty} та қадоқ, жўнатилган ${done}, яна ${room} та мумкин; бу кодда ${q} та.`, `В сертификате ${c.qty} ${ruN(c.qty, 'упаковка', 'упаковки', 'упаковок')}, отгружено ${done}, можно ещё ${room}; в этом коде ${q}.`, `Certificate: ${c.qty} packs, sent ${done}, ${room} more allowed; this code holds ${q}.`)) : null;
@@ -7446,6 +7448,28 @@ document.addEventListener('click', e => {
     return `<div class="whwarn2 whshp"><span>🚚 ${H(L(`Фактура билан кетган, лекин полкада турибди: ${c.list.length} та код (${pk(c.list)} та қадоқ)`, `Ушли по счёт-фактуре, но числятся на полках: ${c.list.length} ${ruN(c.list.length, 'код', 'кода', 'кодов')} (${pk(c.list)} ${ruN(pk(c.list), 'упаковка', 'упаковки', 'упаковок')})`, `Left on an invoice but still on a shelf: ${c.list.length} codes (${pk(c.list)} packs)`))}</span><button type="button" class="go" data-shpok>✓ ${H(L('Ҳаммасини омбордан чиқариш', 'Снять всё со склада', 'Take them all out'))}</button><button type="button" class="copy" data-shpgo>↻</button></div>`
       + `<details class="whexp whshl"><summary>${H(L('Рўйхат', 'Список', 'List'))}</summary><div class="whtbl"><table class="whmt"><tbody>${c.list.slice(0, 300).map(o => `<tr><td>${H(o.x.n || o.x.g)} <small>· ${H(o.x.s || '—')}</small></td><td>${o.k[0] === 'S' ? '📦' : '▦'} ${recQ(o.x)}</td><td>📍 ${H(locName(o.x.loc))}</td><td>${H(o.why === 'SOLD' ? `→ ${o.to || '?'}` : o.why)}${o.date ? ` <small>· ${H(o.date.split('-').reverse().join('.'))}</small>` : ''}</td></tr>`).join('')}</tbody></table></div></details>`;
   };
+  // Alex 18.12: fewer manual steps. Packs of a batch whose shelf life has ended (Asl Belgisi or 1C date) are marked
+  // «⌛ Муддати ўтган» on the register by themselves once a day when the head of the warehouse opens the report;
+  // they stay in the balance, and «✓ Ҳал қилинди» or «🗑 Ҳисобдан чиқариш» works on them as before.
+  let ovd = null;
+  const ovdRecs = () => { const ex = new Set(groups().filter(g => g.ex).map(g => sid(g.g, g.s))); return ex.size ? [...recs.values()].filter(x => x.st === 'ok' && ex.has(sid(x.g, x.s))) : []; };
+  const ovdRun = async () => {
+    const l = ovdRecs(); if (!l.length || ovd?.st === 'busy') return;
+    ovd = { st: 'busy', done: 0, total: l.length }; draw(); let n = 0, bad = 0;
+    for (const x of l) { try { await put(x.k, { ...x, st: 'exp', r: L('Яроқлилик муддати тугаган (ўзи белгиланди)', 'Истёк срок годности (отмечено автоматически)', 'Shelf life ended (marked automatically)'), a: '', no: '' }, 'exp'); n++; } catch { bad++; }
+      ovd.done = n + bad; if ((n + bad) % 20 === 0) draw(); }
+    ovd = { st: 'ok', n, bad, pk: l.reduce((t, x) => t + recQ(x), 0) };
+    try { localStorage.setItem('bayan-wh-ovd', new Date().toISOString().slice(0, 10)); } catch {}
+    draw();
+  };
+  const ovdBar = () => {
+    if (!can('exp')) return '';
+    if (ovd?.st === 'busy') return `<div class="whwarn2 whovd"><span>⏳ ${H(L(`Муддати ўтганлар белгиланмоқда: ${ovd.done} / ${ovd.total}…`, `Отмечаем просроченные: ${ovd.done} / ${ovd.total}…`, `Marking expired: ${ovd.done} / ${ovd.total}…`))}</span></div>`;
+    const l = ovdRecs(), pk = l.reduce((t, x) => t + recQ(x), 0);
+    if (l.length) return `<div class="whwarn2 whovd"><span>⌛ ${H(L(`Яроқлилик муддати ўтган, лекин «омборда» турибди: ${l.length} та код (${pk} та қадоқ)`, `Срок годности истёк, но числятся «на складе»: ${l.length} ${ruN(l.length, 'код', 'кода', 'кодов')} (${pk} ${ruN(pk, 'упаковка', 'упаковки', 'упаковок')})`, `Shelf life ended but still «in stock»: ${l.length} codes (${pk} packs)`))}</span><button type="button" class="copy" data-ovdgo>⌛ ${H(L('Муддати ўтган деб белгилаш', 'Отметить просроченными', 'Mark expired'))}</button></div>`;
+    if (ovd?.st === 'ok' && ovd.n) return `<div class="whok whovd">✓ ${H(L(`${ovd.n} та код (${ovd.pk} та қадоқ) муддати ўтган деб белгиланди. Улар қолдиқда туради.`, `Отмечено просроченными: ${ovd.n} ${ruN(ovd.n, 'код', 'кода', 'кодов')} (${ovd.pk} ${ruN(ovd.pk, 'упаковка', 'упаковки', 'упаковок')}). Они остаются в остатке.`, `Marked expired: ${ovd.n} codes (${ovd.pk} packs). They stay in the balance.`))}${ovd.bad ? ` <span class="er">${H(L(`${ovd.bad} та сақланмади`, `не сохранено: ${ovd.bad}`, `${ovd.bad} not saved`))}</span>` : ''}</div>`;
+    return '';
+  };
   const destBar = () => { const l = destList(); if (!l.length) return ''; const pk = l.reduce((t, x) => t + recQ(x), 0);
     return `<div class="whwarn2 whdst"><span>🗑 ${H(L(`Омборда ҳисобдан чиқарилган: ${l.length} та код (${pk} та қадоқ). Asl Belgisi кабинетидаги «Ҳисобдан чиқариш хабарномаси» учун тайёр рўйхат:`, `Списано на складе: ${l.length} ${ruN(l.length, 'код', 'кода', 'кодов')} (${pk} ${ruN(pk, 'упаковка', 'упаковки', 'упаковок')}). Готовый список для «Уведомления о списании» в кабинете Asl Belgisi:`, `Written off in the warehouse: ${l.length} codes (${pk} packs). A ready list for the write-off notice in the Asl Belgisi cabinet:`))}</span>${destSt ? `<small>⏳ ${H(destSt)}</small>` : `<button type="button" class="copy" data-dstf="xlsx">⬇ Excel</button><button type="button" class="copy" data-dstf="txt">⬇ TXT (${H(L('фақат кодлар', 'только коды', 'codes only'))})</button>`}</div>`; };
   const matExcel = async () => {
@@ -7538,6 +7562,8 @@ document.addEventListener('click', e => {
     const qPk = G.filter(g => inQ(g.g, g.s)).reduce((t, g) => t + g.ok, 0);
     s += `<div class="whts big">${tile('c0', T('ok'), L('омборда (скан)', 'на складе (скан)', 'in stock (scan)'), { st: 'ok' })}${qSers().size ? tile('cq', qPk, L('карантинда (сертификат кутмоқда)', 'в карантине (ждут сертификат)', 'in quarantine (no certificate)'), null) : ''}${onec ? tile('c1', onec.rows.reduce((t, r) => t + r.q, 0), L('1С қолдиғи', 'остаток 1С', '1C balance'), null) : ''}${tile('c3', T('lab'), L('отбор (ОКК)', 'отбор (ОКК)', 'отбор (QC)'), { st: 'lab' })}${tile('c4', T('brak'), L('брак', 'брак', 'defect'), { st: 'brak' })}${tile('c6', T('exp') + exQ, L('муддати ўтган', 'просрочено', 'expired'), { st: 'exp' })}${tile('c5', T('bad'), L('муаммоли', 'проблемные', 'problem'), { st: 'bad' })}${tile('c2', T('out'), L('ҳисобдан чиқарилган', 'списано', 'written off'), { st: 'out' })}</div>`;
     s += shipBar();
+    s += ovdBar();
+    if (!ovd && lead() && can('exp') && (() => { try { return localStorage.getItem('bayan-wh-ovd') !== new Date().toISOString().slice(0, 10); } catch { return false; } })() && ovdRecs().length) setTimeout(ovdRun, 80);
     if (!shipChk && shipOn() && lead() && recs.size && (() => { try { return localStorage.getItem('bayan-wh-shipchk') !== new Date().toISOString().slice(0, 10); } catch { return false; } })()) setTimeout(shipRun, 50);
     // Alex 18.12: the state tiles sit right under the filter; the flow and the ring charts fold away (closed until opened).
     // Alex, 2026-12-17: the report reads as a flow — received, sold, other outgoings, and the balance left at the end.
@@ -7750,6 +7776,7 @@ document.addEventListener('click', e => {
     if (t.dataset.rced) { recvEdit = recvEdit === t.dataset.rced ? '' : t.dataset.rced; draw(); const i = box.querySelector('[data-rcmv]'); if (i) { i.focus(); i.select(); } return; }
     if (t.matches('[data-shpgo]')) return shipRun();
     if (t.matches('[data-shpok]')) return shipApply();
+    if (t.matches('[data-ovdgo]')) return ovdRun();
     if (t.dataset.rcput) { const k = t.dataset.rcput, x = recs.get(k), id = t.dataset.to; if (!x || !locs[id]) return;
       try { await put(k, { ...x, loc: id }, 'move', { from: '' }); res = R('ok', `✓ ${recTxt(x, k)}`, `📍 ${locName(id)}`); } catch { res = R('err', L('Сақлаб бўлмади.', 'Не удалось сохранить.', 'Could not save.'), ''); } return draw(); }
     if (t.dataset.rcloc) { const p = recvPend; recvPend = ''; await setLoc(t.dataset.rcloc); if (p) { await scan(p); } return; }
