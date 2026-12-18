@@ -1805,7 +1805,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v18.12-1410</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v18.12-1420</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -6311,7 +6311,7 @@ document.addEventListener('click', e => {
   let open = false, tab = 'scan', mode = sessionStorage.getItem('bayan-wh-mode') || 'place', loc = sessionStorage.getItem('bayan-wh-loc') || '';
   let locs = {}, recs = new Map(), lastT = 0, timer = 0, res = null, err = '', loading = false, busy = false;
   let cur = (() => { try { return JSON.parse(sessionStorage.getItem('bayan-wh-cur') || 'null'); } catch { return null; } })();
-  let form = { act: '', why: '', note: '' }, fromBox = null, ask = null, view = null, where = null, med = null, certs = {}, certForm = null, aslS = null, aslFrom = '', aslSt = '', staff = null, staffErr = '', log = null, q = '', onec = null, locForm = false, locEdit = '', locOpen = new Set(JSON.parse(sessionStorage.getItem('bayan-wh-lopen') || '[]'));
+  let form = { act: '', why: '', note: '' }, fromBox = null, ask = null, view = null, where = null, med = null, certs = {}, certForm = null, aslS = null, aslFrom = '', aslSt = '', staff = null, staffErr = '', log = null, q = '', onec = null, locForm = false, locEdit = '', undo = [], locOpen = new Set(JSON.parse(sessionStorage.getItem('bayan-wh-lopen') || '[]'));
   if (mode === 'lab') form.why = WHY.lab[0];
 
   // ./?open=wh (the «🏬 Омбор» tab of the Asl Belgisi page) opens this panel as soon as the person's access is known.
@@ -6420,6 +6420,9 @@ document.addEventListener('click', e => {
           const x = await put(k, { ...old, via: '' }, 'confirm'); res = R('ok', `✓ ${L('Скан билан тасдиқланди', 'Подтверждено сканом', 'Confirmed by scan')}: ${recTxt(x, k)}`, `📍 ${locName(loc)}`); beep('ok'); return; }
         if (old && old.loc === loc && old.st !== 'lab') { res = R('warn', L('↻ Бу код аллақачон шу жойда', '↻ Этот код уже на этом месте', '↻ Already on this place'), recTxt(old, k)); beep('warn'); return; }
         const st = !old || old.st === 'lab' ? 'ok' : old.st;
+        // Kept so a wrong scan can be taken back with «↶ Бекор қилиш» (Alex, 2026-12-18): the code returns to what it was,
+        // or leaves the register when it was new. Only this browser's own last scans, newest first.
+        undo.unshift({ k, old: old ? { ...old } : null, loc }); undo.length = Math.min(undo.length, 30);
         const x = await put(k, { ...(old || {}), ...info, st, loc, in: old?.in || '', via: '' }, old ? (old.st === 'lab' ? 'back' : 'move') : 'place', old && old.loc !== loc ? { from: old.loc || '' } : {});
         res = R('ok', `✓ ${recTxt(x, k)}`, `📍 ${locName(loc)}${old?.loc && old.loc !== loc ? ` ← ${locName(old.loc)}` : ''}${x.s ? '' : ' · ⚠ ' + L('серия кўрсатилмаган', 'серия не указана', 'no series')}`);
         beep(x.s ? 'ok' : 'warn'); return;
@@ -6822,7 +6825,7 @@ document.addEventListener('click', e => {
     if (lsz() === 'small') return printWin(L('Жой ёрлиқлари', 'Этикетки мест', 'Place labels'), `<div class="gr">${ids.map(lab).join('')}</div>`, '@page{size:A4 portrait;margin:8mm}body{margin:0}.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}.lb{text-align:center;padding:3mm;border:1px dashed #999;border-radius:3mm;height:66mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;page-break-inside:avoid;break-inside:avoid}.lb svg{width:36mm;height:36mm}.co{font-weight:700;color:#281274;font-size:8px;letter-spacing:.05em}.z{font-size:11px;font-weight:700;color:#281274}.s{font-size:24px;font-weight:900;color:#281274;line-height:1}.id{font:8px monospace;color:#555}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}');
     printWin(L('Жой ёрлиқлари', 'Этикетки мест', 'Place labels'), ids.map(lab).join(''), '@page{size:A5 portrait;margin:8mm}body{margin:0}.lb{page-break-after:always;text-align:center;padding:6mm 4mm;border:1px dashed #999;border-radius:6mm;height:178mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm}.lb svg{width:95mm;height:95mm}.co{font-weight:700;letter-spacing:.08em;color:#281274;font-size:15px}.z{font-size:26px;font-weight:700;color:#281274}.s{font-size:44px;font-weight:900;color:#281274}.id{font:13px monospace;color:#555}');
   };
-  const actName = x => ({ confirm: '✓ ' + L('Скан билан тасдиқланди', 'Подтверждено сканом', 'Confirmed by scan'), place: '📍 ' + L('Жойланди', 'Размещён', 'Put away') + (x.via ? ' (' + L('рўйхатдан белгилаб', 'отмечен по списку', 'ticked from the list') + ')' : ''), move: '↔ ' + L('Кўчирилди', 'Перемещён', 'Moved'), back: '↩ ' + L('Лабораториядан қайтди', 'Вернулся из лаборатории', 'Back from the lab'), take: '📦 ' + L('Қутидан олинди', 'Взят из короба', 'Taken from a box'), fix: '✓ ' + L('Ҳал қилинди', 'Решено', 'Resolved'), cert: '📄 ' + L('Сертификат юкланди', 'Загружен сертификат', 'Certificate uploaded') })[x.act] || `${ST[x.st]?.[0] || ''} ${ST[x.st]?.[1] || x.act}`;
+  const actName = x => ({ undo: '↶ ' + L('Бекор қилинди', 'Отменено', 'Undone'), confirm: '✓ ' + L('Скан билан тасдиқланди', 'Подтверждено сканом', 'Confirmed by scan'), place: '📍 ' + L('Жойланди', 'Размещён', 'Put away') + (x.via ? ' (' + L('рўйхатдан белгилаб', 'отмечен по списку', 'ticked from the list') + ')' : ''), move: '↔ ' + L('Кўчирилди', 'Перемещён', 'Moved'), back: '↩ ' + L('Лабораториядан қайтди', 'Вернулся из лаборатории', 'Back from the lab'), take: '📦 ' + L('Қутидан олинди', 'Взят из короба', 'Taken from a box'), fix: '✓ ' + L('Ҳал қилинди', 'Решено', 'Resolved'), cert: '📄 ' + L('Сертификат юкланди', 'Загружен сертификат', 'Certificate uploaded') })[x.act] || `${ST[x.st]?.[0] || ''} ${ST[x.st]?.[1] || x.act}`;
 
   // A medicine+series card: its numbers on every place, and its own QR label (BAYAN-MED:<gtin>:<series>) for a pallet.
   const openMed = (g, sr) => { const r = ownOf(g); med = { g: r ? r[0] : g, s: serNorm(sr) }; view = null; where = null; tab = tab === 'locs' || tab === 'staff' ? 'rep' : tab; draw(); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
@@ -6902,6 +6905,8 @@ document.addEventListener('click', e => {
     if (can(mode) && mode !== 'where' && mode !== 'place') s += `<details class="whpaste"><summary>📋 ${H(L('Кодларни рўйхат билан киритиш', 'Ввести коды списком', 'Enter codes as a list'))}</summary><textarea rows="4" spellcheck="false" placeholder="0104780090865883217XlWGnGLwE4Ex&#10;147800908603816735"></textarea><button type="button" class="copy" data-paste>✓ ${H(L('Белгилаш', 'Отметить', 'Mark'))}</button></details>`;
     if (ask) s += `<div class="chkres warn"><b>📦 ${H(L('Бу қути', 'Это короб', 'This is a box'))}: ${H(recTxt({ ...ask.info, ...(ask.old || {}) }, ask.k))}</b><small>${H(L('Бутун қути белгилансинми ёки ундан қадоқлар олинадими?', 'Отметить весь короб или брать из него упаковки?', 'Mark the whole box, or take packs out of it?'))}</small><span class="whask"><button type="button" class="go" data-whole>${ST[mode][0]} ${H(L('Бутун қути', 'Весь короб', 'Whole box'))}</button><button type="button" class="copy" data-from>▦ ${H(L('Ундан қадоқ оламан', 'Беру из него упаковки', 'Take packs from it'))}</button></span></div>`;
     else if (res) s += `<div class="chkres ${res.c}"><b>${H(res.t)}</b><small>${H(res.s || '')}</small></div>`;
+    if (mode === 'place' && undo.length && !ask) { const u = undo[0], x = recs.get(u.k);
+      s += `<div class="bt whundo"><button type="button" class="copy" data-undo>↶ ${H(L('Охирги скани бекор қилиш', 'Отменить последний скан', 'Undo the last scan'))}</button><small>${H(x ? recTxt(x, u.k) : show(u.k).slice(0, 40))} · 📍 ${H(locName(u.loc))}${u.old ? ` → ${H(u.old.loc ? locName(u.old.loc) : '—')}` : ` → ${H(L('рўйхатдан чиқади', 'уйдёт из реестра', 'leaves the register'))}`}</small></div>`; }
     if (where) return s + whereHtml();
     if (loc) {
       const G = groups(x => x.loc === loc);
@@ -7139,6 +7144,16 @@ document.addEventListener('click', e => {
     if (t.dataset.dlz != null && can('locs')) { e.preventDefault(); const k = t.dataset.dlz, l = Object.keys(locs).filter(id => ([locs[id].wh, locs[id].zone].filter(Boolean).join(' › ') || '—') === k);
       if (!l.length || !confirm(L(`«${k}» зонасидаги ${l.length} та жой ўчирилсинми? Улардаги кодлар рўйхатда қолади, лекин жойсиз бўлади.`, `Удалить ${l.length} мест зоны «${k}»? Коды на них останутся в реестре, но без места.`, `Delete ${l.length} places of «${k}»? Their codes stay in the register, without a place.`))) return;
       try { await db('wh/locs', 'PATCH', Object.fromEntries(l.map(id => [id, null]))); for (const id of l) { delete locs[id]; if (loc === id) { loc = ''; sessionStorage.removeItem('bayan-wh-loc'); } } } catch { alert(L('Ўчириб бўлмади.', 'Не удалось удалить.', 'Could not delete.')); } return draw(); }
+    if (t.matches('[data-undo]') && undo.length && !busy) { const u = undo.shift(); busy = true;
+      try {
+        if (u.old) { const x = await put(u.k, u.old, 'undo', { from: u.loc }); res = R('warn', `↶ ${L('Бекор қилинди', 'Отменено', 'Undone')}: ${recTxt(x, u.k)}`, `📍 ${u.old.loc ? locName(u.old.loc) : '—'} ← ${locName(u.loc)}`); }
+        else { const o = recs.get(u.k); await db(`wh/codes/${fk(u.k)}`, 'DELETE'); recs.delete(u.k); await myUid();
+          db(`wh/hist/${fk(u.k)}`, 'POST', { st: 'del', loc: '', act: 'undo', by: me().slice(0, 80), uid, t: { '.sv': 'timestamp' } }).catch(() => {});
+          db('wh/log', 'POST', { act: 'undo', st: 'del', k: u.k, g: o?.g || '', n: o?.n || '', s: o?.s || '', q: +o?.q || 0, b: o?.b || 0, loc: '', from: u.loc, by: me().slice(0, 80), uid, t: { '.sv': 'timestamp' } }).catch(() => {});
+          res = R('warn', `↶ ${L('Бекор қилинди, код омбор рўйхатидан чиқарилди', 'Отменено, код убран из реестра склада', 'Undone, the code left the register')}`, o ? recTxt(o, u.k) : show(u.k)); }
+        beep('ok');
+      } catch (er) { undo.unshift(u); res = R('err', L('⚠ Бекор қилиб бўлмади', '⚠ Не удалось отменить', '⚠ Could not undo'), er.status ? L('Firebase қоидаларини янгилаб Publish қилинг (firebase-rules.json).', 'Обновите и опубликуйте правила Firebase (firebase-rules.json).', 'Update and publish the Firebase rules (firebase-rules.json).') : ''); beep('err'); }
+      finally { busy = false; } return draw(); }
     if (t.dataset.prz != null) { e.preventDefault(); const k = t.dataset.prz; return printLabels(Object.keys(locs).filter(id => ([locs[id].wh, locs[id].zone].filter(Boolean).join(' › ') || '—') === k).sort((a, b) => locName(a).localeCompare(locName(b), undefined, { numeric: true }))); }
     if (t.matches('[data-prall]')) return printLabels(Object.keys(locs).sort((a, b) => locName(a).localeCompare(locName(b), undefined, { numeric: true })));
     if (t.dataset.dl) { const id = t.dataset.dl; if (!confirm(L(`«${locName(id)}» жойи ўчирилсинми? Ундаги кодлар рўйхатда қолади.`, `Удалить место «${locName(id)}»? Коды на нём останутся в реестре.`, `Delete «${locName(id)}»? Its codes stay in the register.`))) return;
