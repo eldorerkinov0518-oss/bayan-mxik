@@ -1867,7 +1867,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v19.12-0050</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v19.12-0060</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -7417,10 +7417,10 @@ document.addEventListener('click', e => {
   // Asl Belgisi is asked for every code on the shelves (200 a request); a code whose owner is no longer the company that applied
   // it (or that is written off / withdrawn there) is listed, and one tap takes them all out as sold. Checked by itself once a day
   // for the admin and the head when the report opens.
-  let shipChk = null;
+  let shipChk = null, shipSoon = false;
   const shipOn = () => (ADM() || localStorage.getItem('bayan-asl-ok') === '1') && can('ship');
   const shipRun = async () => {
-    if (shipChk?.st === 'busy') return;
+    if (shipChk?.st === 'busy' || shipChk?.st === 'apply') return;
     const all = [...recs.values()].filter(x => x.st === 'ok' || x.st === 'exp' || x.st === 'bad' || x.st === 'brak'), full = k => k[0] === 'S' ? '00' + k.slice(1) : show(k), out = [];
     shipChk = { st: 'busy', done: 0, total: all.length }; draw();
     try {
@@ -7437,28 +7437,36 @@ document.addEventListener('click', e => {
         shipChk.done = Math.min(i + 200, all.length); if (tab === 'rep') draw();
       }
       shipChk = { st: 'ok', list: out, at: Date.now() };
-      try { localStorage.setItem('bayan-wh-shipchk', new Date().toISOString().slice(0, 10)); } catch {}
+      try { localStorage.setItem('bayan-wh-shipchk', String(Date.now())); } catch {}
+      // Alex 18.12 «фактура билан кетганлари автомат чиқим бўлсин қабул қилса»: once the buyer has accepted the invoice the
+      // codes belong to the buyer in Asl Belgisi, so they leave the warehouse by themselves; other cases wait for a tap.
+      if (out.some(o => o.why === 'SOLD')) return shipApply(true);
     } catch (e) { shipChk = { st: 'err', msg: L('Asl Belgisi’дан жавоб олиб бўлмади.', 'Не удалось получить ответ Asl Belgisi.', 'No answer from Asl Belgisi.') }; }
     draw();
   };
-  const shipApply = async () => {
-    const l = (shipChk?.list || []).filter(o => recs.get(o.k) && !['out', 'used'].includes(recs.get(o.k).st)); if (!l.length) return;
+  const shipApply = async (sold) => {
+    const all = (shipChk?.list || []).filter(o => recs.get(o.k) && !['out', 'used'].includes(recs.get(o.k).st)), l = sold ? all.filter(o => o.why === 'SOLD') : all, rest = all.filter(o => !l.includes(o)); if (!l.length) return draw();
     shipChk = { ...shipChk, st: 'apply', done: 0 }; draw(); let n = 0, bad = 0;
     for (const o of l) { const x = recs.get(o.k);
       try { await put(o.k, { ...x, st: 'out', ot: 'ship', from: x.loc || '', loc: '', r: o.why === 'SOLD' ? L('Фактура билан кетган (Asl Belgisi)', 'Ушёл по счёт-фактуре (Asl Belgisi)', 'Left on an invoice (Asl Belgisi)') : `Asl Belgisi: ${o.why}`, a: o.doc, no: o.to }, 'ship'); n++; } catch { bad++; }
       shipChk.done = n + bad; if (n % 20 === 0) draw(); }
-    shipChk = { st: 'ok', list: [], at: Date.now(), applied: n, failed: bad }; draw();
+    shipChk = { st: 'ok', list: rest, at: Date.now(), applied: n, failed: bad }; draw();
+  };
+  const shipList = c => { const pk = l => l.reduce((t, o) => t + recQ(o.x), 0);
+    return `<div class="whwarn2 whshp"><span>🚚 ${H(L(`Фактура билан кетган, лекин полкада турибди: ${c.list.length} та код (${pk(c.list)} та қадоқ)`, `Ушли по счёт-фактуре, но числятся на полках: ${c.list.length} ${ruN(c.list.length, 'код', 'кода', 'кодов')} (${pk(c.list)} ${ruN(pk(c.list), 'упаковка', 'упаковки', 'упаковок')})`, `Left on an invoice but still on a shelf: ${c.list.length} codes (${pk(c.list)} packs)`))}</span><button type="button" class="go" data-shpok>✓ ${H(L('Ҳаммасини омбордан чиқариш', 'Снять всё со склада', 'Take them all out'))}</button><button type="button" class="copy" data-shpgo>↻</button></div>`
+      + `<details class="whexp whshl"><summary>${H(L('Рўйхат', 'Список', 'List'))}</summary><div class="whtbl"><table class="whmt"><tbody>${c.list.slice(0, 300).map(o => `<tr><td>${H(o.x.n || o.x.g)} <small>· ${H(o.x.s || '—')}</small></td><td>${o.k[0] === 'S' ? '📦' : '▦'} ${recQ(o.x)}</td><td>📍 ${H(locName(o.x.loc))}</td><td>${H(o.why === 'SOLD' ? `→ ${o.to || '?'}` : o.why)}${o.date ? ` <small>· ${H(o.date.split('-').reverse().join('.'))}</small>` : ''}</td></tr>`).join('')}</tbody></table></div></details>`;
   };
   const shipBar = () => {
     if (!shipOn()) return '';
     const c = shipChk, pk = l => l.reduce((t, o) => t + recQ(o.x), 0);
     if (!c) return `<div class="whwarn2 whshp"><span>🚚 ${H(L('Фактура билан кетган, лекин полкада турган кодларни Asl Belgisi бўйича текшириш', 'Проверить по Asl Belgisi коды, ушедшие по счёт-фактуре, но числящиеся на полках', 'Check with Asl Belgisi for codes that left on an invoice but still sit on a shelf'))}</span><button type="button" class="copy" data-shpgo>🔎 ${H(L('Текшириш', 'Проверить', 'Check'))}</button></div>`;
     if (c.st === 'busy') return `<div class="whwarn2 whshp"><span>⏳ ${H(L(`Asl Belgisi’дан сўралмоқда: ${c.done} / ${c.total}…`, `Запрос в Asl Belgisi: ${c.done} / ${c.total}…`, `Asking Asl Belgisi: ${c.done} / ${c.total}…`))}</span></div>`;
-    if (c.st === 'apply') return `<div class="whwarn2 whshp"><span>⏳ ${H(L(`Омбордан чиқарилмоқда: ${c.done} / ${c.list.length}…`, `Снимаем со склада: ${c.done} / ${c.list.length}…`, `Taking out: ${c.done} / ${c.list.length}…`))}</span></div>`;
+    if (c.st === 'apply') return `<div class="whwarn2 whshp"><span>⏳ ${H(L(`Харидор қабул қилган фактуралар бўйича омбордан чиқарилмоқда: ${c.done}…`, `Списываем со склада по принятым покупателем счёт-фактурам: ${c.done}…`, `Taking out codes of invoices the buyer accepted: ${c.done}…`))}</span></div>`;
+    const done = c.applied ? `<div class="whok whshp">✓ ${H(L(`Харидор қабул қилган фактуралар бўйича ${c.applied} та код омбордан ўзи чиқим қилинди.`, `По принятым покупателем счёт-фактурам автоматически списано со склада: ${c.applied} ${ruN(c.applied, 'код', 'кода', 'кодов')}.`, `${c.applied} codes of invoices the buyer accepted left the warehouse automatically.`))}${c.failed ? ` <span class="er">${H(L(`${c.failed} та сақланмади`, `не сохранено: ${c.failed}`, `${c.failed} not saved`))}</span>` : ''}</div>` : '';
+    if (c.applied && c.list.length) return done + shipList(c);
     if (c.st === 'err') return `<div class="whwarn2 whshp"><span class="er">${H(c.msg)}</span><button type="button" class="copy" data-shpgo>↻</button></div>`;
-    if (!c.list.length) return `<div class="whok whshp">✓ ${H(c.applied ? L(`${c.applied} та код сотилган сифатида омбордан чиқарилди.`, `Снято со склада как проданное: ${c.applied}.`, `${c.applied} codes taken out as sold.`) : L('Полкадаги ҳамма кодлар Asl Belgisi бўйича ҳали корхонада.', 'Все коды на полках по Asl Belgisi ещё за компанией.', 'Every code on the shelves is still the company’s per Asl Belgisi.'))} <button type="button" class="copy" data-shpgo>↻</button></div>`;
-    return `<div class="whwarn2 whshp"><span>🚚 ${H(L(`Фактура билан кетган, лекин полкада турибди: ${c.list.length} та код (${pk(c.list)} та қадоқ)`, `Ушли по счёт-фактуре, но числятся на полках: ${c.list.length} ${ruN(c.list.length, 'код', 'кода', 'кодов')} (${pk(c.list)} ${ruN(pk(c.list), 'упаковка', 'упаковки', 'упаковок')})`, `Left on an invoice but still on a shelf: ${c.list.length} codes (${pk(c.list)} packs)`))}</span><button type="button" class="go" data-shpok>✓ ${H(L('Ҳаммасини омбордан чиқариш', 'Снять всё со склада', 'Take them all out'))}</button><button type="button" class="copy" data-shpgo>↻</button></div>`
-      + `<details class="whexp whshl"><summary>${H(L('Рўйхат', 'Список', 'List'))}</summary><div class="whtbl"><table class="whmt"><tbody>${c.list.slice(0, 300).map(o => `<tr><td>${H(o.x.n || o.x.g)} <small>· ${H(o.x.s || '—')}</small></td><td>${o.k[0] === 'S' ? '📦' : '▦'} ${recQ(o.x)}</td><td>📍 ${H(locName(o.x.loc))}</td><td>${H(o.why === 'SOLD' ? `→ ${o.to || '?'}` : o.why)}${o.date ? ` <small>· ${H(o.date.split('-').reverse().join('.'))}</small>` : ''}</td></tr>`).join('')}</tbody></table></div></details>`;
+    if (!c.list.length) return c.applied ? done : `<div class="whok whshp">✓ ${H(c.applied ? L(`${c.applied} та код сотилган сифатида омбордан чиқарилди.`, `Снято со склада как проданное: ${c.applied}.`, `${c.applied} codes taken out as sold.`) : L('Полкадаги ҳамма кодлар Asl Belgisi бўйича ҳали корхонада.', 'Все коды на полках по Asl Belgisi ещё за компанией.', 'Every code on the shelves is still the company’s per Asl Belgisi.'))} <button type="button" class="copy" data-shpgo>↻</button></div>`;
+    return shipList(c);
   };
   // Alex 18.12: fewer manual steps. Packs of a batch whose shelf life has ended (Asl Belgisi or 1C date) are marked
   // «⌛ Муддати ўтган» on the register by themselves once a day when the head of the warehouse opens the report;
@@ -7589,7 +7597,7 @@ document.addEventListener('click', e => {
     s += ovdBar();
     s += tgBar();
     if (!ovd && lead() && can('exp') && (() => { try { return localStorage.getItem('bayan-wh-ovd') !== new Date().toISOString().slice(0, 10); } catch { return false; } })() && ovdRecs().length) setTimeout(ovdRun, 80);
-    if (!shipChk && shipOn() && lead() && recs.size && (() => { try { return localStorage.getItem('bayan-wh-shipchk') !== new Date().toISOString().slice(0, 10); } catch { return false; } })()) setTimeout(shipRun, 50);
+    if (!shipChk && !shipSoon && shipOn() && lead() && recs.size && (() => { try { return Date.now() - (+localStorage.getItem('bayan-wh-shipchk') || 0) > 36e5; } catch { return false; } })()) { shipSoon = true; setTimeout(shipRun, 50); }
     // Alex 18.12: the state tiles sit right under the filter; the flow and the ring charts fold away (closed until opened).
     // Alex, 2026-12-17: the report reads as a flow — received, sold, other outgoings, and the balance left at the end.
     const F = G.filter(g => g.left != null), S = k => F.reduce((t, g) => t + (+g[k] || 0), 0), fb = (cls, n, t, sub) => `<div class="${cls}"><b>${n}</b><span>${H(t)}</span>${sub ? `<small>${H(sub)}</small>` : ''}</div>`;
