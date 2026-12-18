@@ -937,6 +937,7 @@ nav small { display: none; }
     PARTIALLY_PROCESSED: L('Asl Belgisi ҳужжатнинг бир қисмини бажарган: баъзи кодлар ўтмаган.', 'Asl Belgisi обработал документ частично: часть кодов не прошла.', 'Asl Belgisi did part of the document: some codes did not pass.') };
   // What Asl Belgisi's per-code answers mean (values seen in the company's real documents, 2026-12-18).
   const RES = {
+    'invalid-document-reference': L('Ҳужжат асосланган олдинги ҳужжат (асосий фактура) нотўғри ёки Asl Belgisi’да бекор қилинган.', 'Документ ссылается на предыдущий документ (исходный счёт-фактуру), который неверен или аннулирован в Asl Belgisi.', 'The document refers to an earlier document (the original invoice) that is wrong or cancelled in Asl Belgisi.'),
     'country-mismatch': L('Код бошқа мамлакат ёки бошқа ишлаб чиқариш тури учун буюртма қилинган: ҳисоботдаги мамлакат/тур код буюртмасига мос эмас.', 'Код заказан для другой страны или типа производства: страна/тип в отчёте не совпадает с заказом кода.', 'The code was ordered for another country or production type.'),
     'invalid-code-properties': L('Код маълумотлари (GTIN, серия ёки муддат) ҳужжатдагига мос эмас.', 'Свойства кода (GTIN, серия или срок) не совпадают с документом.', 'The code properties (GTIN, batch or date) do not match the document.'),
     'invalid-code-status': L('Код бу иш учун мос ҳолатда эмас: масалан, аллақачон қўлланган ёки ҳали қўлланмаган, ёки бошқа қутига кирган.', 'Код в неподходящем статусе: например, уже нанесён, ещё не нанесён или уже в другом коробе.', 'The code is in the wrong state for this (already applied, not applied yet, or in another box).'),
@@ -952,12 +953,19 @@ nav small { display: none; }
     OWNER_IS_BUYER: L('Кодлар аллақачон харидорники.', 'Коды уже принадлежат покупателю.', 'The codes already belong to the buyer.'),
     'warning-collision': L('Бир неча огоҳлантириш бир вақтда.', 'Несколько предупреждений одновременно.', 'Several warnings at once.') };
   const STW = { ERROR: L('хато', 'ошибка', 'error'), WARNING: L('огоҳлантириш', 'предупреждение', 'warning') };
+  // the errors endpoint answers {propertyName, errorCode, errorTags{cancelled, doc_id, _error_id…}}: keep what a person can use
+  const niceWhy = list => { const t = (list || []).map(String), g = k => (t.find(x => x.startsWith(k + ': ')) || '').slice(k.length + 2);
+    const code = g('errorCode'), prop = g('propertyName'), out = [];
+    if (code) out.push((RES[code] || code) + (prop ? ` (${prop})` : ''));
+    if (code === 'invalid-document-reference' && g('cancelled') === 'true') out.push(L(`Асосий фактура Asl Belgisi’да БЕКОР ҚИЛИНГАН (ҳужжат ${g('doc_id')}). Бекор қилинган фактурага қайтариш ёки қўшимча фактура бериб бўлмайди: қайтаришни амалдаги (янги ёки тузатилган) фактурага асосланиб беринг. Асосий фактура бекор бўлган бўлса ва кодлар харидорга ўтмаган бўлса, қайтариш керак эмас.`, `Исходный счёт-фактура в Asl Belgisi АННУЛИРОВАН (документ ${g('doc_id')}). К аннулированному счёту нельзя оформить возврат или дополнительный счёт: оформляйте возврат на действующий (новый или исправленный) счёт. Если исходный счёт аннулирован и коды к покупателю не перешли, возврат не нужен.`, `The original invoice is CANCELLED in Asl Belgisi (document ${g('doc_id')}). A return or additional invoice cannot refer to a cancelled one: base the return on the valid (new or corrected) invoice. If the codes never passed to the buyer, no return is needed.`));
+    const skip = /^(errorCode|propertyName|cancelled|doc_id|_error_id|_error_type|_service|index|errorId|service): /;
+    return out.concat(t.filter(x => !skip.test(x))); };
   const resTxt = (st, r) => `${STW[st] || st || ''}${r ? ' · ' + (RES[r] || r) : ''}`;
   const pbShow = async (id, d) => { const box = $('pbBox'); if (!box) return;
     let p = null; try { p = await api(`problems/${encodeURIComponent(id)}.json`); } catch {}
     if (!$('pbBox')) return;
     const kinds = p?.kinds || d.pb?.kinds || [], bad = p?.codes || [];
-    const why = kinds.length ? kinds.sort((a, b) => b[2] - a[2]).map(([st, r, n]) => `${resTxt(st, r)} — ${L(`${num(n)} та код`, `кодов: ${num(n)}`, `${num(n)} codes`)}${r && RES[r] ? ` (${r})` : ''}`) : (p?.why || d.pb?.why || []);
+    const why = kinds.length ? kinds.sort((a, b) => b[2] - a[2]).map(([st, r, n]) => `${resTxt(st, r)} — ${L(`${num(n)} та код`, `кодов: ${num(n)}`, `${num(n)} codes`)}${r && RES[r] ? ` (${r})` : ''}`) : niceWhy(p?.why || d.pb?.why || []);
     box.innerHTML = `<h3>${L('⚠ Нега шундай бўлган', '⚠ Почему так', '⚠ Why')}</h3><div class="pbx">`
       + `<p>${esc(DSW[d.status] || L('Ҳужжат огоҳлантириш билан бажарилган.', 'Документ обработан с предупреждением.', 'Done with a warning.'))}</p>`
       + (why.length ? `<ul>${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : `<p class="mut">${p ? L('Asl Belgisi сабабини ёзмаган.', 'Asl Belgisi не указал причину.', 'Asl Belgisi gave no reason.') : L('Сабаби ҳали ўқилмаган: сервер кейинги янгиланишда ўқийди.', 'Причина ещё не прочитана: сервер прочитает при следующем обновлении.', 'Not read yet: the server reads it on the next update.')}</p>`)
