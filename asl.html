@@ -56,6 +56,8 @@ td { padding: 8px 10px; border-top: 1px solid #edf1f6; vertical-align: top; }
 tbody tr { cursor: pointer; } tbody tr:hover { background: #f7f9fd; }
 .b { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .pbx { border: 1px solid #f3d3a5; background: #fffaf0; border-radius: 10px; padding: 8px 14px; } .pbx ul { margin: 6px 0; padding-left: 20px; } .pbx .ok { color: #166534; font-weight: 600; } .pbx .no { color: #991b1b; font-weight: 600; }
+.cpv { cursor: copy; border-radius: 4px; } .cpv:hover { background: #fff3c4; outline: 1px dashed #d4a017; } .cpv.cpd { background: #dcfce7; outline: 1px solid #16a34a; }
+.cpt { position: fixed; z-index: 99; background: #14532d; color: #fff; font-size: 12.5px; padding: 5px 10px; border-radius: 7px; pointer-events: none; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
 .b.gr { background: #dcfce7; color: #166534; } .b.or { background: #ffedd5; color: #9a3412; } .b.rd { background: #fee2e2; color: #991b1b; } .b.bl { background: #dbeafe; color: #1e40af; } .b.gy { background: #eef2f7; color: #475569; }
 .mono { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; white-space: nowrap; }
 .note { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-top: 14px; }
@@ -323,6 +325,18 @@ nav small { display: none; }
   const dmy = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`; };
   const dmyhm = v => { if (!v) return ''; const d = new Date(v); return isNaN(d) ? String(v) : `${dmy(d)} ${z(d.getHours())}:${z(d.getMinutes())}`; };
   const g13 = g => String(g || '').replace(/^0+(?=\d{13}$)/, '');
+  // A value that is copied when clicked (Alex, 2026-12-18: codes, ИКПУ, barcodes and ИНН are copied on a click, not opened).
+  const cpv = (v, shown, cls = 'mono') => v ? `<span class="cpv ${cls}" data-v="${esc(v)}" title="${esc(L('Босинг: нусха олинади', 'Нажмите, чтобы скопировать', 'Click to copy'))}">${shown === undefined ? esc(v) : shown}</span>` : '';
+  document.addEventListener('click', async e => {
+    const c = e.target.closest('.cpv'); if (!c) return;
+    e.preventDefault(); e.stopPropagation();
+    let ok = true;
+    try { await navigator.clipboard.writeText(c.dataset.v); }
+    catch { const t = document.createElement('textarea'); t.value = c.dataset.v; document.body.append(t); t.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } t.remove(); }
+    const b = document.createElement('div'); b.className = 'cpt'; b.textContent = ok ? '✓ ' + L('Нусха олинди', 'Скопировано', 'Copied') + ': ' + c.dataset.v : L('Нусха олиб бўлмади', 'Не удалось скопировать', 'Could not copy');
+    (c.closest('dialog[open]') || document.body).append(b); const r = c.getBoundingClientRect(); b.style.left = Math.max(8, Math.min(r.left, innerWidth - 330)) + 'px'; b.style.top = Math.max(8, r.top - 34) + 'px';
+    c.classList.add('cpd'); setTimeout(() => { b.remove(); c.classList.remove('cpd'); }, 1400);
+  }, true);
 
   document.documentElement.lang = UI;
   document.querySelectorAll('#langs button').forEach(b => { b.classList.toggle('on', b.dataset.lang === UI);
@@ -419,11 +433,11 @@ nav small { display: none; }
   const INV = L('ҲФ', 'СФ', 'inv.');
   const invHint = p => { const i = mxInv(p); return i ? ` <span class="b gy" title="${esc(L(`Корхона ҳисоб-фактураларида ${i.code} коди ишлатилган, лекин Тасниф’да бу штрих-кодга код боғланмаган`, `В счетах-фактурах компании указан код ${i.code}, но в Тасниф к этому штрихкоду код не привязан`, `The company’s invoices use ${i.code}, but Tasnif has no code for this barcode`))}">${INV}: ${esc(i.code)}</span>` : ''; };
   const mxCell = p => { const s = mxOf(p), t = mxTas(p), i = mxInv(p), a = appOf(p), st = mxSt(p);
-    if (t) return `<span class="mono mxc" title="${esc(t.name || '')}">${esc(t.code)}</span>` + (mxDiff(p) ? ` <span class="b rd" title="${esc(L(`Ҳисоб-фактураларда бошқа код ёзилган: ${i.code}`, `В счетах-фактурах указан другой код: ${i.code}`, `The invoices carry another code: ${i.code}`))}">≠ ${INV}</span>` : '');
-    if (a?.code) return `<span class="mono mxc">${esc(a.code)}</span> <span class="b gr" title="${esc(L('Код ариза бўйича Тасниф’дан олинган', 'Код получен в Тасниф по заявке', 'Tasnif gave the code on the application'))}">${L('ариза', 'заявка', 'appl.')}</span>`;
+    if (t) return `${cpv(t.code, undefined, 'mono mxc')}` + (mxDiff(p) ? ` <span class="b rd" title="${esc(L(`Ҳисоб-фактураларда бошқа код ёзилган: ${i.code}`, `В счетах-фактурах указан другой код: ${i.code}`, `The invoices carry another code: ${i.code}`))}">≠ ${INV}</span>` : '');
+    if (a?.code) return `${cpv(a.code, undefined, 'mono mxc')} <span class="b gr" title="${esc(L('Код ариза бўйича Тасниф’дан олинган', 'Код получен в Тасниф по заявке', 'Tasnif gave the code on the application'))}">${L('ариза', 'заявка', 'appl.')}</span>`;
     if (st === 'applied') return `<span class="b bl" title="${esc(L('Тасниф’га ариза юборилган, код ҳали берилмаган', 'Заявка в Тасниф отправлена, код ещё не присвоен', 'Applied to Tasnif, no code yet'))}">📨 ${L('ариза юборилган', 'заявка отправлена', 'applied')}${a.sentAt ? ' ' + esc(appDay(a)) : ''}</span>` + (s === 'no' ? invHint(p) : '');
     if (st === 'none') return `<span class="b or">${L(`${CODE} олинмаган`, `${CODE} не получен`, 'none yet')}</span>` + invHint(p);
-    if (i) return `<span class="mono mxc inv">${esc(i.code)}</span> <span class="b bl" title="${esc(L('Код корхона ҳисоб-фактураларидан олинди', 'Код взят из счетов-фактур компании', 'The code comes from the company’s invoices'))}">${INV}</span>`;
+    if (i) return `${cpv(i.code, undefined, 'mono mxc inv')} <span class="b bl" title="${esc(L('Код корхона ҳисоб-фактураларидан олинди', 'Код взят из счетов-фактур компании', 'The code comes from the company’s invoices'))}">${INV}</span>`;
     return s === 'yes' ? `<span class="b gr">${L('бор', 'есть', 'yes')}</span>` : `<span class="b gy">${L('текширилмаган', 'не проверен', 'not checked')}</span>`; };
   // The same for the product card: the code in large type with a copy button, where it came from, and a warning when the invoices carry another one.
   const appLine = p => { const a = appOf(p); if (!a?.sentAt) return '';
@@ -435,7 +449,7 @@ nav small { display: none; }
     const inv = i ? L(`Ҳисоб-фактураларда: ${i.code} (охиргиси ${dmy(i.date)}, ${num(i.n)} та қатор)`, `В счетах-фактурах: ${i.code} (последний ${dmy(i.date)}, строк: ${num(i.n)})`, `In the invoices: ${i.code} (latest ${dmy(i.date)}, ${num(i.n)} lines)`) : '';
     if (!code && mxSt(p) === 'applied') return i ? `<div class="mxk no"><p class="mut">${esc(inv)} ${L('Тасниф’да бу штрих-кодга ҳали код боғланмаган.', 'В Тасниф к этому штрихкоду код ещё не привязан.', 'Tasnif has no code for this barcode yet.')}</p></div>` : '';
     if (!code) return `<div class="mxk no"><b>${CODE}: ${s === 'no' ? L('олинмаган', 'не получен', 'none yet') : L('текширилмаган', 'не проверен', 'not checked')}</b><p class="mut">${s === 'no' ? (i ? esc(inv) + ' ' + L('Лекин Тасниф’да бу штрих-кодга код боғланмаган ва ариза ҳали юборилмаган.', 'Но в Тасниф к этому штрихкоду код не привязан, заявка ещё не отправлена.', 'But Tasnif has no code for this barcode and no application has been sent yet.') : L('Тасниф’да бу штрих-кодга код боғланмаган, ариза ҳали юборилмаган.', 'В Тасниф к этому штрихкоду код не привязан, заявка ещё не отправлена.', 'Tasnif has no code for this barcode and no application has been sent yet.')) : L('Бу маҳсулот шу браузерда асосий сайтда текширилмаган ва ҳисоб-фактураларда учрамади. Пастдаги тугма орқали текширинг.', 'Этот товар не проверялся на основном сайте в этом браузере и не встречался в счетах-фактурах. Проверьте кнопкой ниже.', 'This product was not checked on the main site in this browser and the invoices carry no code. Use the button below.')}</p></div>`;
-    return `<div class="mxk${mxDiff(p) ? ' bad' : ''}"><div class="row"><span class="mut">${CODE}</span> <span class="big">${esc(code)}</span> <button type="button" class="btn s" data-cp="${esc(code)}">⧉ ${L('Нусха олиш', 'Копировать', 'Copy')}</button></div>`
+    return `<div class="mxk${mxDiff(p) ? ' bad' : ''}"><div class="row"><span class="mut">${CODE}</span> ${cpv(code, undefined, "big mono")} <button type="button" class="btn s" data-cp="${esc(code)}">⧉ ${L('Нусха олиш', 'Копировать', 'Copy')}</button></div>`
       + (t ? `<p>${esc(t.name || '')}</p><p class="mut">${L('Манба: Тасниф (асосий сайтдаги текширув).', 'Источник: Тасниф (проверка на основном сайте).', 'Source: Tasnif (the check on the main site).')} ${esc(inv)}</p>` + (mxDiff(p) ? `<p><b style="color:#b91c1c">⚠ ${L('Ҳисоб-фактураларда бошқа код ёзилган, текшириб кўринг.', 'В счетах-фактурах указан другой код, проверьте.', 'The invoices carry another code, please check.')}</b></p>` : '')
         : `<p class="mut">${L('Манба: корхона ҳисоб-фактуралари.', 'Источник: счета-фактуры компании.', 'Source: the company’s invoices.')} ${esc(inv)}${i.other?.length ? ' ' + esc(L(`Аввал ишлатилган бошқа кодлар: ${i.other.join(', ')}.`, `Ранее использовались другие коды: ${i.other.join(', ')}.`, `Other codes used earlier: ${i.other.join(', ')}.`)) : ''}</p>` + (s === 'no' ? `<p><b style="color:#9a3412">⚠ ${L('Тасниф’да бу штрих-кодга код боғланмаган.', 'В Тасниф код к этому штрихкоду не привязан.', 'Tasnif has no code for this barcode.')}</b></p>` : '')) + '</div>'; };
   const val = (p, k) => k === 'name' ? nameOf(p).toLowerCase() : k === 'mx' ? (mxCode(p) || ' ' + (mxOf(p) || '')) : k === 'ruTo' || k === 'updatedAt' ? (p[k] ? +new Date(p[k]) || 0 : 0) : p[k] ?? '';
@@ -460,7 +474,7 @@ nav small { display: none; }
     fxClr('p', $('chips'));
     const R = rows();
     $('tb').innerHTML = R.slice(0, 1500).map(p => { const st = ST[p.status] || [p.status || '', 'gy'];
-      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${esc(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${an(altOf(p))}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
+      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${cpv(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${an(altOf(p))}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
       || `<tr><td colspan="${COLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
     $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устуни Тасниф’га мос: Тасниф’да код бўлса код, ариза юборилган бўлса «ариза юборилган», акс ҳолда «${CODE} олинмаган». «${INV}» белгиси корхона ҳисоб-фактураларида ишлатилган кодни кўрсатади.`,
       `Показано: ${R.length}. Столбец «${CODE}» соответствует Тасниф: есть код в Тасниф — код, заявка отправлена — «заявка отправлена», иначе — «${CODE} не получен». Пометка «${INV}» — код из счетов-фактур компании.`,
@@ -628,7 +642,7 @@ nav small { display: none; }
   const openCard = async g => {
     const p = data.products.find(x => x.gtin === g); if (!p) return;
     const st = ST[p.status] || [p.status || '', 'gy'];
-    $('dHead').innerHTML = `<b style="font-size:15px">${esc(nameOf(p))}</b>${an(altOf(p))}<div class="mut mono">GTIN ${esc(p.gtin)}${p.tnved ? ' · ' + L('ТИФ ТН', 'ТН ВЭД', 'HS') + ' ' + esc(p.tnved) : ''} <span class="b ${st[1]}">${esc(st[0])}</span></div>`;
+    $('dHead').innerHTML = `<b style="font-size:15px">${esc(nameOf(p))}</b>${an(altOf(p))}<div class="mut mono">GTIN ${cpv(p.gtin)}${p.tnved ? ' · ' + L('ТИФ ТН', 'ТН ВЭД', 'HS') + ' ' + esc(p.tnved) : ''} <span class="b ${st[1]}">${esc(st[0])}</span></div>`;
     $('dBody').innerHTML = `<p class="mut">${L('Юкланмоқда…', 'Загрузка…', 'Loading…')}</p>`;
     if (!dlg.open) dlg.showModal();
     try {
@@ -699,24 +713,24 @@ nav small { display: none; }
   const cName = c => pickL(c.name) || nameOf(data.products.find(p => p.gtin === c.gtin) || {}) || '';
   const cAlt = c => { const q = data.products.find(p => p.gtin === c.gtin) || {}, o = c.name && typeof c.name === 'object' ? c.name : {}; return other(cName(c), UI === 'uz' ? o.ru || q.ru : o.uz || q.uz); };
   const cCard = (c, i) => {
-    if (c.forbidden) return `<div class="cc or"><div class="ch"><span class="b or big">${L('Бошқа корхонанинг коди', 'Код другой организации', 'Another company’s code')}</span><span class="mono">${esc(c.code)}</span><span class="sp"></span><button type="button" class="btn s" data-x="${i}">✕</button></div>
+    if (c.forbidden) return `<div class="cc or"><div class="ch"><span class="b or big">${L('Бошқа корхонанинг коди', 'Код другой организации', 'Another company’s code')}</span>${cpv(c.code)}<span class="sp"></span><button type="button" class="btn s" data-x="${i}">✕</button></div>
       <p class="mut" style="margin:6px 0 0">${L('Бу код Asl Belgisi’да бор, лекин корхонамизга тегишли эмас, шунинг учун маълумоти кўрсатилмайди.', 'Этот код есть в Asl Belgisi, но не принадлежит нашей организации, поэтому сведения о нём не показываются.', 'This code exists in Asl Belgisi but is not our company’s, so its details are not shown.')}</p></div>`;
-    if (!c.found) return `<div class="cc rd"><div class="ch"><span class="b rd big">${L('Asl Belgisi’да топилмади', 'Не найден в Asl Belgisi', 'Not found in Asl Belgisi')}</span><span class="mono">${esc(c.code)}</span><span class="sp"></span><button type="button" class="btn s" data-x="${i}">✕</button></div>
+    if (!c.found) return `<div class="cc rd"><div class="ch"><span class="b rd big">${L('Asl Belgisi’да топилмади', 'Не найден в Asl Belgisi', 'Not found in Asl Belgisi')}</span>${cpv(c.code)}<span class="sp"></span><button type="button" class="btn s" data-x="${i}">✕</button></div>
       <p class="mut" style="margin:6px 0 0">${L('Код тўлиқ ўқилганини текширинг. Ҳали рўйхатга олинмаган код ҳам топилмайди.', 'Проверьте, что код считан полностью. Ещё не зарегистрированный код тоже не находится.', 'Check that the whole code was read. A code that is not registered yet is not found either.')}</p></div>`;
     const st = cst(c.status), d = daysTo(c.exp), kids = c.children || [], n = c.n ?? kids.length;
     const cnt = {}; kids.forEach(k => { cnt[k.status || '?'] = (cnt[k.status || '?'] || 0) + 1; });
     const kv = (t, v) => v ? `<div class="kv"><span>${esc(t)}</span><b>${v}</b></div>` : '';
     const nm = cName(c), inList = data.products.some(p => p.gtin === c.gtin);
-    return `<div class="cc ${st[1]}"><div class="ch"><span class="b ${st[1]} big">${esc(st[0])}</span><span class="b gy">${esc(CPK[c.pack] || c.pack || '')}</span>${c.empty ? `<span class="b or">${L('бўш', 'пустой', 'empty')}</span>` : ''}${c.mixed ? `<span class="b or">${L('ичида турли дорилар', 'разные товары внутри', 'mixed products inside')}</span>` : ''}<span class="mono">${esc(c.code)}</span><span class="sp"></span><button type="button" class="btn s" data-x="${i}">✕</button></div>
+    return `<div class="cc ${st[1]}"><div class="ch"><span class="b ${st[1]} big">${esc(st[0])}</span><span class="b gy">${esc(CPK[c.pack] || c.pack || '')}</span>${c.empty ? `<span class="b or">${L('бўш', 'пустой', 'empty')}</span>` : ''}${c.mixed ? `<span class="b or">${L('ичида турли дорилар', 'разные товары внутри', 'mixed products inside')}</span>` : ''}${cpv(c.code)}<span class="sp"></span><button type="button" class="btn s" data-x="${i}">✕</button></div>
       ${nm ? `<h3>${inList ? `<a href="#" data-g="${esc(c.gtin)}">${esc(nm)}</a>` : esc(nm)}</h3>${an(cAlt(c))}` : ''}
-      <div class="grid">${kv('GTIN', c.gtin ? `<span class="mono">${esc(c.gtin)}</span>` : '')}${kv(L('Серия', 'Серия', 'Batch'), esc(c.series || ''))}
+      <div class="grid">${kv('GTIN', cpv(c.gtin || ''))}${kv(L('Серия', 'Серия', 'Batch'), esc(c.series || ''))}
         ${kv(L('Ишлаб чиқарилган', 'Дата производства', 'Made'), esc(dmy(c.made)))}${kv(L('Яроқлилик муддати', 'Годен до', 'Expires'), c.exp ? esc(dmy(c.exp)) + (d !== null && d < 0 ? ` <span class="b rd">${L('тугаган', 'истёк', 'expired')}</span>` : '') : '')}
         ${kv(L('Код чиқарилган', 'Код эмитирован', 'Code issued'), esc(dmy(c.emission)))}${kv(L('Муомалага киритилган', 'Введён в оборот', 'Put into circulation'), esc(dmy(c.issue)))}
-        ${kv(L('Қайси қутида', 'В каком коробе', 'In box'), c.parent ? `<a href="#" class="mono" data-c="${esc(c.parent)}">${esc(c.parent)}</a>` : '')}${kv(L('Ичидаги кодлар', 'Вложенных кодов', 'Nested codes'), n ? String(n) + ' ' + Object.entries(cnt).map(([k, v]) => `<span class="b ${cst(k)[1]}">${esc(cst(k)[0])}: ${v}</span>`).join(' ') : '')}
+        ${kv(L('Қайси қутида', 'В каком коробе', 'In box'), codeLink(c.parent))}${kv(L('Ичидаги кодлар', 'Вложенных кодов', 'Nested codes'), n ? String(n) + ' ' + Object.entries(cnt).map(([k, v]) => `<span class="b ${cst(k)[1]}">${esc(cst(k)[0])}: ${v}</span>`).join(' ') : '')}
         ${kv(L('Қадоққа босилган', 'Код нанесён', 'Code applied'), esc(dmy(c.used)))}${kv(L('Кодни чиқарган', 'Эмитент кода', 'Issuer'), esc(pickL(c.issuer?.name) || c.issuer?.tin || ''))}
         ${kv(L('Ҳозирги эгаси', 'Текущий владелец', 'Current owner'), c.owner ? esc(pickL(c.owner.name) || '') + (c.owner.tin ? ` <span class="mut mono">${L('СТИР', 'ИНН', 'TIN')} ${esc(c.owner.tin)}</span>` : '') : '')}</div>
       ${c.fromPack ? `<p class="mut" style="margin:6px 0 0">${L('Серия ва муддатлар қутидаги биринчи қадоқдан олинди.', 'Серия и даты взяты из первой упаковки короба.', 'Batch and dates are taken from the first pack in the box.')}</p>` : ''}
-      ${kids.length ? `<details><summary>${L(`Ичидаги кодлар рўйхати (${kids.length} та)`, `Список вложенных кодов (${kids.length})`, `Nested codes (${kids.length})`)}</summary><div class="tw"><table><thead><tr><th>№</th><th>${L('Код', 'Код', 'Code')}</th><th>${L('Ҳолати', 'Статус', 'Status')}</th></tr></thead><tbody>${kids.map((k, j) => `<tr><td>${j + 1}</td><td class="mono lk" data-c="${esc(k.code)}">${esc(k.code)}</td><td><span class="b ${cst(k.status)[1]}">${esc(cst(k.status)[0])}</span></td></tr>`).join('')}</tbody></table></div></details>` : ''}
+      ${kids.length ? `<details><summary>${L(`Ичидаги кодлар рўйхати (${kids.length} та)`, `Список вложенных кодов (${kids.length})`, `Nested codes (${kids.length})`)}</summary><div class="tw"><table><thead><tr><th>№</th><th>${L('Код', 'Код', 'Code')}</th><th>${L('Ҳолати', 'Статус', 'Status')}</th></tr></thead><tbody>${kids.map((k, j) => `<tr><td>${j + 1}</td><td>${codeLink(k.code)}</td><td><span class="b ${cst(k.status)[1]}">${esc(cst(k.status)[0])}</span></td></tr>`).join('')}</tbody></table></div></details>` : ''}
       ${c.history?.length ? `<p class="say">${cSay(c)}</p><details open><summary>${L(`Код ҳаракати (${c.history.length} та ёзув, эскидан янгига)`, `Движение кода (${c.history.length}, от старых к новым)`, `Code history (${c.history.length}, oldest first)`)}</summary><div class="tw"><table><thead><tr><th>№</th><th>${L('Сана', 'Дата', 'Date')}</th><th>${L('Нима бўлди', 'Что произошло', 'What happened')}</th><th>${L('Қайси ҳужжат билан', 'Каким документом', 'By which document')}</th><th>${L('Кимдан → кимга', 'От кого → кому', 'From → to')}</th><th>${L('Шундан кейин код ҳолати', 'Статус кода после этого', 'Code status after it')}</th></tr></thead><tbody>${c.history.map((h, j) => `<tr><td class="r">${j + 1}</td><td class="dt"><span>${esc(dmyhm(h.date).split(' ')[0])}</span> <small>${esc(dmyhm(h.date).split(' ')[1] || '')}</small></td><td><b style="font-weight:600">${esc(CEV[h.type] || h.desc || h.type || '')}</b></td><td>${hDoc(h)}</td><td>${esc([pickL(h.sender) || h.senderTin, pickL(h.receiver) || h.receiverTin].filter(Boolean).join(' → '))}</td><td>${h.status ? `<span class="b ${cst(h.status)[1]}">${esc(cst(h.status)[0])}</span>` : ''}</td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>`;
   };
   // The document behind an event: its kind in words and, when the document list knows it, its number with a link.
@@ -804,9 +818,10 @@ nav small { display: none; }
   // Documents that ended in an error or were done in part (Alex, 2026-12-18): the server keeps the service's reasons (d.pb.why,
   // problems/<id>.json) and the later document that did the same work again (d.pb.redo).
   const isBad = d => d.status === 'ERROR' || d.status === 'PARTIALLY_PROCESSED' || d.warn;
-  const pbOpen = d => isBad(d) && !d.pb?.redo;
-  const pbB = d => !isBad(d) ? '' : d.pb?.redo ? ` <span class="b gr" title="${esc(L(`Кейин шу иш қайта юборилган ва бажарилган: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Позже эта работа отправлена заново и обработана: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Sent again later and done: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`))}">${L('↻ қайта бажарилган', '↻ исправлен позже', '↻ redone later')}</span>`
-    : ` <span class="b rd" title="${esc((d.pb?.why || []).join('\n') || L('Сабаби кейинги янгиланишда ўқилади', 'Причина будет прочитана при следующем обновлении', 'The reason is read on the next update'))}">${L('ҳал қилинмаган', 'не исправлен', 'not fixed')}</span>`;
+  const isFail = d => d.status === 'ERROR' || d.status === 'PARTIALLY_PROCESSED';   // a warning alone is not a failure
+  const pbOpen = d => isFail(d) && !d.pb?.redo;
+  const pbB = d => !isFail(d) ? '' : d.pb?.redo ? ` <span class="b gr" title="${esc(L(`Кейин шу иш қайта юборилган ва бажарилган: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Позже эта работа отправлена заново и обработана: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Sent again later and done: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`))}">${L('↻ қайта бажарилган', '↻ исправлен позже', '↻ redone later')}</span>`
+    : ` <span class="b rd" title="${esc((d.pb?.kinds || []).map(([st, r, n]) => resTxt(st, r) + ' — ' + n).join('\n') || (d.pb?.why || []).join('\n') || L('Сабаби кейинги янгиланишда ўқилади', 'Причина будет прочитана при следующем обновлении', 'The reason is read on the next update'))}">${L('ҳал қилинмаган', 'не исправлен', 'not fixed')}</span>`;
   const pOf = g => data.products.find(p => g13(p.gtin) === g13(g));
   const gName = (g, alt) => { const p = g && pOf(g); return p ? nameOf(p) : alt && typeof alt === 'object' ? (UI === 'uz' ? alt.uz || alt.ru : alt.ru || alt.uz) || '' : alt || ''; };
   const dKind = d => (DT[d.type] || ['', 'x'])[1];
@@ -859,7 +874,7 @@ nav small { display: none; }
     $('dFoot').textContent = L(`Кўрсатилди: ${R.length} та${R.length > 1500 ? ' (биринчи 1500 таси)' : ''}. Қаторни боссангиз, ҳужжат мазмуни очилади.`, `Показано: ${R.length}${R.length > 1500 ? ' (первые 1500)' : ''}. Нажмите строку, чтобы открыть документ.`, `Shown: ${R.length}${R.length > 1500 ? ' (the first 1500)' : ''}. Click a row to open the document.`);
   };
   const kv = (k, v) => v === null || v === undefined || v === '' ? '' : `<div class="kv"><span>${esc(k)}</span><b>${v}</b></div>`;
-  const codeLink = c => c ? `<a href="#c" data-c="${esc(c)}" class="mono">${esc(c)}</a>` : '';
+  const codeLink = c => c ? `${cpv(c)} <a href="#c" data-c="${esc(c)}" class="cgo" title="${esc(L('Кодни текшириш', 'Проверить код', 'Look the code up'))}">🔎</a>` : '';
   const gAlt = (g, alt) => { const q = g && pOf(g), o = q || (alt && typeof alt === 'object' ? alt : {}); return other(gName(g, alt), UI === 'uz' ? o.ru : o.uz); };
   const prodLink = (g, alt) => (g && pOf(g) ? `<a href="#" data-g="${esc(pOf(g).gtin)}">${esc(gName(g, alt))}</a>` : esc(gName(g, alt))) + an(gAlt(g, alt));
   const openDoc = async id => {
@@ -873,19 +888,19 @@ nav small { display: none; }
     if (dKind(d) === 'i') {
       h += kv(L('Рақами ва санаси', 'Номер и дата', 'Number and date'), esc([s.no, dmy(s.fdate)].filter(Boolean).join(' · ')))
         + kv(L('Шартнома', 'Договор', 'Contract'), esc([s.contract, dmy(s.cdate)].filter(Boolean).join(' · ')))
-        + kv(L('Сотувчи', 'Продавец', 'Seller'), esc([s.seller, s.sellerTin && L('СТИР ', 'ИНН ', 'TIN ') + s.sellerTin].filter(Boolean).join(' · ')))
-        + kv(L('Харидор', 'Покупатель', 'Buyer'), esc([s.buyer, s.buyerTin && L('СТИР ', 'ИНН ', 'TIN ') + s.buyerTin].filter(Boolean).join(' · ')))
+        + kv(L('Сотувчи', 'Продавец', 'Seller'), [esc(s.seller || ''), s.sellerTin ? L('СТИР ', 'ИНН ', 'TIN ') + cpv(s.sellerTin) : ''].filter(Boolean).join(' · '))
+        + kv(L('Харидор', 'Покупатель', 'Buyer'), [esc(s.buyer || ''), s.buyerTin ? L('СТИР ', 'ИНН ', 'TIN ') + cpv(s.buyerTin) : ''].filter(Boolean).join(' · '))
         + kv(L('Қайси ҳисоб-фактурага тегишли', 'К какому счёту-фактуре', 'Refers to invoice'), esc(s.oldNo || ''))
         + kv(L('Жами қадоқ', 'Всего упаковок', 'Packs in all'), esc(num(s.n))) + kv(L('Жами сумма (ҚҚС билан), сўм', 'Итого (с НДС), сум', 'Total (with VAT), UZS'), esc(num(s.total))) + '</div>';
       h += `<h3>${L('Маҳсулотлар', 'Товары', 'Products')}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Маҳсулот', 'Товар', 'Product')}</th><th>${L('Серия', 'Серия', 'Batch')}</th><th>${CODE}</th><th class="r">${L('Сони', 'Кол-во', 'Qty')}</th><th class="r">${L('Нархи', 'Цена', 'Price')}</th><th class="r">${L('Суммаси (ҚҚС билан)', 'Сумма (с НДС)', 'Amount (with VAT)')}</th><th>${L('Маркировка кодлари', 'Коды маркировки', 'Marking codes')}</th></tr></thead><tbody>`
-        + (s.lines || []).map(l => `<tr><td>${l.gtin ? prodLink(l.gtin, l.name) : esc(l.name || '')}</td><td class="mono">${esc(l.series || '')}</td><td class="mono">${esc(l.mxik || '')}</td><td class="r">${esc(num(l.count))}</td><td class="r">${esc(num(l.price))}</td><td class="r">${esc(num(l.sum))}</td><td>${[l.packs ? L(`${l.packs} та қадоқ коди`, `${l.packs} кодов упаковок`, `${l.packs} pack codes`) : '', l.boxes ? L(`${l.boxes} та қути`, `${l.boxes} кор.`, `${l.boxes} boxes`) + (l.box ? ': ' + codeLink(l.box) + (l.boxes > 1 ? ' …' : '') : '') : ''].filter(Boolean).join(', ')}</td></tr>`).join('') + '</tbody></table></div>';
+        + (s.lines || []).map(l => `<tr><td>${l.gtin ? prodLink(l.gtin, l.name) : esc(l.name || '')}</td><td class="mono">${esc(l.series || '')}</td><td class="mono">${cpv(l.mxik || '')}</td><td class="r">${esc(num(l.count))}</td><td class="r">${esc(num(l.price))}</td><td class="r">${esc(num(l.sum))}</td><td>${[l.packs ? L(`${l.packs} та қадоқ коди`, `${l.packs} кодов упаковок`, `${l.packs} pack codes`) : '', l.boxes ? L(`${l.boxes} та қути`, `${l.boxes} кор.`, `${l.boxes} boxes`) + (l.box ? ': ' + codeLink(l.box) + (l.boxes > 1 ? ' …' : '') : '') : ''].filter(Boolean).join(', ')}</td></tr>`).join('') + '</tbody></table></div>';
     } else {
-      h += kv(L('Дори', 'Препарат', 'Medicine'), s.gtin ? prodLink(s.gtin) : '') + kv('GTIN', s.gtin ? `<span class="mono">${esc(s.gtin)}</span>` : '') + kv(L('Серия', 'Серия', 'Batch'), esc(s.series || ''))
+      h += kv(L('Дори', 'Препарат', 'Medicine'), s.gtin ? prodLink(s.gtin) : '') + kv('GTIN', cpv(s.gtin || '')) + kv(L('Серия', 'Серия', 'Batch'), esc(s.series || ''))
         + kv(L('Ишлаб чиқарилган', 'Дата производства', 'Made'), esc(dmy(s.made))) + kv(L('Яроқлилик муддати', 'Годен до', 'Expires'), esc(dmy(s.exp)))
         + kv(L('Қутилар сони', 'Коробов', 'Boxes'), esc(num(s.boxes))) + kv(dKind(d) === 'o' ? L('Буюртма қилинган кодлар', 'Заказано кодов', 'Codes ordered') : L('Кодлар сони', 'Кодов', 'Codes'), esc(num(s.n)))
         + kv(L('Биринчи қути коди', 'Код первого короба', 'First box code'), codeLink(s.box)) + kv(L('Ҳужжат рақами', 'Номер документа', 'Document number'), esc(s.no || '')) + '</div>';
       if (s.items?.length) h += `<h3>${L('Буюртмадаги маҳсулотлар', 'Товары в заказе', 'Products in the order')}</h3><div class="tw"><table class="st"><thead><tr><th>${L('Маҳсулот', 'Товар', 'Product')}</th><th>GTIN</th><th>${L('Код тури', 'Тип кода', 'Code type')}</th><th class="r">${L('Сони', 'Кол-во', 'Qty')}</th></tr></thead><tbody>`
-        + s.items.map(i => `<tr><td>${prodLink(i.gtin)}</td><td class="mono">${esc(i.gtin || '')}</td><td>${esc(CPK[i.pack] || i.pack || '')}</td><td class="r">${esc(num(i.qty))}</td></tr>`).join('') + '</tbody></table></div>';
+        + s.items.map(i => `<tr><td>${prodLink(i.gtin)}</td><td class="mono">${cpv(i.gtin || '')}</td><td>${esc(CPK[i.pack] || i.pack || '')}</td><td class="r">${esc(num(i.qty))}</td></tr>`).join('') + '</tbody></table></div>';
     }
     if (isBad(d)) h += '<div id="pbBox"></div>';
     if (dKind(d) !== 'o') h += '<div id="dcBox"></div>';
@@ -898,14 +913,33 @@ nav small { display: none; }
   // Why a document ended in an error or was done in part, and whether the same work was sent again later.
   const DSW = { ERROR: L('Asl Belgisi бу ҳужжатни қабул қилмаган: ундаги ишлар (кодлар) бажарилмаган.', 'Asl Belgisi не принял этот документ: действия с кодами не выполнены.', 'Asl Belgisi refused this document: nothing in it was done.'),
     PARTIALLY_PROCESSED: L('Asl Belgisi ҳужжатнинг бир қисмини бажарган: баъзи кодлар ўтмаган.', 'Asl Belgisi обработал документ частично: часть кодов не прошла.', 'Asl Belgisi did part of the document: some codes did not pass.') };
+  // What Asl Belgisi's per-code answers mean (values seen in the company's real documents, 2026-12-18).
+  const RES = {
+    'country-mismatch': L('Код бошқа мамлакат ёки бошқа ишлаб чиқариш тури учун буюртма қилинган: ҳисоботдаги мамлакат/тур код буюртмасига мос эмас.', 'Код заказан для другой страны или типа производства: страна/тип в отчёте не совпадает с заказом кода.', 'The code was ordered for another country or production type.'),
+    'invalid-code-properties': L('Код маълумотлари (GTIN, серия ёки муддат) ҳужжатдагига мос эмас.', 'Свойства кода (GTIN, серия или срок) не совпадают с документом.', 'The code properties (GTIN, batch or date) do not match the document.'),
+    'invalid-code-status': L('Код бу иш учун мос ҳолатда эмас: масалан, аллақачон қўлланган ёки ҳали қўлланмаган, ёки бошқа қутига кирган.', 'Код в неподходящем статусе: например, уже нанесён, ещё не нанесён или уже в другом коробе.', 'The code is in the wrong state for this (already applied, not applied yet, or in another box).'),
+    'code-not-found': L('Бундай код Asl Belgisi’да топилмади (нотўғри ўқилган ёки бошқа ташкилотники).', 'Такой код не найден в Asl Belgisi (неверно считан или чужой).', 'No such code in Asl Belgisi (misread or someone else’s).'),
+    'invalid-input-parameter': L('Ҳужжатдаги маълумот нотўғри тўлдирилган.', 'Неверно заполнены данные документа.', 'A document field was filled in wrongly.'),
+    'invalid-code-character': L('Кодда рус (кирилл) ҳарфлари бор: сканер рус клавиатурасида ёзган. Кодни лотин ҳарфларида қайта ёзиш керак.', 'В коде русские (кириллические) буквы: сканер ввёл код в русской раскладке. Код нужно ввести латиницей.', 'The code has Cyrillic letters: the scanner typed in the Russian layout.'),
+    'invalid-parent-code': L('Қути (транспорт) коди нотўғри ёки бошқа мақсадга буюртма қилинган.', 'Неверный код короба (транспортный код).', 'Wrong box (transport) code.'),
+    'invalid-nested-codes': L('Қути ичига киритилган кодлардан бири нотўғри.', 'Неверные коды внутри короба.', 'Wrong codes inside the box.'),
+    'invalid-template-code': L('Код шаблони (тури) бу ҳужжатга мос эмас.', 'Шаблон кода не подходит для документа.', 'The code template does not fit this document.'),
+    'package-inconsistent': L('Қути ва ундаги қадоқлар фактурада бир-бирига мос эмас.', 'Короб и упаковки в нём не согласованы в счёте-фактуре.', 'The box and its packs do not agree in the invoice.'),
+    OWNER_NOT_RECIPIENT: L('Тузатиш/қўшимча фактурадаги кодлар харидорда эмас (ҳали ўтмаган ёки қайтган).', 'Коды из исправления/дополнения не у покупателя (ещё не перешли или вернулись).', 'The codes are not with the buyer (not passed yet or returned).'),
+    LAST_INVOICE_AFTER_CURRENT_DOCUMENT: L('Бу кодлар бўйича кейинроқ бошқа фактура бор: бу ҳужжат эскириб қолган.', 'По этим кодам есть более поздний счёт-фактура: документ устарел.', 'A later invoice exists for these codes.'),
+    OWNER_IS_BUYER: L('Кодлар аллақачон харидорники.', 'Коды уже принадлежат покупателю.', 'The codes already belong to the buyer.'),
+    'warning-collision': L('Бир неча огоҳлантириш бир вақтда.', 'Несколько предупреждений одновременно.', 'Several warnings at once.') };
+  const STW = { ERROR: L('хато', 'ошибка', 'error'), WARNING: L('огоҳлантириш', 'предупреждение', 'warning') };
+  const resTxt = (st, r) => `${STW[st] || st || ''}${r ? ' · ' + (RES[r] || r) : ''}`;
   const pbShow = async (id, d) => { const box = $('pbBox'); if (!box) return;
     let p = null; try { p = await api(`problems/${encodeURIComponent(id)}.json`); } catch {}
     if (!$('pbBox')) return;
-    const why = p?.why || d.pb?.why || [], bad = p?.codes || [];
+    const kinds = p?.kinds || d.pb?.kinds || [], bad = p?.codes || [];
+    const why = kinds.length ? kinds.sort((a, b) => b[2] - a[2]).map(([st, r, n]) => `${resTxt(st, r)} — ${L(`${num(n)} та код`, `кодов: ${num(n)}`, `${num(n)} codes`)}${r && RES[r] ? ` (${r})` : ''}`) : (p?.why || d.pb?.why || []);
     box.innerHTML = `<h3>${L('⚠ Нега шундай бўлган', '⚠ Почему так', '⚠ Why')}</h3><div class="pbx">`
       + `<p>${esc(DSW[d.status] || L('Ҳужжат огоҳлантириш билан бажарилган.', 'Документ обработан с предупреждением.', 'Done with a warning.'))}</p>`
       + (why.length ? `<ul>${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : `<p class="mut">${p ? L('Asl Belgisi сабабини ёзмаган.', 'Asl Belgisi не указал причину.', 'Asl Belgisi gave no reason.') : L('Сабаби ҳали ўқилмаган: сервер кейинги янгиланишда ўқийди.', 'Причина ещё не прочитана: сервер прочитает при следующем обновлении.', 'Not read yet: the server reads it on the next update.')}</p>`)
-      + (bad.length ? `<p><b>${L('Ўтмаган кодлар', 'Не прошедшие коды', 'Codes that failed')}: ${num(bad.length)}</b></p><div class="tw"><table class="st"><tbody>${bad.slice(0, 50).map(c => `<tr><td>${codeLink(c.code)}</td><td>${esc((c.why || []).join('; '))}</td></tr>`).join('')}</tbody></table></div>` : '')
+      + (bad.length ? `<p><b>${L('Муаммоли кодлар', 'Коды с замечаниями', 'Codes with a remark')}: ${num(p?.nCodes || bad.length)}${(p?.nCodes || 0) > 50 ? L(' (биринчи 50 таси)', ' (первые 50)', ' (the first 50)') : ''}</b></p><div class="tw"><table class="st"><tbody>${bad.slice(0, 50).map(c => `<tr><td>${codeLink(c.code)}</td><td>${esc(c.result || c.state ? resTxt(c.state, c.result) : (c.why || []).join('; '))}</td></tr>`).join('')}</tbody></table></div>` : '')
       + (d.pb?.redo ? `<p class="ok">✔ ${L('Кейин шу иш қайта юборилган ва бажарилган', 'Позже эта работа отправлена заново и обработана', 'Sent again later and done')}: <a href="#" data-d="${esc(d.pb.redo)}">${esc(d.pb.redoNo || L('ҳужжат', 'документ', 'document'))}</a> · ${esc(dmyhm(d.pb.redoDate))}</p>`
         : `<p class="no">⛔ ${L('Кейин шу иш қайта бажарилгани топилмади: ҳужжатни Asl Belgisi кабинетида тузатиб, қайта юбориш керак.', 'Повторной успешной отправки не найдено: документ нужно исправить в кабинете Asl Belgisi и отправить заново.', 'No later successful resend found: fix the document in the Asl Belgisi cabinet and send it again.')}</p>`) + '</div>'; };
 
@@ -1330,7 +1364,7 @@ nav small { display: none; }
   const openSer = key => {
     const r = (ser?.series || []).find(x => x.gtin + '|' + x.series === key); if (!r) return;
     const l = left(r); serCur = r;
-    $('dHead').innerHTML = `<b style="font-size:15px">${esc(sName(r) || r.series)}</b>${an(sAlt(r))}<div class="mut">${L('Серия', 'Серия', 'Batch')} <span class="mono">${esc(r.series)}</span>${r.gtin ? ' · GTIN <span class="mono">' + esc(r.gtin) + '</span>' : ''}</div>`;
+    $('dHead').innerHTML = `<b style="font-size:15px">${esc(sName(r) || r.series)}</b>${an(sAlt(r))}<div class="mut">${L('Серия', 'Серия', 'Batch')} ${cpv(r.series)}${r.gtin ? ' · GTIN ' + cpv(r.gtin) : ''}</div>`;
     $('dBody').innerHTML = '<div class="grid">' + kv(L('Ишлаб чиқарилган', 'Дата производства', 'Made'), esc(dmy(r.made))) + kv(L('Яроқлилик муддати', 'Годен до', 'Expires'), expCell(r))
       + kv(L('Кодланган қадоқ', 'Нанесено кодов', 'Codes applied'), r.marked ? esc(num(r.marked)) : L('шу даврда қўллаш ҳисоботи йўқ', 'нет отчёта о нанесении за период', 'no utilisation report in the period'))
       + kv(L('Жўнатилган қадоқ', 'Отгружено упаковок', 'Packs sent out'), esc(num(r.sold))) + (r.back ? kv(L('Қайтиб келган қадоқ', 'Возвращено упаковок', 'Packs returned'), esc(num(r.back))) : '')
