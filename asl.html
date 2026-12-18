@@ -20,7 +20,7 @@ header button.on { background: #fff; color: var(--b1); }
 nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
 nav button, nav a.tl, .chip { text-decoration: none; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 7px 14px; font: 600 13px var(--font); cursor: pointer; }
 nav button.on, .chip.on { background: var(--b1); border-color: var(--b1); color: #fff; }
-main { padding: 16px 20px 40px; max-width: 1500px; margin: 0 auto; }
+main { padding: 16px 20px 40px; max-width: none; margin: 0 auto; }   /* Alex 18.12: full screen width, grows and shrinks with the monitor */
 h2 { font-size: 17px; margin: 0 0 2px; }
 .mut { color: var(--muted); font-size: 12.5px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -37,7 +37,9 @@ h2 { font-size: 17px; margin: 0 0 2px; }
 .tag { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: #eef2f7; color: #475569; } .tag.bad { background: #fee2e2; color: #b91c1c; }
 .fbt { margin-left: 6px; width: 20px; height: 20px; padding: 0; border: 1px solid rgba(255,255,255,.45); border-radius: 5px; background: transparent; color: #fff; font-size: 12px; line-height: 18px; cursor: pointer; vertical-align: middle; }
 td.tmpw { color: #9a5b16; background: #fdf6ec; font-weight: 600; min-width: 150px; } .tw.cl td.mut { white-space: nowrap; }
-.kp.flow .k b { white-space: nowrap; } .k .ku, .dnc .ku { font-style: normal; font-weight: 600; font-size: .62em; color: #64748b; margin-left: 2px; } .dnc li .ku { font-size: 10px; } .k .kut { font-weight: 500; color: #64748b; } .dnc .dsm { display: block; font-weight: 600; font-size: 10.5px; color: #166534; text-align: right; } .k .ksum { display: block; margin-top: 3px; color: #166534 !important; font-weight: 600; }
+.kp.flow .k b { white-space: nowrap; }
+.kp.flow.shut { flex-wrap: wrap !important; gap: 6px; margin: 6px 0 !important; } .kp.flow.shut .sdns, .kp.flow.shut .dfold, .kp.flow.shut .k small { display: none !important; }
+.kp.flow.shut .k { flex: 0 1 auto !important; display: flex; align-items: baseline; gap: 6px; padding: 5px 12px !important; border-radius: 9px; } .kp.flow.shut .k b { font-size: 16px !important; order: 2; } .kp.flow.shut .k > span { order: 1; font-size: 12.5px; color: #475569; } .kp.flow.shut > i { font-size: 16px; } .kp.flow.shut .k.on::after { display: none; } .k .ku, .dnc .ku { font-style: normal; font-weight: 600; font-size: .62em; color: #64748b; margin-left: 2px; } .dnc li .ku { font-size: 10px; } .k .kut { font-weight: 500; color: #64748b; } .dnc .dsm { display: block; font-weight: 600; font-size: 10.5px; color: #166534; text-align: right; } .k .ksum { display: block; margin-top: 3px; color: #166534 !important; font-weight: 600; }
 .fbt:hover, .fbt.on { background: #fff; color: var(--b1); } .fbt.on { box-shadow: 0 0 0 2px #fbbf24; }
 .fpop { position: absolute; z-index: 60; width: 290px; background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px -12px rgba(15,27,45,.45); padding: 10px; font-size: 13px; }
 .fpop .fq, .fpop .fr input { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
@@ -141,6 +143,8 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
 .sft { display: flex; flex-wrap: wrap; gap: 6px; } .sft span { font-size: 12px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 2px 8px; color: #475569; } .sact { display: flex; flex-wrap: wrap; gap: 6px; } .sact .btn { font-size: 12px; padding: 4px 10px; text-decoration: none; }
 #sTb td.wh { width: 30%; } #sTb td.wh span, #sTb td.wh i { display: none; }
 /* the filter buttons widened every head cell and squeezed the medicine names (Alex, 2026-12-17): heads wrap, the name keeps room */
+/* Alex 18.12: no sideways scroll — the «N months left» tag goes under the date, a long batch text wraps */
+#sTb td.dt .b { display: block; width: fit-content; margin-top: 2px; font-size: 11px; } #sTb td.nm { white-space: normal; overflow-wrap: anywhere; max-width: 150px; }
 @media (min-width: 701px) and (max-width: 1499px) { #sTb td.wh { min-width: 180px !important; } #sTh th, #sTb td { padding-left: 6px; padding-right: 6px; } }
 @media (min-width: 701px) and (max-width: 1199px) { #sTb td.wh { min-width: 140px !important; } #sTh th, #sTb td { padding-left: 4px !important; padding-right: 4px !important; font-size: 12px; } #sTh th .fbt { margin-left: 2px; width: 15px; } }
 @media (min-width: 701px) { #sTh th { white-space: nowrap; vertical-align: middle; line-height: 1.2; padding: 6px 7px; font-size: 12.5px; } #sTh tr.grp th { padding: 3px 6px 2px; font-size: 11px; } #sTh th .fbt { margin-left: 3px; width: 17px; height: 17px; line-height: 15px; font-size: 11px; } #sTb td.wh { min-width: 300px; } #sTb td.sl .b.or { display: block; width: fit-content; margin: 2px 0 0 auto; font-size: 11px; } }
@@ -253,6 +257,39 @@ nav small { display: none; }
   .pvb { gap: 6px; padding: 8px 8px calc(12px + env(safe-area-inset-bottom, 0px)); } .pvb button { min-width: 44px; padding: 10px 12px; } .pvb i { width: 4px; } .pvs img { max-width: calc(100vw - 16px); max-height: calc(100vh - 170px); }
 }
 
+/* ---- Overall statistics (Alex 18.12: months summary, presentation look, print with charts, PDF) ---- */
+nav #stOpen { margin-left: auto; --tc: #e8f6ef; } nav #stOpen + a.tl { margin-left: 8px; }
+#stx { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; padding: 0; border: 0; background: #eef1f6; color: #0f172a; }
+#stx::backdrop { background: rgba(15,23,42,.5); }
+#stx .sxbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 20px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+#stx .sxbar b { font-size: 15px; margin-right: auto; } #stx .sxbar .chip.on { background: var(--b1); color: #fff; border-color: var(--b1); }
+#stx .sxm { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 20px 0; }
+.sxs { max-width: 1480px; margin: 14px auto 30px; background: #fff; border-radius: 18px; padding: 26px 30px 30px; box-shadow: 0 10px 40px rgba(15,23,42,.08); font-family: var(--font); }
+.sxh { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 2px solid #eef0f6; } .sxh svg { width: 46px; height: 46px; flex: none; }
+.sxh h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; color: #1e1b4b; } .sxh p { margin: 3px 0 0; color: #64748b; font-size: 13px; } .sxh .sxp { margin-left: auto; text-align: right; color: #475569; font-size: 13px; } .sxh .sxp b { display: block; font-size: 17px; color: #1e1b4b; }
+.sxk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }
+.sxk div { border-radius: 14px; padding: 14px 16px; background: linear-gradient(135deg, var(--c1), var(--c2)); color: #fff; min-height: 92px; position: relative; overflow: hidden; }
+.sxk div::after { content: ''; position: absolute; right: -24px; top: -24px; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.sxk b { display: block; font-size: 27px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; } .sxk b em { font-style: normal; font-size: 13px; font-weight: 600; opacity: .85; margin-left: 4px; }
+.sxk span { display: block; font-size: 13px; font-weight: 600; opacity: .95; margin-top: 2px; } .sxk small { display: block; font-size: 11.5px; opacity: .85; margin-top: 4px; }
+.sxg { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-top: 6px; } .sxg.s2 { grid-template-columns: 1fr 1fr; margin-top: 16px; }
+.sxc { border: 1px solid #e5e9f2; border-radius: 14px; padding: 14px 16px; background: #fff; min-width: 0; } .sxc h3 { margin: 0 0 8px; font-size: 14.5px; color: #1e293b; } .sxc h3 small { font-weight: 500; color: #64748b; margin-left: 6px; }
+.sxc svg { width: 100%; height: auto; display: block; } .sxc svg text { font-family: var(--font), sans-serif; }
+.sxl { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #475569; margin-top: 6px; } .sxl i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.sxt { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; } .sxt th { background: #2a1670; color: #fff; font-weight: 600; padding: 8px 10px; text-align: right; white-space: nowrap; } .sxt th:first-child, .sxt td:first-child { text-align: left; }
+.sxt td { padding: 7px 10px; border-bottom: 1px solid #e5e9f2; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .sxt tr.on td { background: #f1efff; font-weight: 700; } .sxt tr.tot td { font-weight: 800; background: #f4f6fb; border-top: 2px solid #94a3b8; }
+.sxt tbody tr { cursor: pointer; } .sxt tbody tr:hover td { background: #fff6d1; } .sxt td.g { color: #166534; font-weight: 600; } .sxt td.o { color: #9a5b16; }
+.sxf { margin-top: 14px; color: #94a3b8; font-size: 11.5px; display: flex; justify-content: space-between; gap: 10px; }
+@media (max-width: 900px) { .sxk { grid-template-columns: repeat(2, 1fr); } .sxg, .sxg.s2 { grid-template-columns: 1fr; } .sxs { padding: 16px; border-radius: 0; margin: 0; } .sxk b { font-size: 21px; white-space: normal; } .sxk div { min-height: 0; } .sxtw { overflow-x: auto; } #stx .sxbar, #stx .sxm { padding-left: 12px; padding-right: 12px; } .sxf { flex-direction: column; } .sxh .sxp { display: none; } .sxt { font-size: 11.5px; } }
+@media print {
+  html.pst body > *:not(#stx) { display: none !important; } html.pst #stx { position: static !important; display: block !important; width: auto; height: auto; max-height: none; background: #fff; overflow: visible; }
+  html.pst #stx .sxbar, html.pst #stx .sxm { display: none !important; } html.pst .sxs { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+  html.pst .sxt th, html.pst .sxt td { border: 1px solid #94a3b8 !important; position: static !important; } html.pst .sxk div, html.pst .sxc { page-break-inside: avoid; } html.pst .sxg.s2 { break-before: page; margin-top: 0; }
+}
+/* PDF of a tab (html.pdfm while html2canvas takes its picture): everything open, no scroll areas, no buttons */
+html.pdfm #tS, html.pdfm #tD, html.pdfm #tP { height: auto !important; } html.pdfm .tw, html.pdfm #sTw { overflow: visible !important; max-height: none !important; }
+html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfold { display: none !important; } html.pdfm th { position: static !important; }
+
 /* Printing the page itself (Alex, 2026-12-17: «жадвал қатор ва устунлари кўринадиган»): plain black-on-white grid, no buttons. */
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
@@ -264,6 +301,9 @@ nav small { display: none; }
   thead th { background: #eef0f6 !important; font-weight: 700; } tbody tr:nth-child(even) td { background: #fafbfc !important; }
   .kp .k { border: 1px solid #6b7280 !important; background: #fff !important; } .k.on::after { display: none; }
   .scd { border: 1px solid #6b7280 !important; page-break-inside: avoid; }
+  /* Alex 18.12: the charts go on the printed page too, even when folded on the screen */
+  .dfold { display: none !important; } html.nochart .sdns, .kp.flow.shut .sdns { display: flex !important; } .kp.flow.shut .k small { display: block !important; }
+  .kp.flow { flex-wrap: nowrap !important; page-break-inside: avoid; } .dnc { border: 1px solid #6b7280 !important; } .dnc svg { width: 80px !important; height: 80px !important; }
 }
 </style>
 </head>
@@ -282,7 +322,7 @@ nav small { display: none; }
   <section id="tP" hidden>
     <div class="row" style="justify-content:space-between">
       <div><h2 id="pTitle"></h2><div class="mut" id="pInfo"></div></div>
-      <div class="row"><button type="button" class="btn p" id="refresh"></button><a class="btn" id="cab" href="https://xtrace.aslbelgisi.uz/" target="_blank" rel="noopener"></a><button type="button" class="btn" id="xls"></button></div>
+      <div class="row"><button type="button" class="btn p" id="refresh"></button><a class="btn" id="cab" href="https://xtrace.aslbelgisi.uz/" target="_blank" rel="noopener"></a><button type="button" class="btn" id="xls"></button><button type="button" class="btn" data-pdf="tP" data-pdfn="Mahsulotlar">⬇ PDF</button></div>
     </div>
     <div class="kp" id="kp"></div>
     <div class="row"><span id="chips" class="row"></span><input id="q" type="search" autocomplete="off"></div>
@@ -302,7 +342,7 @@ nav small { display: none; }
   <section id="tS" hidden>
     <div class="row" style="justify-content:space-between">
       <div><h2 id="sTitle"></h2><div class="mut" id="sInfo"></div></div>
-      <div class="row"><button type="button" class="btn" id="sXls">⬇ Excel</button></div>
+      <div class="row"><button type="button" class="btn" id="kpFold"></button><button type="button" class="btn" id="sXls">⬇ Excel</button><button type="button" class="btn" data-pdf="tS" data-pdfn="Seriyalar">⬇ PDF</button></div>
     </div>
     <div id="dsMsgS" class="note err" hidden></div>
     <div class="kp" id="sKp"></div>
@@ -315,7 +355,7 @@ nav small { display: none; }
   <section id="tD" hidden>
     <div class="row" style="justify-content:space-between">
       <div><h2 id="dTitle"></h2><div class="mut" id="dInfo"></div></div>
-      <div class="row"><button type="button" class="btn" id="dXls">⬇ Excel</button></div>
+      <div class="row"><button type="button" class="btn" id="dXls">⬇ Excel</button><button type="button" class="btn" data-pdf="tD" data-pdfn="Hujjatlar">⬇ PDF</button></div>
     </div>
     <div id="dsMsgD" class="note err" hidden></div>
     <div class="kp" id="dKp"></div>
@@ -324,6 +364,7 @@ nav small { display: none; }
     <div class="mut" id="dFoot" style="margin-top:8px"></div>
   </section>
 </main>
+<dialog id="stx"><div class="sxbar"><b id="sxT"></b><button type="button" class="btn" data-sx="print" id="sxPr"></button><button type="button" class="btn p" data-sx="pdf">⬇ PDF</button><button type="button" class="btn" data-sx="xls">⬇ Excel</button><button type="button" class="btn" data-sx="close">✕</button></div><div class="sxm" id="sxM"></div><div class="sxs" id="sxS"></div></dialog>
 <dialog id="dlg"><div class="dh"><div id="dHead"></div><span class="dx"><button type="button" class="btn" id="dMax"></button><button type="button" class="btn" id="dClose">✕</button></span></div><div class="db" id="dBody"></div><i class="rz" data-d="n"></i><i class="rz" data-d="e"></i><i class="rz" data-d="s"></i><i class="rz" data-d="w"></i><i class="rz" data-d="sw"></i><i class="rz" data-d="se"></i></dialog>
 <dialog id="pv"><div class="pvs" id="pvS"><img id="pvI" alt="" draggable="false"></div><div class="pvb"><button type="button" data-p="prev">‹</button><span id="pvN"></span><button type="button" data-p="next">›</button><i></i><button type="button" data-p="out">−</button><span id="pvZ"></span><button type="button" data-p="in">+</button><button type="button" data-p="fit"></button><i></i><button type="button" data-p="x">✕</button><small id="pvH"></small></div></dialog>
 
@@ -399,8 +440,9 @@ nav small { display: none; }
   const show = id => { TABS.forEach(([t]) => { $(t).hidden = t !== id; }); if (id === 'tC' && !matchMedia('(pointer: coarse)').matches) setTimeout(() => $('cq').focus(), 0); if (id === 'tS' || id === 'tD') dsLoad(); setTimeout(layH, 50); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === id)); try { history.replaceState(null, '', '#' + id.slice(1).toLowerCase()); } catch {} };
   $('tabs').innerHTML = TABS.map(([t, n, d]) => { const k = n.indexOf(' '); return `<button type="button" data-t="${t}"><i>${n.slice(0, k)}</i><span>${n.slice(k + 1)}</span><small>${d}</small></button>`; }).join('')
     // The warehouse (shelves, samples, defects, certificates) lives on the main site; this tab opens it alone in its own window (Alex, 2026-12-17).
+    + `<button type="button" id="stOpen"><i>📈</i><span>${L('Умумий статистика', 'Сводная статистика', 'Summary statistics')}</span><small>${L('Ойлар бўйича свод', 'Свод по месяцам', 'Month by month')}</small></button>`
     + `<a class="tl" href="./?only=wh" target="bayan-wh"><i>🏬</i><span>${L('Омбор', 'Склад', 'Warehouse')}</span><small>${L('↗ Янги ойнада', '↗ В новом окне', '↗ In a new window')}</small></a>`;
-  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show(b.dataset.t); if (matchMedia('(max-width: 700px)').matches) scrollTo(0, 0); });   // on a phone a tab opens from its top
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !b.dataset.t) return; show(b.dataset.t); if (matchMedia('(max-width: 700px)').matches) scrollTo(0, 0); });   // on a phone a tab opens from its top
 
   // ---- Products ----
   let tasProg = '';
@@ -1287,6 +1329,9 @@ nav small { display: none; }
 
   // Batches: codes applied (utilisation reports) against packs sent out by invoice, per medicine and batch.
   let ser = null, sFilter = 'all', sSort = ['last', -1];
+  // Alex 18.12: the tiles and charts fold into one slim line (bayan-asl-kpshut)
+  const kpShut = () => localStorage.getItem('bayan-asl-kpshut') === '1';
+  const kpBtn = () => { const b = $('kpFold'); if (b) { b.textContent = kpShut() ? L('▾ Плиткаларни очиш', '▾ Показать плитки', '▾ Show the tiles') : L('▴ Плиткаларни йиғиш', '▴ Свернуть плитки', '▴ Fold the tiles'); b.setAttribute('aria-expanded', String(!kpShut())); } };
   // A batch made before the period began was marked (partly) before it too: its utilisation reports are not all in the list, so
   // «marked − sold» says nothing (Alex, 2026-12-17: 2351025 made 01.10.2025 showed 5 845 marked against 13 330 sold).
   const before = r => !!(r.made && ser?.from && String(r.made).slice(0, 10) < String(ser.from).slice(0, 10));
@@ -1381,7 +1426,7 @@ nav small { display: none; }
     const sS = cs(r => avgP(r) * soldN(r)), sL = cs(r => avgP(r) * Math.max(left(r) || 0, 0)), sI = sS + sL;
     const sumL = (v, est) => !hasSum ? '' : `<small class="ksum"${est ? ` title="${esc(L('Тахминий: ўртача сотув нархида ҳисобланган', 'Примерно: по средней цене продажи', 'Estimate at the average sale price'))}"` : ''}>${est ? '≈ ' : ''}${esc(money(v))}</small>`;
     const ft = (k, cls, v, t, sub, unit, sm) => `<button type="button" class="k ${cls}${k === sFilter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === sFilter}"><b>${esc(num(v))}${unit && UV !== 'a' ? ` <em class="ku">${esc(unit)}</em>` : ''}</b><span>${t}${unit && UV === 'a' ? `, <span class="kut">${esc(unit)}</span>` : ''}</span>${sub ? `<small>${sub}</small>` : ''}${sm || ''}</button>`;
-    $('sKp').className = 'kp flow';
+    $('sKp').className = 'kp flow' + (kpShut() ? ' shut' : ''); kpBtn();
     $('sKp').innerHTML = ft('all', 'fi', cI, L('Кирим', 'Приход', 'In'), L(`кодланган ${num(cs(r => r.marked))} + қайтган ${num(cs(r => r.back))}`, `маркировано ${num(cs(r => r.marked))} + возврат ${num(cs(r => r.back))}`, `marked ${num(cs(r => r.marked))} + returned ${num(cs(r => r.back))}`), U, UV === 'c' ? '' : sumL(sI, true)) + '<i>−</i>'
       + ft('out', 'fs', cS, L('Сотилган', 'Продано', 'Sold'), L('харидор имзолаган фактуралар бўйича', 'по подписанным счетам-фактурам', 'invoices the buyer signed'), U, UV === 'c' ? '' : sumL(sS)) + '<i>=</i>'
       + ft('left', 'fl', cL, L('Қолдиқ', 'Остаток', 'Balance'), L(`${num(C.length)} серия бўйича`, `по ${num(C.length)} сериям`, `over ${num(C.length)} batches`) + (() => { const u = C.reduce((a, r) => a + unsN(r), 0); return u ? L(` · шундан ⏳ ${num(u)} имзо кутилмоқда`, ` · из них ⏳ ${num(u)} ждут подписи`, ` · ⏳ ${num(u)} awaiting signature`) : ''; })(), U, UV === 'c' ? '' : sumL(sL, true))
@@ -1471,6 +1516,7 @@ nav small { display: none; }
   $('sq').addEventListener('input', sDraw);
   const sPick = e => { const b = e.target.closest('[data-f]'); if (b) { sFilter = b.dataset.f; sDraw(); } };
   // The charts fold away (Alex, 2026-12-18: «диаграммаларни ҳам йиғиб қўядиган қилиш керак»); the choice is kept in this browser.
+  $('kpFold').addEventListener('click', () => { try { localStorage.setItem('bayan-asl-kpshut', kpShut() ? '0' : '1'); } catch {} sDraw(); setTimeout(layH, 30); });
   $('sKp').addEventListener('click', e => { if (!e.target.closest('.dfold')) return; const off = !chOff(); try { localStorage.setItem('bayan-asl-charts', off ? '0' : '1'); } catch {} chSet(); sDraw(); });
   $('sKp').addEventListener('click', sPick); $('sChips').addEventListener('click', sPick);
   $('sTh').addEventListener('click', e => { if (e.target.closest('[data-fk]')) return;
@@ -1528,6 +1574,114 @@ nav small { display: none; }
     c.disabled = false;
   });
   const alertBox = m => { $('dHead').innerHTML = ''; $('dBody').innerHTML = `<p>${esc(m)}</p>`; dlg.classList.add('msg'); if (!dlg.open) dlg.showModal(); };
+  // ---- Overall statistics (Alex 18.12: «ойлар бўйича свод … умумий статистика … печатьда диаграммалар … пдф», «тақдимот учун чиройли») ----
+  const MON = [L('Январь', 'Январь', 'January'), L('Февраль', 'Февраль', 'February'), L('Март', 'Март', 'March'), L('Апрель', 'Апрель', 'April'), L('Май', 'Май', 'May'), L('Июнь', 'Июнь', 'June'),
+    L('Июль', 'Июль', 'July'), L('Август', 'Август', 'August'), L('Сентябрь', 'Сентябрь', 'September'), L('Октябрь', 'Октябрь', 'October'), L('Ноябрь', 'Ноябрь', 'November'), L('Декабрь', 'Декабрь', 'December')];
+  const monK = v => { const t = String(v || '').slice(0, 7); return /^\d{4}-\d{2}$/.test(t) ? t : ''; };
+  const monN = (k, short) => { const [y, m] = k.split('-'); const n = MON[+m - 1] || k; return short ? n.slice(0, 3) + ' ' + y.slice(2) : n + ' ' + y; };
+  const shN = v => { v = +v || 0; const a = Math.abs(v), f = x => x.toLocaleString('ru', { maximumFractionDigits: x < 10 ? 1 : 0 }).replace(/\u00a0/g, ' ');
+    return a >= 1e9 ? f(v / 1e9) + ' ' + L('млрд', 'млрд', 'bn') : a >= 1e6 ? f(v / 1e6) + ' ' + L('млн', 'млн', 'm') : a >= 1e4 ? f(v / 1e3) + ' ' + L('минг', 'тыс.', 'k') : f(v); };
+  let stSel = '';
+  $('sxT').textContent = '📈 ' + L('Умумий статистика', 'Сводная статистика', 'Summary statistics'); $('sxPr').textContent = '🖨 ' + L('Чоп этиш', 'Печать', 'Print');
+  const stData = () => {
+    const S = ser?.series || [], M = new Map(), from = monK(ser?.from) || monK(new Date().toISOString()), now = monK(new Date().toISOString());
+    for (let [y, m] = from.split('-').map(Number); `${y}-${z(m)}` <= now; m === 12 ? (y++, m = 1) : m++) M.set(`${y}-${z(m)}`, null);
+    const row = k => { if (!M.has(k)) return null; let o = M.get(k); if (!o) M.set(k, o = { k, made: 0, sold: 0, sum: 0, back: 0, bsum: 0, inv: new Set(), buy: new Set(), uns: new Set(), ser: new Set(), err: 0, errFixed: 0, top: new Map() }); return o; };
+    for (const r of S) {
+      const p = r.sold > 0 && r.soldSum ? r.soldSum / r.sold : 0, key = r.gtin + '|' + r.series, nm = sName(r) || r.gtin || '—';
+      // r.mon (server): exact month totals [made, sold, sum, back] from every document; the util/inv lists are shortened (≤50/≤300)
+      if (r.mon) for (const [k, v] of Object.entries(r.mon)) { const o = row(k); if (!o) continue; o.made += v[0] || 0; o.sold += v[1] || 0; o.sum += v[2] || 0; o.back += v[3] || 0; o.bsum += (v[3] || 0) * p;
+        if (v[0]) o.ser.add(key); if (v[1]) o.top.set(nm, (o.top.get(nm) || 0) + v[1]); }
+      for (const u of r.mon ? [] : r.util || []) { const o = row(monK(u.date)); if (o) { o.made += +u.n || 0; o.ser.add(key); } }
+      for (const i of r.inv || []) { const o = row(monK(i.date)); if (!o) continue; const n = +i.n || 0; if (n <= 0) continue; o.inv.add(i.id); o.buy.add(i.buyerTin || i.buyer || ''); if (accOf(i.id) === 'no') o.uns.add(i.id);
+        if (!r.mon) { o.sold += n; o.sum += n * p; o.top.set(nm, (o.top.get(nm) || 0) + n); } }
+      for (const x of r.mon ? [] : r.ret || []) { const o = row(monK(x.date)); if (o) { o.back += Math.abs(+x.n || 0); o.bsum += Math.abs(+x.n || 0) * p; } }
+    }
+    for (const d of docs?.docs || []) if (d.status === 'ERROR') { const o = row(monK(d.date)); if (o) { o.err++; if (d.pb?.redo) o.errFixed++; } }
+    const L2 = [...M.keys()].map(k => M.get(k) || row(k));
+    const C = S.filter(r => left(r) !== null), bal = C.reduce((a, r) => a + Math.max(left(r) || 0, 0), 0), balSum = C.reduce((a, r) => a + (r.sold > 0 && r.soldSum ? r.soldSum / r.sold : 0) * Math.max(left(r) || 0, 0), 0);
+    return { months: L2, bal, balSum, nSer: C.filter(r => left(r) > 0).length, hasSum: S.some(r => r.soldSum) };
+  };
+  const stBars = (ms, keys, sel, fmt) => {
+    const W = 760, H = 270, pl = 66, pb = 34, pt = 22, n = ms.length || 1, mx = Math.max(1, ...ms.flatMap(m => keys.map(k => m[k[0]] || 0)));
+    const step = 10 ** Math.floor(Math.log10(mx)), top = Math.ceil(mx / step / (mx / step > 5 ? 2 : 1)) * step * (mx / step > 5 ? 2 : 1), gw = (W - pl - 10) / n, bw = Math.min(46, gw * .72 / keys.length);
+    const y = v => H - pb - (v / top) * (H - pb - pt);
+    let g = '';
+    for (let i = 0; i <= 4; i++) { const v = top * i / 4; g += `<line x1="${pl}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="#e8ecf3"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#94a3b8">${esc(shN(v))}</text>`; }
+    ms.forEach((m, i) => { const x0 = pl + gw * i + (gw - bw * keys.length) / 2;
+      if (m.k === sel) g += `<rect x="${pl + gw * i + 2}" y="${pt - 14}" width="${gw - 4}" height="${H - pb - pt + 14}" rx="8" fill="#f1efff"/>`;
+      keys.forEach(([k, c], j) => { const v = m[k] || 0, x = x0 + bw * j, yy = y(v); g += `<rect x="${x}" y="${yy}" width="${bw - 3}" height="${Math.max(H - pb - yy, 0)}" rx="4" fill="${c}"/>`
+        + (v ? `<text x="${x + (bw - 3) / 2}" y="${yy - 5}" text-anchor="middle" font-size="${keys.length > 2 ? 9.5 : 11}" font-weight="700" fill="#334155">${esc((fmt || shN)(v))}</text>` : ''); });
+      g += `<text x="${pl + gw * i + gw / 2}" y="${H - pb + 18}" text-anchor="middle" font-size="12" font-weight="${m.k === sel ? 800 : 600}" fill="#334155">${esc(monN(m.k, true))}</text>`; });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}<line x1="${pl}" x2="${W - 6}" y1="${H - pb}" y2="${H - pb}" stroke="#94a3b8"/></svg>`;
+  };
+  const stTop = items => { const W = 560, rh = 27, H = Math.max(items.length, 1) * rh + 6, mx = Math.max(1, ...items.map(x => x[1])), lw = 230;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img">` + items.map(([nm, v], i) => { const w = (W - lw - 70) * v / mx, y = i * rh + 4;
+      return `<text x="${lw - 8}" y="${y + 15}" text-anchor="end" font-size="12" fill="#334155">${esc(nm.length > 31 ? nm.slice(0, 30) + '…' : nm)}</text><rect x="${lw}" y="${y + 2}" width="${Math.max(w, 2)}" height="${rh - 9}" rx="5" fill="url(#sxgr)"/><text x="${lw + w + 6}" y="${y + 15}" font-size="12" font-weight="700" fill="#0f172a">${esc(num(v))}</text>`; }).join('')
+      + `<defs><linearGradient id="sxgr" x1="0" x2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs></svg>`; };
+  const stDraw = () => {
+    const D = stData(), ms = D.months, sel = ms.some(m => m.k === stSel) ? stSel : '', P = sel ? ms.filter(m => m.k === sel) : ms;
+    const t = f => P.reduce((a, m) => a + f(m), 0), uni = f => new Set(P.flatMap(m => [...f(m)])).size;
+    const top = new Map(); P.forEach(m => m.top.forEach((v, k) => top.set(k, (top.get(k) || 0) + v)));
+    const U = L('қадоқ', 'упак.', 'packs'), period = sel ? monN(sel) : (ms.length ? `${monN(ms[0].k)} — ${monN(ms[ms.length - 1].k)}` : '');
+    const kc = (c1, c2, v, unit, label, sub) => `<div style="--c1:${c1};--c2:${c2}"><b>${esc(v)}${unit ? `<em>${esc(unit)}</em>` : ''}</b><span>${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
+    const nErr = t(m => m.err), nFix = t(m => m.errFixed), nUns = uni(m => m.uns);
+    $('sxM').innerHTML = [['', L('Бутун давр', 'Весь период', 'Whole period')], ...ms.map(m => [m.k, monN(m.k)])].map(([k, n]) => `<button type="button" class="chip${k === sel ? ' on' : ''}" data-m="${k}">${esc(n)}</button>`).join('');
+    $('sxS').innerHTML = `<div class="sxh">${document.querySelector('header .pmi')?.outerHTML.replace(/pmg/g, 'pmgS') || ''}<div><h2>${esc(L('Умумий статистика', 'Сводная статистика', 'Summary statistics'))}</h2><p>${esc(L('Маҳсулот ҳаракати · BAYAN MEDICAL · маълумотлар Asl Belgisi’дан', 'Движение продукции · BAYAN MEDICAL · данные Asl Belgisi', 'Product movement · BAYAN MEDICAL · Asl Belgisi data'))}</p></div><div class="sxp">${esc(L('Давр', 'Период', 'Period'))}<b>${esc(period)}</b></div></div>`
+      + `<div class="sxk">`
+      + kc('#6366f1', '#4338ca', num(t(m => m.made)), U, L('Ишлаб чиқарилган (кодланган)', 'Произведено (маркировано)', 'Made (marked)'), L(`${num(uni(m => m.ser))} та серия`, `серий: ${num(uni(m => m.ser))}`, `${num(uni(m => m.ser))} batches`))
+      + kc('#10b981', '#047857', num(t(m => m.sold)), U, L('Сотилган', 'Продано', 'Sold'), L('фактуралар бўйича, ⏳ имзо кутаётганлари билан', 'по счетам-фактурам, включая ⏳ ждущие подписи', 'by invoices, ⏳ awaiting signature included'))
+      + kc('#0ea5e9', '#0369a1', D.hasSum ? money(t(m => m.sum)) : '—', '', L('Сотув суммаси (ҚҚС билан)', 'Сумма продаж (с НДС)', 'Sales (VAT incl.)'), D.hasSum ? L('фактуралар бўйича', 'по счетам-фактурам', 'by invoices') : L('сумма ҳали ҳисобланмаган', 'сумма ещё не рассчитана', 'not counted yet'))
+      + kc('#f59e0b', '#b45309', num(t(m => m.back)), U, L('Қайтган', 'Возвращено', 'Returned'), D.hasSum && t(m => m.bsum) ? '≈ ' + money(t(m => m.bsum)) : '')
+      + kc('#8b5cf6', '#6d28d9', num(D.bal), U, L('Қолдиқ (бугун)', 'Остаток (сегодня)', 'Balance (today)'), L(`${num(D.nSer)} та серияда`, `в ${num(D.nSer)} сериях`, `in ${num(D.nSer)} batches`) + (D.hasSum ? ' · ≈ ' + money(D.balSum) : ''))
+      + kc('#64748b', '#334155', num(uni(m => m.inv)), '', L('Фактуралар', 'Счета-фактуры', 'Invoices'), nUns ? L(`шундан ⏳ ${num(nUns)} имзо кутилмоқда`, `из них ⏳ ${num(nUns)} ждут подписи`, `⏳ ${num(nUns)} awaiting signature`) : L('ҳаммаси имзоланган', 'все подписаны', 'all signed'))
+      + kc('#ec4899', '#be185d', num(uni(m => m.buy)), '', L('Харидорлар', 'Покупатели', 'Buyers'), L('турли ташкилотлар', 'разных организаций', 'distinct buyers'))
+      + kc('#ef4444', '#b91c1c', num(nErr), '', L('Рад этилган ҳужжатлар', 'Отклонённые документы', 'Refused documents'), nErr ? L(`шундан ${num(nFix)} таси кейин тузатилган`, `из них исправлено позже: ${num(nFix)}`, `${num(nFix)} redone later`) : L('хато йўқ', 'ошибок нет', 'none'))
+      + `</div><div class="sxg"><div class="sxc"><h3>${esc(L('Ойлар бўйича ҳаракат', 'Движение по месяцам', 'Movement by month'))}<small>${esc(U)}</small></h3>${stBars(ms, [['made', '#6366f1'], ['sold', '#10b981'], ['back', '#f59e0b']], sel)}`
+      + `<div class="sxl"><span><i style="background:#6366f1"></i>${esc(L('Ишлаб чиқарилган', 'Произведено', 'Made'))}</span><span><i style="background:#10b981"></i>${esc(L('Сотилган', 'Продано', 'Sold'))}</span><span><i style="background:#f59e0b"></i>${esc(L('Қайтган', 'Возвращено', 'Returned'))}</span></div></div>`
+      + `<div class="sxc"><h3>${esc(L('Энг кўп сотилган дорилар', 'Самые продаваемые препараты', 'Best-selling medicines'))}<small>${esc(U)} · ${esc(period)}</small></h3>${stTop([...top].sort((a, b) => b[1] - a[1]).slice(0, 10))}</div></div>`
+      + `<div class="sxg s2"><div class="sxc"><h3>${esc(L('Сотув суммаси ойлар бўйича', 'Сумма продаж по месяцам', 'Sales by month'))}<small>${esc(L('сўм, ҚҚС билан', 'сум, с НДС', 'sum, VAT incl.'))}</small></h3>${D.hasSum ? stBars(ms, [['sum', '#0ea5e9']], sel) : `<p class="mut">${esc(L('Сумма серверда ҳали ҳисобланмаган.', 'Сумма ещё не рассчитана на сервере.', 'Not counted on the server yet.'))}</p>`}</div>`
+      + `<div class="sxc"><h3>${esc(L('Қолдиқ яроқлилик муддати бўйича', 'Остаток по сроку годности', 'Balance by expiry'))}<small>${esc(L('бугунги ҳолат', 'на сегодня', 'today'))}</small></h3>${(() => { const C = (ser?.series || []).filter(r => left(r) > 0); return donut('', EXB.map(([tt, c, f]) => [C.filter(r => f(daysTo(r.exp))).reduce((a, r) => a + left(r), 0), c, tt]), num(D.bal), U, U).replace('<h5></h5>', ''); })()}</div></div>`
+      + `<div class="sxtw"><table class="sxt"><thead><tr><th>${esc(L('Ой', 'Месяц', 'Month'))}</th><th>${esc(L('Ишлаб чиқарилган', 'Произведено', 'Made'))}</th><th>${esc(L('Серия', 'Серий', 'Batches'))}</th><th>${esc(L('Сотилган', 'Продано', 'Sold'))}</th><th>${esc(L('Сумма', 'Сумма', 'Sum'))}</th><th>${esc(L('Қайтган', 'Возврат', 'Returned'))}</th><th>${esc(L('Фактуралар', 'Счета', 'Invoices'))}</th><th>${esc(L('Харидорлар', 'Покупатели', 'Buyers'))}</th><th>⏳ ${esc(L('Имзо кутилмоқда', 'Ждут подписи', 'Awaiting'))}</th><th>${esc(L('Рад этилган', 'Отклонено', 'Refused'))}</th></tr></thead><tbody>`
+      + ms.map(m => `<tr data-m="${m.k}" class="${m.k === sel ? 'on' : ''}"><td>${esc(monN(m.k))}</td><td>${esc(num(m.made))}</td><td>${esc(num(m.ser.size))}</td><td class="g">${esc(num(m.sold))}</td><td class="g">${D.hasSum ? esc(money(m.sum)) : '—'}</td><td class="o">${esc(num(m.back))}</td><td>${esc(num(m.inv.size))}</td><td>${esc(num(m.buy.size))}</td><td>${esc(num(m.uns.size))}</td><td>${esc(num(m.err))}</td></tr>`).join('')
+      + `<tr class="tot"><td>${esc(L('Жами', 'Итого', 'Total'))}</td><td>${esc(num(ms.reduce((a, m) => a + m.made, 0)))}</td><td>${esc(num(new Set(ms.flatMap(m => [...m.ser])).size))}</td><td>${esc(num(ms.reduce((a, m) => a + m.sold, 0)))}</td><td>${D.hasSum ? esc(money(ms.reduce((a, m) => a + m.sum, 0))) : '—'}</td><td>${esc(num(ms.reduce((a, m) => a + m.back, 0)))}</td><td>${esc(num(new Set(ms.flatMap(m => [...m.inv])).size))}</td><td>${esc(num(new Set(ms.flatMap(m => [...m.buy])).size))}</td><td>${esc(num(new Set(ms.flatMap(m => [...m.uns])).size))}</td><td>${esc(num(ms.reduce((a, m) => a + m.err, 0)))}</td></tr></tbody></table></div>`
+      + `<div class="sxf"><span>${esc(L(`Ҳисоб ${since(ser?.from)} дан бери Asl Belgisi’да рўйхатга олинган ҳужжатлар бўйича. Сумма — фактуралардаги ҚҚС билан нарх; қайтган ва қолдиқ суммаси ўртача сотув нархида (≈).`, `Расчёт по документам Asl Belgisi с ${since(ser?.from)}. Сумма — цена с НДС из счетов-фактур; возврат и остаток — по средней цене продажи (≈).`, `From the Asl Belgisi documents since ${since(ser?.from)}. Sum = invoice price with VAT; returns and balance at the average sale price (≈).`))}</span><span>${esc(dmyhm(new Date().toISOString()))}</span></div>`;
+  };
+  const stOpen = async () => {
+    const d = $('stx'); if (!d.open) d.showModal();
+    $('sxS').innerHTML = `<p class="mut">${esc(L('Юкланмоқда…', 'Загрузка…', 'Loading…'))}</p>`;
+    await dsLoad(); if (!ser) { $('sxS').innerHTML = `<p class="mut">${esc(L('Маълумотни ўқиб бўлмади.', 'Не удалось прочитать данные.', 'The data could not be read.'))}</p>`; return; }
+    stDraw();
+  };
+  const libs = async () => { for (const [g, f] of [['html2canvas', 'vendor/html2canvas.min.js'], ['jspdf', 'vendor/jspdf.umd.min.js']]) if (!window[g]) await new Promise(ok => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = ok; document.head.append(s); });
+    return !!(window.html2canvas && window.jspdf); };
+  // one picture of the page, cut into A4 landscape pages
+  const toPdf = async (el, name, cuts = []) => {
+    if (!await libs()) return alertBox(L('PDF кутубхонасини юклаб бўлмади.', 'Не удалось загрузить библиотеку PDF.', 'The PDF library could not be loaded.'));
+    const k = 2, top0 = el.getBoundingClientRect().top, cv = await html2canvas(el, { scale: k, backgroundColor: '#ffffff', useCORS: true, windowWidth: Math.max(el.scrollWidth, 1200) });
+    const pdf = new jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), pw = 277, ph = 190, pagePx = Math.floor(cv.width * ph / pw);
+    // a new page starts at each cut (the statistics sheet: charts on page 1, the rest on page 2), and wherever a piece is longer than a page
+    const ys = [0, ...cuts.map(c => Math.round((c.getBoundingClientRect().top - top0) * k)).filter(y => y > 0 && y < cv.height), cv.height].sort((a, b) => a - b), parts = [];
+    for (let i = 0; i < ys.length - 1; i++) for (let y = ys[i]; y < ys[i + 1]; y += pagePx) parts.push([y, Math.min(pagePx, ys[i + 1] - y)]);
+    parts.forEach(([y, h], i) => { const c = document.createElement('canvas'); c.width = cv.width; c.height = h;
+      c.getContext('2d').drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h); if (i) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', .92), 'JPEG', 10, 10, pw, h * pw / cv.width); });
+    pdf.save(name);
+  };
+  $('stx').addEventListener('click', async e => {
+    const m = e.target.closest('[data-m]'); if (m) { stSel = m.dataset.m; return stDraw(); }
+    const a = e.target.closest('[data-sx]')?.dataset.sx; if (!a) return;
+    if (a === 'close') return $('stx').close();
+    if (a === 'print') { document.documentElement.classList.add('pst'); setTimeout(() => { print(); document.documentElement.classList.remove('pst'); }, 50); }
+    if (a === 'pdf') { const b = e.target.closest('button'); b.disabled = true; try { await toPdf($('sxS'), `Statistika-${stSel || 'umumiy'}-${day()}.pdf`, [...$('sxS').querySelectorAll('.sxg.s2')]); } finally { b.disabled = false; } }
+    if (a === 'xls') { if (!await xlsx()) return; const D = stData(), H = [L('Ой', 'Месяц', 'Month'), L('Ишлаб чиқарилган, қадоқ', 'Произведено, упак.', 'Made, packs'), L('Серия', 'Серий', 'Batches'), L('Сотилган, қадоқ', 'Продано, упак.', 'Sold, packs'), L('Сумма, сўм', 'Сумма, сум', 'Sum'), L('Қайтган, қадоқ', 'Возврат, упак.', 'Returned, packs'), L('Фактуралар', 'Счета-фактуры', 'Invoices'), L('Харидорлар', 'Покупатели', 'Buyers'), L('Имзо кутилмоқда', 'Ждут подписи', 'Awaiting signature'), L('Рад этилган ҳужжатлар', 'Отклонённые документы', 'Refused documents')];
+      const ws = XLSX.utils.aoa_to_sheet([H, ...D.months.map(m => [monN(m.k), m.made, m.ser.size, m.sold, Math.round(m.sum), m.back, m.inv.size, m.buy.size, m.uns.size, m.err])]); ws['!cols'] = H.map(() => ({ wch: 18 }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, L('Ойлар', 'Месяцы', 'Months')); XLSX.writeFile(wb, `Statistika-${day()}.xlsx`); }
+  });
+  $('stOpen')?.addEventListener('click', stOpen);
+  // PDF of a tab (Series, Documents, Products): the same printable look, with its charts
+  document.addEventListener('click', async e => { const b = e.target.closest('[data-pdf]'); if (!b) return; const sec = $(b.dataset.pdf); if (!sec) return;
+    b.disabled = true; document.documentElement.classList.add('pdfm');
+    try { await toPdf(sec, `${b.dataset.pdfn || 'Asl'}-${day()}.pdf`); } finally { document.documentElement.classList.remove('pdfm'); b.disabled = false; } });
 
   // ---- Tasnif check made by this page itself ----
   // Every published product (not a shipping box) whose MXIK answer is missing, or older than 12 hours in this browser, is
