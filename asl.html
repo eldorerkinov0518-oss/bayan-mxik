@@ -1371,8 +1371,8 @@ nav small { display: none; }
     gd.innerHTML = !gl.length ? '' : `<b>⚠ ${L(`Қайта ҳисобда ${num(ser.guard.count || gl.length)} та сериянинг «жўнатилган» сони янги фактурасиз кескин ўзгарди`, `При пересчёте у ${num(ser.guard.count || gl.length)} серий «отгружено» резко изменилось без новых счетов-фактур`, `On the recount ${num(ser.guard.count || gl.length)} batches changed their "sent out" sharply with no new invoice`)} (${esc(dmyhm(ser.guard.at))})</b><span>${L('Ҳисоблаш қоидаси ўзгарган бўлиши мумкин. Серияни очиб, «Ҳисобга олинмаган фактуралар» қисмини текширинг.', 'Возможно, изменилось правило подсчёта. Откройте серию и проверьте «Неучтённые счета-фактуры».', 'A counting rule may have changed. Open the batch and check "Invoices left out".')}</span><div>`
       + gl.slice(0, 12).map(c => `<button type="button" class="chip" data-gs="${esc(c.gtin + '|' + c.series)}">${esc(c.series)}: ${esc(num(c.was))} → ${esc(num(c.now))}</button>`).join('') + '</div>';
     const C = S.filter(r => left(r) !== null), cs = f => C.reduce((a, r) => a + (f(r) || 0), 0), cI = cs(inn), cS = cs(soldN), cL = cs(left), nE = S.filter(SF[3][2]).length;
-    // Alex 18.12: show the unit (our medicines are counted in packs, қадоқ) and the money; layout variant in bayan-asl-uv (a|b|c)
-    const UV = localStorage.getItem('bayan-asl-uv') || 'b', U = L('қадоқ', 'упак.', 'packs'), UT = L('қадоқда', 'в упаковках', 'in packs');
+    // Alex 18.12: show the unit (our medicines are counted in packs, қадоқ) and the money; variant Б: the unit beside every number
+    const UV = 'b',   /* Alex picked variant Б on a card */ U = L('қадоқ', 'упак.', 'packs'), UT = L('қадоқда', 'в упаковках', 'in packs');
     const hasSum = C.some(r => r.soldSum), avgP = r => r.sold > 0 && r.soldSum ? r.soldSum / r.sold : 0;
     const sS = cs(r => avgP(r) * soldN(r)), sL = cs(r => avgP(r) * Math.max(left(r) || 0, 0)), sI = sS + sL;
     const sumL = (v, est) => !hasSum ? '' : `<small class="ksum"${est ? ` title="${esc(L('Тахминий: ўртача сотув нархида ҳисобланган', 'Примерно: по средней цене продажи', 'Estimate at the average sale price'))}"` : ''}>${est ? '≈ ' : ''}${esc(money(v))}</small>`;
