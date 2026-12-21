@@ -20,6 +20,8 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 { let last = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - last < 300 && !e.target.closest('input, textarea, select')) e.preventDefault(); last = n; }, { passive: false }); }
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>try { const p = localStorage.getItem('bayan-lay') || '', l = p || localStorage.getItem('bayan-lay-site') || ''; if (/^[abc]$/.test(l)) document.documentElement.dataset.lay = l; if (l === 'c' && !document.documentElement.dataset.theme) document.documentElement.dataset.theme = 'night';
+  const d = new Date(Date.now() + 5 * 3600e3); if (d.getUTCMonth() === 11 || (d.getUTCMonth() === 0 && d.getUTCDate() <= 14)) document.documentElement.classList.add('nyx'); } catch {}</script>
 <script>try { if (localStorage.getItem('bayan-still') === '1') document.documentElement.classList.add('still'); if (localStorage.getItem('bayan-snow') === '1') document.documentElement.classList.add('snow'); if (localStorage.getItem('bayan-list-shut') === '1') document.documentElement.classList.add('lshut'); } catch {}</script>
 <script>try { const v = localStorage.getItem('bayan-view'); if (v === 'm' || (v !== 'pc' && (matchMedia('(max-width: 760px)').matches || matchMedia('(pointer: coarse) and (max-height: 500px)').matches))) document.documentElement.classList.add('mob'); } catch {}</script>
 <script>try { if (!JSON.parse(localStorage.getItem('bayan-user-rt') || 'null') && !JSON.parse(localStorage.getItem('bayan-admin-rt') || 'null')) document.documentElement.classList.add('locked'); } catch { document.documentElement.classList.add('locked'); }</script>
@@ -1550,6 +1552,107 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
     .whtbl th, .whtbl td { border: 1px solid #6b7280 !important; color: #111 !important; position: static !important; box-shadow: none !important; }
     .whtbl th { background: #eef0f6 !important; } .whrc { border: 1px solid #6b7280 !important; break-inside: avoid; }
   }
+  /* Site layouts A/B/C (Alex, 21.12.2026): html[data-lay] = the admin's choice for everyone (settings/layout) or the person's own (🎨, localStorage bayan-lay).
+     No data-lay = the classic page. The new layouts drop the decorative pictures and put every section into one menu (#laynav). */
+  .laynav, #laycd, #laystats, #laysd, .laygar { display: none; }
+  html[data-lay] .hero .herodm, html[data-lay] .hero .hero3d, html[data-lay] .hero .motto, html[data-lay] .edge, html[data-lay] .deco.r, html[data-lay] .side .prodline,
+  html[data-lay] #mamp, html[data-lay] .invbar, html[data-lay] #tqb, html[data-lay] #tqs, html[data-lay] #qcard, html[data-lay] .side .sc[data-cut="1"], html[data-lay] .side .tip { display: none !important; }
+  .laynav button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: none; color: var(--text); font-weight: 600; font-size: 14px; line-height: 1.2; font-family: inherit; padding: 9px 14px; border-radius: 11px; cursor: pointer; white-space: nowrap; text-decoration: none; }
+  .laynav button[hidden] { display: none !important; }
+  .laynav button:hover { background: var(--soft); } .laynav button.on { background: color-mix(in srgb, var(--b2) 16%, var(--card)); color: var(--b1); }
+  .laynav i { font-style: normal; font-size: 1.1em; } .laynav .ls { display: none; } html.mob .laynav .lf { display: none; } html.mob .laynav .ls { display: inline; } html.mob #layq .lq em { display: none; }
+  /* Garland of lights (only from 1 December to 14 January) */
+  html.nyx[data-lay] .laygar { display: flex; justify-content: space-between; position: absolute; left: 0; right: 0; bottom: -16px; height: 18px; padding: 0 8px; pointer-events: none; z-index: 4; overflow: hidden; }
+  .laygar::before { content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 10px; border-bottom: 2px solid #166534; border-radius: 0 0 50% 50% / 0 0 100% 100%; opacity: .45; }
+  .laygar i { flex: none; width: 7px; height: 11px; margin-top: 3px; border-radius: 50% 50% 45% 45%; background: var(--c); box-shadow: 0 0 8px 2px var(--c); animation: layTw 1.8s ease-in-out infinite alternate; animation-delay: var(--d); }
+  .laygar i:nth-child(even) { margin-top: 6px; }
+  @keyframes layTw { from { opacity: .35; } to { opacity: 1; } }
+  html.still .laygar i { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .laygar i { animation: none; } }
+  html.nyx[data-lay] #laycd { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+  #laystats button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 14px; padding: 12px 16px; text-align: left; cursor: pointer; font-family: inherit; box-shadow: var(--shadow); }
+  #laystats b { display: block; font-size: 24px; line-height: 1.15; } #laystats span { font-size: 13px; color: var(--muted); }
+  #laystats .y b { color: #0b7a55; } #laystats .n b { color: #c0362c; } #laystats .d b { color: #b45309; }
+  /* ---- A: «Байрам тонги» — one menu row under the top bar, no side columns, light page ---- */
+  html[data-lay=a] .side { display: none !important; }
+  html[data-lay=a] .laynav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; background: var(--card); border-bottom: 1px solid var(--line); padding: 7px 16px; position: relative; z-index: 3; }
+  html[data-lay=a] .hero { background: transparent; color: var(--text); padding-bottom: 84px; } html[data-lay=a] .hero::after { display: none; }
+  html[data-lay=a] .hero h1 { color: var(--h1, #1e1b4b); font-size: 34px; margin-top: 26px; }
+  html[data-lay=a] .hero .floaters { display: none; }
+  html.nyx[data-lay=a] .hero #laycd { background: var(--card); color: #b91c1c; border: 1px solid #fecaca; margin-top: 18px; }
+  html[data-lay=a] #laystats, html[data-lay=c] #laystats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; }
+  /* ---- B: «Қишки иш столи» — menu column on the left, status on the right ---- */
+  @media (min-width: 1000px) {
+    html[data-lay=b]:not(.mob) body { padding-left: 236px; }
+    html[data-lay=b]:not(.mob) #laysd { display: flex; flex-direction: column; gap: 2px; position: fixed; left: 0; top: 0; bottom: 0; width: 236px; z-index: 6; padding: 18px 12px; overflow-y: auto; scrollbar-width: thin;
+      background: linear-gradient(180deg, var(--h1, #1e1b4b), var(--b1, #312e81)); color: #e0e7ff; }
+    html[data-lay=b]:not(.mob) #laysd h6 { margin: 18px 10px 6px; font-size: 11px; letter-spacing: .1em; color: #a5b4fc; text-transform: uppercase; }
+    html[data-lay=b]:not(.mob) #laysd .laynav { display: flex; flex-direction: column; gap: 2px; }
+    html[data-lay=b]:not(.mob) #laysd .laynav button, html[data-lay=b]:not(.mob) #laysd a { color: #e0e7ff; justify-content: flex-start; width: 100%; font-size: 14px; padding: 9px 12px; border-radius: 10px; text-decoration: none; display: flex; gap: 8px; font-weight: 600; }
+    html[data-lay=b]:not(.mob) #laysd .laynav button:hover, html[data-lay=b]:not(.mob) #laysd a:hover { background: rgba(255,255,255,.1); }
+    html[data-lay=b]:not(.mob) #laysd .laynav button.on { background: rgba(255,255,255,.18); color: #fff; }
+    html[data-lay=b]:not(.mob) #laysd .lsl { display: flex; align-items: center; gap: 10px; padding: 4px 8px 6px; color: #fff; font-weight: 900; letter-spacing: .02em; line-height: 1; }
+    html[data-lay=b]:not(.mob) #laysd .lsl img { width: 40px; height: 40px; border-radius: 10px; } html[data-lay=b]:not(.mob) #laysd .lsl em { display: block; font-style: normal; color: #a5b4fc; font-size: 13px; }
+    html[data-lay=b]:not(.mob) #laysd .lpine { margin-top: auto; font-size: 90px; opacity: .22; line-height: 1; padding-top: 20px; }
+    html[data-lay=b]:not(.mob) .viewsw { left: 248px; }
+    html[data-lay=b]:not(.mob) .topbar .blogo, html[data-lay=b]:not(.mob) .side.l { display: none !important; }
+    html[data-lay=b]:not(.mob) .hero { padding: 14px 16px 84px; } html[data-lay=b]:not(.mob) .hero h1 { margin-top: 6px; font-size: 26px; }
+    html[data-lay=b]:not(.mob) .side.r .lnksc, html[data-lay=b]:not(.mob) .side.r .co { display: none; }
+  }
+  @media (min-width: 1000px) and (max-width: 1399px) { html[data-lay=b]:not(.mob) { --mw: min(1100px, calc(100vw - 280px)); } }
+  @media (min-width: 1400px) {
+    html[data-lay=b]:not(.mob) { --mw: min(1180px, calc(100vw - 236px - 380px)); }
+    html[data-lay=b]:not(.mob) .hero-in, html[data-lay=b]:not(.mob) main, html[data-lay=b]:not(.mob) .topbar-in { margin-left: 28px; margin-right: auto; }
+    html[data-lay=b]:not(.mob) .side.r { left: auto; right: 18px; width: 320px; top: var(--laytop, 96px); max-height: calc(100vh - var(--laytop, 96px) - 56px); }
+    html.nyx[data-lay=b]:not(.mob) .side.r #laycd { display: block; border-radius: 16px; padding: 14px 16px; background: linear-gradient(135deg, #7f1d1d, #b91c1c 60%, #dc2626); color: #fff; }
+  }
+  #laycd .cdn { display: flex; gap: 8px; margin-top: 8px; } #laycd .cdn div { flex: 1; background: rgba(255,255,255,.15); border-radius: 10px; text-align: center; padding: 6px 0; }
+  #laycd .cdn b { display: block; font-size: 22px; } #laycd .cdn span { font-size: 11px; opacity: .85; } #laycd small { letter-spacing: .08em; font-size: 11px; opacity: .9; text-transform: uppercase; }
+  #laycd:not(.big) .cdn, #laycd:not(.big) small { display: none; }
+  /* ---- C: «Янги йил кечаси» — night sky, sections as tiles ---- */
+  html[data-lay=c] body { background: radial-gradient(ellipse at 50% -10%, #1e3a8a 0, #0b1028 55%, #070a1a) fixed; }
+  html[data-lay=c] .bgfx, html[data-lay=c] .hero .floaters { display: none; }
+  html[data-lay=c] .topbar { border-bottom-color: #fbbf24; }
+  html[data-lay=c] .hero { background: transparent; } html[data-lay=c] .hero::after { display: none; }
+  html[data-lay=c] .hero h1 { font-size: 38px; background: linear-gradient(90deg, #fff, #c7d2fe); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  html.nyx[data-lay=c] .hero #laycd { color: #fde68a; border: 1px solid rgba(251,191,36,.45); background: rgba(255,255,255,.06); margin-top: 6px; }
+  html[data-lay=c] .search .go, html[data-lay=c] #btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1917; }
+  html[data-lay=c] .laynav { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 14px 0 0; }
+  html[data-lay=c] .laynav button { flex-direction: column; justify-content: center; gap: 6px; padding: 16px 8px; border-radius: 16px; background: rgba(24,33,62,.94); border: 1px solid rgba(255,255,255,.16); color: #f1f5f9; white-space: normal; text-align: center; font-size: 13.5px; }
+  html[data-lay=c] .laynav button:hover { background: rgba(255,255,255,.13); } html[data-lay=c] .laynav button.on { border-color: #fbbf24; box-shadow: 0 0 20px rgba(251,191,36,.28); background: #3a3320; color: #fff; }
+  html[data-lay=c] .laynav i { font-size: 28px; }
+  html[data-lay=c] #laystats button { background: rgba(24,33,62,.94); border-color: rgba(255,255,255,.16); color: #f1f5f9; box-shadow: none; } html[data-lay=c] #laystats span { color: #a5b4fc; }
+  html[data-lay=c] #laystats .y b { color: #4ade80; } html[data-lay=c] #laystats .n b { color: #fca5a5; } html[data-lay=c] #laystats .d b { color: #fcd34d; }
+  html[data-lay=c] .side { display: none !important; }
+  html[data-lay=c] .credit { background: rgba(15,23,42,.8); color: #cbd5e1; border-color: rgba(255,255,255,.15); }
+  html[data-lay=c] main > footer { color: #94a3b8; }
+  /* ---- Phone ---- */
+  html.mob[data-lay] .hero h1 { font-size: 22px; margin-top: 10px; }
+  html.mob[data-lay=a] .laynav, html.mob[data-lay=b] .laynav.ln-top { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding: 6px 10px; }
+  html.mob[data-lay=a] .laynav button { background: var(--soft); font-size: 13px; padding: 8px 12px; }
+  html.mob[data-lay=a] #laystats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } html.mob #laystats b { font-size: 20px; }
+  html.mob[data-lay=c] .laynav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } html.mob[data-lay=c] .laynav button { padding: 12px 4px; font-size: 12px; } html.mob[data-lay=c] .laynav i { font-size: 24px; }
+  html.mob[data-lay=c] #laystats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html.mob[data-lay=b] .laynav.ln-tab { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--card); border-top: 1px solid var(--line); padding: 4px 2px calc(6px + env(safe-area-inset-bottom)); overflow-x: auto; scrollbar-width: none; }
+  html.mob[data-lay=b] .laynav.ln-tab button { flex: 1 0 64px; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 10.5px; color: var(--muted); }
+  html.mob[data-lay=b] .laynav.ln-tab button.on { color: var(--b1); background: none; } html.mob[data-lay=b] .laynav.ln-tab i { font-size: 20px; }
+  html.mob[data-lay=b] body { padding-bottom: 64px; } html.mob[data-lay=b] .chatbtn, html.mob[data-lay=b] .viewsw, html.mob[data-lay=b] .instb { bottom: 78px !important; }
+  html.mob[data-lay=b] .laynav.ln-tab button[data-for="chatbtn"] { display: none; }
+  html.mob[data-lay=b] .hero { background: linear-gradient(90deg, var(--h1, #1e1b4b), var(--b1, #312e81)); }
+  html.mob.nyx[data-lay] .hero #laycd { margin-top: 8px; font-size: 12px; padding: 4px 12px; }
+  /* Layout picker inside the 🎨 menu and the admin panel */
+  .thpop .laypk { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; margin-top: 4px; } .thpop .laypk button { justify-content: center; }
+  .laygrp { display: flex; flex-wrap: wrap; gap: 6px; } .laygrp button.on { background: var(--b1); color: #fff; border-color: var(--b1); }
+  /* «Тезкор ўтиш»: Омбор + Маҳсулот ҳаракати, lower right side on wide screens, inline below the search otherwise */
+  #layq { display: none; } html[data-lay] #layq:not([hidden]) { display: block; margin-top: 14px; }
+  #layq .lq { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #layq .lq button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; border-radius: 14px; border: 1px solid var(--line); background: var(--soft); color: var(--text); font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; padding: 8px; position: relative; }
+  #layq .lq button[hidden] { display: none; } #layq .lq i { font-style: normal; font-size: 24px; } #layq .lq em { position: absolute; right: 10px; bottom: 8px; font-style: normal; opacity: .8; }
+  #layq .lq .g { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(16,185,129,.3); }
+  @media (min-width: 1400px) {
+    html[data-lay]:not(.mob) #layq:not([hidden]) { position: fixed; right: 18px; bottom: 84px; width: min(320px, calc(50vw - var(--mw) / 2 - 36px)); z-index: 5; margin: 0; }
+    html[data-lay=b]:not(.mob) #layq:not([hidden]) { width: 320px; } html[data-lay=b]:not(.mob) .side.r { max-height: calc(100vh - var(--laytop, 96px) - 270px); }
+  }
 </style>
 <script>/* Russian words after a number: 1 код, 2 кода, 5 кодов */ window.ruN = (n, one, few, many) => { const v = Math.abs(Math.round(+n || 0)) % 100, d = v % 10; return v > 10 && v < 20 ? many : d === 1 ? one : d >= 2 && d <= 4 ? few : many; };</script>
 </head>
@@ -1840,6 +1943,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
         <div class="arow" data-slot="testbtn"><span><b>Тест режими</b><small>Сайт тепасидаги сариқ «тест режими» ёзуви.</small></span></div>
         <div class="arow" data-slot="stillbtn"><span><b>Ҳаракатли эффектлар</b><small>Безакли анимацияларни тўхтатиш ёки қайта юргизиш. Мавзуга тегмайди.</small></span></div>
         <div class="arow" data-slot="snowbtn"><span><b>Қор ёғиши</b><small>Қиш мавсуми учун сайт устида ёғаётган қор. Ҳамма учун ёқилади ёки ўчирилади.</small></span></div>
+        <div class="arow"><span><b>Сайт кўриниши</b><small>Ҳамма учун жойлашув: эски, A, B ёки C. Ҳар ким 🎨 тугмада ўзиникини танлай олади.</small></span><div class="laygrp" id="laysite"></div></div>
         <div class="arow" data-slot="thbtn"><span><b>Чат фони</b><small>Чат ойнасининг ранги ҳамма учун.</small></span></div>
         <div class="arow" data-slot="histbtn"><span><b>Чат тарихи</b><small>Бутун ёзишмаларни (ўчирилган ва таҳрирланганлари билан) .txt файлга юклаб олиш.</small></span></div>
         <div class="arow" data-slot="clearall"><span><b>Чатни тозалаш</b><small>Барча хабарларни ўчиради. Нусхаси тарихда қолади.</small></span></div>
@@ -1904,7 +2008,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v21.12-1900</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v21.12-2030</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -2046,6 +2150,13 @@ const UI = (() => { try { return ['uz', 'ru', 'en'].includes(localStorage.getIte
 const LI = UI === 'ru' ? 0 : 1;
 // Whole texts and phrases: Uzbek → [Russian, English].
 const I18N = {
+  // Site layouts A/B/C (21.12)
+  'Серия текшируви': ['Проверка серии', 'Series check'], 'Чат': ['Чат', 'Chat'], 'Админ': ['Админ', 'Admin'], 'Хатлов': ['Инвентаризация', 'Inventory'],
+  'Маҳсулот ҳаракати': ['Движение товара', 'Product movement'], 'Бўлимлар': ['Разделы', 'Sections'], 'Ҳаволалар': ['Ссылки', 'Links'], 'Сайт кўриниши': ['Вид сайта', 'Site layout'],
+  'Эски': ['Прежний', 'Classic'], 'Эски кўриниш': ['Прежний вид', 'Classic layout'], 'Админ танлагани': ['Как выбрал админ', 'Admin’s choice'],
+  'A · Байрам тонги': ['A · Праздничное утро', 'A · Holiday morning'], 'B · Қишки иш столи': ['B · Зимний рабочий стол', 'B · Winter desk'], 'B · Иш столи': ['B · Рабочий стол', 'B · Desk'],
+  'C · Янги йил кечаси': ['C · Новогодняя ночь', 'C · New Year’s Eve'],
+  'Ҳамма учун жойлашув: эски, A, B ёки C. Ҳар ким 🎨 тугмада ўзиникини танлай олади.': ['Вид сайта для всех: прежний, A, B или C. Каждый может выбрать свой кнопкой 🎨.', 'Layout for everyone: classic, A, B or C. Anyone can pick their own with 🎨.'],
   'Телефон': ['Телефон', 'Phone'],
   'Код юбориш': ['Отправить код', 'Send code'],
   'Telegram’га келган 6 хонали код': ['6-значный код из Telegram', '6-digit code from Telegram'],
@@ -2543,12 +2654,14 @@ if (UI !== 'uz') {
   const cur = () => document.documentElement.dataset.theme || 'std';
   const drawThemes = () => {
     pop.innerHTML = '<h6>Сайт мавзуси</h6>' + THEMES.map(([k, n, a, b, f]) =>
-      `<button type="button" data-t="${k}"${k === cur() ? ' class="on"' : ''}><i style="background:linear-gradient(135deg, ${a} 50%, ${b} 50%)"></i><span style="font-family:${f}, sans-serif">${n}</span><em style="font-family:${f}, serif">Аа</em></button>`).join('');
+      `<button type="button" data-t="${k}"${k === cur() ? ' class="on"' : ''}><i style="background:linear-gradient(135deg, ${a} 50%, ${b} 50%)"></i><span style="font-family:${f}, sans-serif">${n}</span><em style="font-family:${f}, serif">Аа</em></button>`).join('')
+      + `<h6>${window.LAYH || 'Сайт кўриниши'}</h6><div class="laypk">` + (window.LAYS || []).map(([k, n]) => `<button type="button" data-lay="${k}"${k === (localStorage.getItem('bayan-lay') || 'site') ? ' class="on"' : ''}><span>${n}</span></button>`).join('') + '</div>';
     i18nApply(pop);
   };
   tbtn.addEventListener('click', e => { e.stopPropagation(); drawThemes(); pop.hidden = !pop.hidden; });
   pop.addEventListener('click', e => {
     e.stopPropagation();
+    const lb = e.target.closest('[data-lay]'); if (lb) { window.setLay?.(lb.dataset.lay); return; }
     const b = e.target.closest('[data-t]'); if (!b) return;
     if (b.dataset.t === 'std') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = b.dataset.t;
     try { localStorage.setItem('bayan-theme', JSON.stringify(b.dataset.t)); } catch {}
@@ -4304,19 +4417,21 @@ document.querySelectorAll('.tglnk').forEach(a => {
       r: Math.random() * 6.3, rv: (Math.random() - .5) * 1.4, o: .75 + Math.random() * .25 }; };
   const snowSize = () => { const dpr = Math.min(devicePixelRatio || 1, 2); snowW = innerWidth; snowH = innerHeight; snowC.width = snowW * dpr; snowC.height = snowH * dpr; snowX.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = Math.round(Math.min(70, Math.max(20, snowW * snowH / 19000))); while (flakes.length < n) flakes.push(flake(false)); flakes.length = n; };
-  const snowStep = t => { snowRaf = 0; if (!snow) return; const dt = Math.min(.05, (t - (snowT || t)) / 1000); snowT = t;
+  const snowLay = document.documentElement.dataset.lay === 'c';   // layout C always snows
+  const snowStep = t => { snowRaf = 0; if (!snow && !snowLay) return; const dt = Math.min(.05, (t - (snowT || t)) / 1000); snowT = t;
     const frozen = document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dpr = snowC.width / (snowW || 1); snowX.setTransform(dpr, 0, 0, dpr, 0, 0); snowX.clearRect(0, 0, snowW, snowH);
     for (const f of flakes) { if (!frozen) { f.y += f.v * dt; f.a += f.w * dt; f.r += f.rv * dt; if (f.y > snowH + 30) Object.assign(f, flake(true)); }
       const sp = SPR[f.s][f.k], h = sp.width / 4, c = Math.cos(f.r) / 2, n = Math.sin(f.r) / 2;
       snowX.setTransform(dpr * c, dpr * n, -dpr * n, dpr * c, dpr * (f.x + Math.sin(f.a) * f.sw), dpr * f.y); snowX.globalAlpha = f.o; snowX.drawImage(sp, -h * 2, -h * 2); }
     snowX.globalAlpha = 1; snowX.setTransform(dpr, 0, 0, dpr, 0, 0); if (!frozen && !document.hidden) snowRaf = requestAnimationFrame(snowStep); else snowT = 0; };
-  const snowGo = () => { if (snow && !snowRaf) snowRaf = requestAnimationFrame(snowStep); };
+  const snowGo = () => { if ((snow || snowLay) && !snowRaf) snowRaf = requestAnimationFrame(snowStep); };
   const showSnow = () => { document.documentElement.classList.toggle('snow', snow); try { localStorage.setItem('bayan-snow', snow ? '1' : ''); } catch {}
     snowB.textContent = snow ? '❄ Қор: ёқиқ' : '❄ Қор: ўчиқ'; snowB.classList.toggle('on', snow); i18nApply(snowB.parentNode);
-    if (snow) { snowSize(); snowGo(); } else { cancelAnimationFrame(snowRaf); snowRaf = 0; flakes = []; snowX.clearRect(0, 0, snowW, snowH); } };
+    document.documentElement.classList.toggle('snow', snow || snowLay);
+    if (snow || snowLay) { snowSize(); snowGo(); } else { cancelAnimationFrame(snowRaf); snowRaf = 0; flakes = []; snowX.clearRect(0, 0, snowW, snowH); } };
   showSnow();
-  addEventListener('resize', () => { if (snow) { snowSize(); snowGo(); } });
+  addEventListener('resize', () => { if (snow || snowLay) { snowSize(); snowGo(); } });
   document.addEventListener('visibilitychange', snowGo);
   new MutationObserver(snowGo).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   const readSnow = () => fetch(`${CHAT_DB}/settings/snow.json`).then(r => r.ok ? r.json() : undefined).then(v => { if (v !== undefined && !!v !== snow) { snow = !!v; showSnow(); } }).catch(() => {});
@@ -4331,6 +4446,7 @@ document.querySelectorAll('.tglnk').forEach(a => {
     if (!r.ok) throw new Error(r.status);
     return r.json().catch(() => null);
   };
+  window.bayanAdminReq = adminReq;
   // Before the admin deletes messages they are copied to /deleted (readable by the admin only), so the history file keeps them.
   const archive = async ms => {
     if (!ms.length) return;
@@ -9029,5 +9145,115 @@ document.addEventListener('click', e => {
   });
 })();
 </script>
+<script>{
+  // Site layouts A/B/C (Alex, 21.12.2026). The admin picks one for everyone (settings/layout, cached in bayan-lay-site); each person can
+  // override it in the 🎨 menu (bayan-lay: '' or 'site' = follow the admin, 'old' = classic page, 'a'/'b'/'c'). Choosing reloads the page.
+  const H = document.documentElement, lay = H.dataset.lay || '';
+  const L = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz;
+  window.LAYS = [['site', L('Админ танлагани', 'Как выбрал админ', 'Admin’s choice')], ['old', L('Эски кўриниш', 'Прежний вид', 'Classic layout')], ['a', L('A · Байрам тонги', 'A · Праздничное утро', 'A · Holiday morning')],
+    ['b', L('B · Қишки иш столи', 'B · Зимний рабочий стол', 'B · Winter desk')], ['c', L('C · Янги йил кечаси', 'C · Новогодняя ночь', 'C · New Year’s Eve')]];
+  window.LAYH = L('Сайт кўриниши', 'Вид сайта', 'Site layout');
+  window.setLay = v => { try { localStorage.setItem('bayan-lay', v === 'site' ? '' : v); } catch {} location.reload(); };
+  // The admin's choice: read with the signed-in user's token; a change shows from the next page load (or right away for the admin who made it).
+  (async () => { try { const t = await window.userToken?.(); const r = await fetch(`${CHAT_DB}/settings/layout.json${t ? '?auth=' + t : ''}`); if (!r.ok) return;
+    const v = await r.json(), s = /^[abc]$/.test(v) ? v : ''; if (s !== (localStorage.getItem('bayan-lay-site') || '')) localStorage.setItem('bayan-lay-site', s); } catch {} })();
+  // Admin panel row: the same four buttons, written to settings/layout for everyone.
+  {
+    const box = document.getElementById('laysite');
+    if (box) {
+      const cur = () => localStorage.getItem('bayan-lay-site') || '';
+      const draw = () => { box.innerHTML = [['', 'Эски'], ['a', 'A · Байрам тонги'], ['b', 'B · Иш столи'], ['c', 'C · Янги йил кечаси']].map(([k, n]) => `<button type="button" class="copy${k === cur() ? ' on' : ''}" data-v="${k}">${n}</button>`).join(''); i18nApply(box); };
+      draw();
+      box.addEventListener('click', async e => { const b = e.target.closest('[data-v]'); if (!b) return;
+        try { await window.bayanAdminReq('settings/layout', b.dataset.v ? 'PUT' : 'DELETE', b.dataset.v || undefined); localStorage.setItem('bayan-lay-site', b.dataset.v); location.reload(); }
+        catch { alert('Сақлаб бўлмади. Админ сифатида қайта киринг.'); } });
+    }
+  }
+  if (lay) {
+    // One menu for every section; each item clicks the page's own button, so permissions and panels work as before.
+    const ITEMS = [['q', '🔍', 'Излаш', 'Излаш'], ['invbtn', '📦', 'Инвентаризация', 'Хатлов'], ['chkbtn', '✅', 'Серия текшируви', 'Серия'], ['chatbtn', '💬', 'Чат', 'Чат'], ['invadmbtn', '🛠', 'Админ', 'Админ']];
+    const PANEL = { invbtn: 'inv', chkbtn: 'chk', whbtn: 'wh', invadmbtn: 'invadm' };
+    const mob = H.classList.contains('mob');
+    const mk = cls => { const n = document.createElement('nav'); n.className = 'laynav ' + cls; n.setAttribute('aria-label', 'Бўлимлар');
+      n.innerHTML = ITEMS.map(([id, ic, t, sh]) => `<button type="button" data-for="${id}"><i>${ic}</i><span class="lf">${t}</span><span class="ls">${sh}</span></button>`).join(''); return n; };
+    const navs = [];
+    const topbar = document.querySelector('.topbar'), search = document.querySelector('main > .search'), hero = document.querySelector('.hero-in');
+    if (lay === 'a') { const n = mk('ln-top'); navs.push(n); if (mob) search.after(n); else topbar.after(n); }
+    if (lay === 'c') { const n = mk('ln-tile'); navs.push(n); search.after(n); }
+    if (lay === 'b') {
+      if (mob) { const n = mk('ln-tab'); navs.push(n); document.body.append(n); }
+      else {
+        const sd = document.createElement('aside'); sd.id = 'laysd';
+        const logo = document.querySelector('link[rel="apple-touch-icon"]')?.href || 'icon-192.png';
+        sd.innerHTML = `<div class="lsl"><img src="${logo}" alt=""><span>BAYAN<em>MEDICAL</em></span></div><h6>Бўлимлар</h6>`;
+        const n = mk('ln-vert'); navs.push(n); sd.append(n);
+        const lk = document.querySelector('.side.r .lnks'); if (lk) { lk.closest('.sc')?.classList.add('lnksc'); const h = document.createElement('h6'); h.textContent = 'Ҳаволалар'; sd.append(h);
+          lk.querySelectorAll('.lnk').forEach(a => { const c = document.createElement('a'); c.href = a.href; c.target = '_blank'; c.rel = 'noopener'; c.textContent = '↗ ' + a.querySelector('b').textContent.replace(/^📲\s*/, ''); if (a.classList.contains('tglnk')) c.addEventListener('click', ev => { ev.preventDefault(); a.click(); }); sd.append(c); }); }
+        sd.insertAdjacentHTML('beforeend', '<div class="lpine" aria-hidden="true">🌲</div>');
+        document.body.prepend(sd);
+        // Right column: catalog status goes above recent searches.
+        const st = document.querySelector('.side.l .sc'), sr = document.querySelector('.side.r'); if (st && sr) sr.prepend(st);
+      }
+    }
+    // Омбор and Маҳсулот ҳаракати stay out of the menu (Alex, 21.12): a «Тезкор ўтиш» card at the lower right side, inline on small screens and phones.
+    const lq = document.createElement('div'); lq.id = 'layq'; lq.className = 'sc';
+    lq.innerHTML = '<div class="sh">Тезкор ўтиш</div><div class="lq"><button type="button" class="w" data-for="whbtn"><i>🏬</i><span>Омбор</span></button><button type="button" class="g" data-for="aslbtn"><i>📦</i><span>Маҳсулот ҳаракати</span><em>→</em></button></div>';
+    lq.querySelector('.lq').addEventListener('click', e => { const b = e.target.closest('[data-for]'); if (b) document.getElementById(b.dataset.for)?.click(); });
+    navs.push(lq.querySelector('.lq'));
+    const src = id => document.getElementById(id);
+    const sync = () => {
+      const open = Object.entries(PANEL).find(([, p]) => { const e = src(p); return e && !e.hidden; });
+      for (const n of navs) for (const b of n.children) { const id = b.dataset.for, s = src(id);
+        b.hidden = id !== 'q' && id !== 'chatbtn' && (!s || s.hidden);
+        b.classList.toggle('on', open ? open[0] === id : id === 'q'); }
+      lq.hidden = ![...lq.querySelectorAll('[data-for]')].some(b => !b.hidden);
+    };
+    for (const n of navs) n.addEventListener('click', e => { const b = e.target.closest('[data-for]'); if (!b) return; const id = b.dataset.for;
+      if (id === 'q') { for (const [k, p] of Object.entries(PANEL)) { const e2 = src(p); if (e2 && !e2.hidden) src(k)?.click(); }
+        scrollTo({ top: 0, behavior: 'smooth' }); document.querySelector('main')?.scrollTo?.({ top: 0, behavior: 'smooth' }); src('q').focus(); setTimeout(sync, 50); return; }
+      src(id)?.click(); setTimeout(sync, 50); });
+    const mo = new MutationObserver(() => sync());
+    for (const id of [...ITEMS.map(i => i[0]), 'whbtn', 'aslbtn', ...Object.values(PANEL)]) { const e = src(id); if (e) mo.observe(e, { attributes: true, attributeFilter: ['hidden'] }); }
+    sync(); i18nApply && navs.forEach(n => i18nApply(n.parentNode));
+    // Garland under the top bar (December to mid-January).
+    const g = document.createElement('div'); g.className = 'laygar'; g.setAttribute('aria-hidden', 'true');
+    const C = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#e879f9'];
+    const bulbs = () => { const k = Math.max(16, Math.round(innerWidth / 26)); g.innerHTML = Array.from({ length: k }, (_, i) => `<i style="--c:${C[i % 5]};--d:${-(i % 7) * .37}s"></i>`).join(''); };
+    bulbs(); addEventListener('resize', bulbs);
+    (lay === 'a' && !mob ? navs[0] : topbar).append(g);
+    if (getComputedStyle(g.parentNode).position === 'static') g.parentNode.style.position = 'relative';
+    // Countdown to the New Year (Tashkent time); from 1 to 14 January a greeting instead.
+    const cd = document.createElement('div'); cd.id = 'laycd';
+    if (lay === 'b' && !mob) { cd.className = 'big'; document.querySelector('.side.r')?.prepend(cd); }
+    else hero.querySelector('h1').after(cd);
+    const tick = () => {
+      const now = new Date(Date.now() + 5 * 3600e3), y = now.getUTCFullYear(), m = now.getUTCMonth();
+      if (m === 0) { cd.innerHTML = '🎉 ' + L(`${y} йил муборак!`, `С Новым ${y} годом!`, `Happy New Year ${y}!`); return; }
+      const ms = Date.UTC(y + 1, 0, 1) - now.getTime(), d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, mi = Math.floor(ms / 6e4) % 60;
+      const two = v => String(v).padStart(2, '0');
+      cd.innerHTML = cd.classList.contains('big')
+        ? `<small>🎄 ${L('Янги йилгача', 'До Нового года', 'Until the New Year')}</small><div class="cdn"><div><b>${d}</b><span>${L('кун', 'дн.', 'days')}</span></div><div><b>${two(h)}</b><span>${L('соат', 'час.', 'hours')}</span></div><div><b>${two(mi)}</b><span>${L('дақиқа', 'мин.', 'min')}</span></div></div>`
+        : '🎄 ' + (lay === 'c' ? '★ ' + (y + 1) + ' ★ · ' : '') + L(`Янги йилгача ${d} кун қолди`, `До Нового года ${d} дн.`, `${d} days to the New Year`);
+    };
+    tick(); setInterval(tick, 30000);
+    // Wide screens: «Тезкор ўтиш» is fixed at the lower right, so it lives outside the scrolling column; the right column starts under the top bar.
+    let lqAfter = null;
+    const place = () => { const wide = !mob && innerWidth >= 1400;
+      if (wide && lq.parentNode !== document.body) { lqAfter = lq.previousElementSibling; document.body.append(lq); }
+      else if (!wide && lq.parentNode === document.body && lqAfter) lqAfter.after(lq);
+      H.style.setProperty('--laytop', Math.round(topbar.getBoundingClientRect().bottom + 10) + 'px'); };
+    setTimeout(place); addEventListener('resize', place);
+    // A and C: the catalog numbers as four big tiles under the search; a click filters the product list as before.
+    if (lay === 'b') search.after(lq);
+    if (lay !== 'b') {
+      const ls = document.createElement('div'); ls.id = 'laystats'; (lay === 'c' || mob ? navs[0] : search).after(ls); ls.after(lq);
+      const draw = () => { const c = window.catStats; if (!c) return;
+        const t = [['', '', c.total, L('жами маҳсулот', 'всего товаров', 'products')], ['yes', 'y', c.yes, L('МХИК бор', 'ИКПУ есть', 'PSCIC found')], ['no', 'n', c.no, L('МХИК йўқ', 'ИКПУ нет', 'no PSCIC')], ['diff', 'd', c.main + c.diff, L('фарқ бор', 'есть расхождения', 'differences')]];
+        ls.innerHTML = t.map(([f, k, n, s]) => `<button type="button" class="${k}" data-f="${f}"><b>${n}</b><span>${s}</span></button>`).join(''); };
+      draw(); new MutationObserver(draw).observe(document.getElementById('stats'), { childList: true });
+      ls.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) document.querySelector(`#stats [data-f="${b.dataset.f}"]`)?.click(); });
+    }
+  }
+}</script>
 </body>
 </html>
