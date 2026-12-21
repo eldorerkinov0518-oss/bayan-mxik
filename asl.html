@@ -338,6 +338,8 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   .kp.flow { flex-wrap: nowrap !important; page-break-inside: avoid; } .dnc { border: 1px solid #6b7280 !important; } .dnc svg { width: 80px !important; height: 80px !important; }
 }
   .snone { margin-top: 8px; color: var(--ink, #1f2937); line-height: 1.5; max-width: 900px; } .snone > div { margin-top: 6px; } .snone a { font-weight: 700; }
+  .cwarn { margin: 6px 0 0; padding: 7px 10px; border-radius: 8px; background: #fff4e0; border: 1px solid #efb45f; color: #6b4300; font-size: 13px; line-height: 1.45; }
+  .cwarn code { word-break: break-all; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -920,7 +922,12 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   $('cClear').textContent = L('🧹 Тозалаш', '🧹 Очистить', '🧹 Clear');
   const cName = c => pickL(c.name) || nameOf(data.products.find(p => p.gtin === c.gtin) || {}) || '';
   const cAlt = c => { const q = data.products.find(p => p.gtin === c.gtin) || {}, o = c.name && typeof c.name === 'object' ? c.name : {}; return other(cName(c), UI === 'uz' ? o.ru || q.ru : o.uz || q.uz); };
-  const cCard = (c, i) => {
+  // Alex 21.12: a code typed with Cyrillic letters is still found here (the server reads the keys back), but an invoice
+  // carrying it is refused by Asl Belgisi and the pack stays the company's. Say so before the code goes into an invoice.
+  const typedWarn = c => { const q = String(c.q || ''); if (!q || !/[^\x20-\x7e\x1d]/.test(q)) return '';
+    return `<p class="cwarn">⚠ ${L('Бу код кирилл (рус ёки ўзбек) ҳарфлари билан ёзилган:', 'Этот код набран кириллицей (русская или узбекская раскладка):', 'This code was typed with Cyrillic letters:')} <code>${esc(q)}</code>. ${L('Фактурада Asl Belgisi бундай кодни қабул қилмайди ва қадоқ харидорга ўтмайди. Фактурага тўғри кодни ёзинг:', 'В счёте-фактуре Asl Belgisi такой код не примет, и упаковка не перейдёт покупателю. В счёт-фактуру впишите верный код:', 'In an invoice Asl Belgisi refuses such a code and the pack does not pass to the buyer. Put the right code in the invoice:')} <code>${esc(c.code || '')}</code></p>`; };
+  const cCard = (c, i) => { const h = cCard0(c, i), w = typedWarn(c); return w ? h.replace('</div>', '</div>' + w) : h; };
+  const cCard0 = (c, i) => {
     if (c.forbidden) return `<div class="cc or"><div class="ch"><span class="b or big">${L('Бошқа корхонанинг коди', 'Код другой организации', 'Another company’s code')}</span>${cpv(c.code)}<span class="sp"></span><button type="button" class="btn s" data-x="${i}">✕</button></div>
       <p class="mut" style="margin:6px 0 0">${L('Бу код Asl Belgisi’да бор, лекин корхонамизга тегишли эмас, шунинг учун маълумоти кўрсатилмайди.', 'Этот код есть в Asl Belgisi, но не принадлежит нашей организации, поэтому сведения о нём не показываются.', 'This code exists in Asl Belgisi but is not our company’s, so its details are not shown.')}</p></div>`;
     if (!c.found) return `<div class="cc rd"><div class="ch"><span class="b rd big">${L('Asl Belgisi’да топилмади', 'Не найден в Asl Belgisi', 'Not found in Asl Belgisi')}</span>${cpv(c.code)}<span class="sp"></span><button type="button" class="btn s" data-x="${i}">✕</button></div>
