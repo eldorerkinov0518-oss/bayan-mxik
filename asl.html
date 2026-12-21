@@ -20,6 +20,7 @@ header button.on { background: #fff; color: var(--b1); }
 nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
 nav button, nav a.tl, .chip { text-decoration: none; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 7px 14px; font: 600 13px var(--font); cursor: pointer; }
 nav button.on, .chip.on { background: var(--b1); border-color: var(--b1); color: #fff; }
+.chip.cyr:not(.on) { border-color: #fca5a5; color: #b91c1c; }
 main { padding: 16px 20px 40px; max-width: none; margin: 0 auto; }   /* Alex 18.12: full screen width, grows and shrinks with the monitor */
 h2 { font-size: 17px; margin: 0 0 2px; }
 .mut { color: var(--muted); font-size: 12.5px; }
@@ -1027,6 +1028,11 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const isBad = d => d.status === 'ERROR' || d.status === 'PARTIALLY_PROCESSED' || d.warn;
   const isFail = d => d.status === 'ERROR' || d.status === 'PARTIALLY_PROCESSED';   // a warning alone is not a failure
   const pbOpen = d => isFail(d) && !d.pb?.redo;
+  // Alex 21.12 «ҳаммасини тўғирла»: invoices whose codes a scanner typed in the Russian layout (Asl Belgisi refused them, so the
+  // codes did not move to the buyer). The keys map back to the US layout; the list goes to Excel for the corrections in Didox.
+  const RU_KEYS = 'йцукенгшщзхъфывапролджэячсмитьбюё', US_KEYS = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
+  const unLayout = t => /[а-яё]/i.test(t || '') ? String(t).replace(/[а-яё]/gi, c => { const i = RU_KEYS.indexOf(c.toLowerCase()); if (i < 0) return c; const u = US_KEYS[i]; return c === c.toLowerCase() ? u : u.toUpperCase(); }) : t;
+  const isCyr = d => (d.pb?.kinds || []).some(k => k[1] === 'invalid-code-character');
   const pbB = d => !isFail(d) ? '' : d.pb?.redo ? ` <span class="b gr" title="${esc(L(`Кейин шу иш қайта юборилган ва бажарилган: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Позже эта работа отправлена заново и обработана: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Sent again later and done: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`))}">${L('↻ қайта бажарилган', '↻ исправлен позже', '↻ redone later')}</span>`
     : ` <span class="b rd" title="${esc((d.pb?.kinds || []).map(([st, r, n]) => resTxt(st, r) + ' — ' + n).join('\n') || (d.pb?.why || []).join('\n') || L('Сабаби кейинги янгиланишда ўқилади', 'Причина будет прочитана при следующем обновлении', 'The reason is read on the next update'))}">${L('ҳал қилинмаган', 'не исправлен', 'not fixed')}</span>`;
   const pOf = g => data.products.find(p => g13(p.gtin) === g13(g));
@@ -1047,7 +1053,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     ['u', L('Қўллаш ҳисоботлари', 'Отчёты о нанесении', 'Utilisation reports'), d => dKind(d) === 'u'], ['a', L('Агрегация', 'Агрегация', 'Aggregation'), d => dKind(d) === 'a'],
     ['o', L('Кодлар буюртмаси', 'Заказы кодов', 'Code orders'), d => dKind(d) === 'o'], ['x', L('Бошқа', 'Прочие', 'Other'), d => dKind(d) === 'x'],
     ['sig', L('✔ Имзоланган', '✔ Подписанные', '✔ Signed'), d => accK(d) === 'yes'], ['uns', L('⏳ Имзоланмаган', '⏳ Не подписанные', '⏳ Not signed'), d => accK(d) === 'no'],
-    ['err', L('⚠ Хатолик билан', '⚠ С ошибкой', '⚠ With an error'), isBad], ['erro', L('⛔ Ҳал қилинмаган хатолар', '⛔ Неисправленные ошибки', '⛔ Errors not fixed'), pbOpen]];
+    ['err', L('⚠ Хатолик билан', '⚠ С ошибкой', '⚠ With an error'), isBad], ['erro', L('⛔ Ҳал қилинмаган хатолар', '⛔ Неисправленные ошибки', '⛔ Errors not fixed'), pbOpen], ['cyr', L('⌨ Рус ҳарфли кодлар', '⌨ Коды с русскими буквами', '⌨ Codes with Cyrillic letters'), isCyr]];
   // Direction of a document in the same received / sent-out terms as the batch and warehouse reports (Alex, 2026-12-17).
   const dDir = d => { const k = dKind(d), s = d.s || {}; if (k === 'u') return 'in'; if (k === 'i') return +s.total < 0 || !ours(s) ? 'in' : 'out'; return ['WITHDRAWAL', 'WRITE_OFF_NOTICE', 'SALES_RECEIPT'].includes(d.type) ? 'out' : ''; };
   const DIR = { in: L('⬇ Кирим', '⬇ Приход', '⬇ In'), out: L('⬆ Чиқим', '⬆ Расход', '⬆ Out'), '': '—' };
@@ -1074,7 +1080,8 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     $('dKp').innerHTML = [['i', '', L('Ҳисоб-фактуралар', 'Счета-фактуры', 'Invoices')], ['u', '', L('Қўллаш ҳисоботлари', 'Отчёты о нанесении', 'Utilisation reports')], ['a', '', L('Агрегация ҳужжатлари', 'Документы агрегации', 'Aggregation documents')],
       ['o', '', L('Кодлар буюртмалари', 'Заказы кодов', 'Code orders')], ['uns', n('uns') ? 'warn' : '', L('Харидор имзоламаган фактуралар', 'Счета-фактуры без подписи покупателя', 'Invoices the buyer has not signed')], ['erro', n('erro') ? 'bad' : '', L(`Ҳал қилинмаган хатолар (жами хатолик билан: ${n('err')})`, `Неисправленные ошибки (всего с ошибкой: ${n('err')})`, `Errors not fixed (with an error in all: ${n('err')})`)]]
       .map(([k, c, t]) => `<button type="button" class="k ${c}${k === dFilter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === dFilter}"><b>${n(k)}</b><span>${t}</span></button>`).join('');
-    $('dChips').innerHTML = DF.map(([k, t]) => `<button type="button" class="chip${k === dFilter ? ' on' : ''}" data-f="${k}">${t}</button>`).join('');
+    $('dChips').innerHTML = DF.filter(([k]) => k !== 'cyr' || n('cyr')).map(([k, t]) => `<button type="button" class="chip${k === dFilter ? ' on' : ''}${k === 'cyr' ? ' cyr' : ''}" data-f="${k}">${t}${k === 'cyr' ? ` <b>${n('cyr')}</b>` : ''}</button>`).join('')
+      + (dFilter === 'cyr' ? `<button type="button" class="chip on" data-cyrx>⬇ ${esc(L('Тузатиш учун Excel (хато ва тўғри код)', 'Excel для исправления (код с ошибкой и верный)', 'Excel for the fix (wrong and right code)'))}</button>` : '');
     $('dTh').innerHTML = '<tr>' + DCOLS.map(([k, t]) => `<th data-k="${k}"${k === 'n' || k === 'total' ? ' class="r"' : ''}>${esc(t)}${dSort[0] === k ? (dSort[1] > 0 ? ' ▲' : ' ▼') : ''}${fxTh('d', k)}</th>`).join('') + '</tr>';
     fxClr('d', $('dChips'));
     const R = dRows();
@@ -1154,12 +1161,12 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const pbShow = async (id, d) => { const box = $('pbBox'); if (!box) return;
     let p = null; try { p = await api(`problems/${encodeURIComponent(id)}.json`); } catch {}
     if (!$('pbBox')) return;
-    const kinds = p?.kinds || d.pb?.kinds || [], bad = p?.codes || [];
+    const kinds = p?.kinds || d.pb?.kinds || [], bad = (p?.codes || []).slice().sort((x, y) => (y.result === 'invalid-code-character') - (x.result === 'invalid-code-character'));
     const why = kinds.length ? kinds.sort((a, b) => b[2] - a[2]).map(([st, r, n]) => `${resTxt(st, r)} — ${L(`${num(n)} та код`, `кодов: ${num(n)}`, `${num(n)} codes`)}${r && RES[r] ? ` (${r})` : ''}`) : niceWhy(p?.why || d.pb?.why || []);
     box.innerHTML = `<h3>${L('⚠ Нега шундай бўлган', '⚠ Почему так', '⚠ Why')}</h3><div class="pbx">`
       + `<p>${esc(DSW[d.status] || L('Ҳужжат огоҳлантириш билан бажарилган.', 'Документ обработан с предупреждением.', 'Done with a warning.'))}</p>`
       + (why.length ? `<ul>${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : `<p class="mut">${p ? L('Asl Belgisi сабабини ёзмаган.', 'Asl Belgisi не указал причину.', 'Asl Belgisi gave no reason.') : L('Сабаби ҳали ўқилмаган: сервер кейинги янгиланишда ўқийди.', 'Причина ещё не прочитана: сервер прочитает при следующем обновлении.', 'Not read yet: the server reads it on the next update.')}</p>`)
-      + (bad.length ? `<p><b>${L('Муаммоли кодлар', 'Коды с замечаниями', 'Codes with a remark')}: ${num(p?.nCodes || bad.length)}${(p?.nCodes || 0) > 50 ? L(' (биринчи 50 таси)', ' (первые 50)', ' (the first 50)') : ''}</b></p><div class="tw"><table class="st"><tbody>${bad.slice(0, 50).map(c => `<tr><td>${codeLink(c.code)}</td><td>${esc(c.result || c.state ? resTxt(c.state, c.result) : (c.why || []).join('; '))}</td></tr>`).join('')}</tbody></table></div>` : '')
+      + (bad.length ? `<p><b>${L('Муаммоли кодлар', 'Коды с замечаниями', 'Codes with a remark')}: ${num(p?.nCodes || bad.length)}${(p?.nCodes || 0) > 50 ? L(' (биринчи 50 таси)', ' (первые 50)', ' (the first 50)') : ''}</b></p><div class="tw"><table class="st"><tbody>${bad.slice(0, 50).map(c => `<tr><td>${codeLink(c.code)}${c.result === 'invalid-code-character' && unLayout(c.code) !== c.code ? `<br><small>${esc(L('тўғриси', 'верный', 'right'))}:</small> ${codeLink(unLayout(c.code))}` : ''}</td><td>${esc(c.result || c.state ? resTxt(c.state, c.result) : (c.why || []).join('; '))}</td></tr>`).join('')}</tbody></table></div>` : '')
       + (d.pb?.redo ? `<p class="ok">✔ ${L('Кейин шу иш қайта юборилган ва бажарилган', 'Позже эта работа отправлена заново и обработана', 'Sent again later and done')}: <a href="#" data-d="${esc(d.pb.redo)}">${esc(d.pb.redoNo || L('ҳужжат', 'документ', 'document'))}</a> · ${esc(dmyhm(d.pb.redoDate))}</p>`
         : `<p class="no">⛔ ${L('Кейин шу иш қайта бажарилгани топилмади: ҳужжатни Asl Belgisi кабинетида тузатиб, қайта юбориш керак.', 'Повторной успешной отправки не найдено: документ нужно исправить в кабинете Asl Belgisi и отправить заново.', 'No later successful resend found: fix the document in the Asl Belgisi cabinet and send it again.')}</p>`) + '</div>'; };
 
@@ -1442,6 +1449,24 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   $('dq').addEventListener('input', dDraw);
   const dPick = e => { const b = e.target.closest('[data-f]'); if (b) { dFilter = b.dataset.f; dDraw(); } };
   $('dKp').addEventListener('click', dPick); $('dChips').addEventListener('click', dPick);
+  $('dChips').addEventListener('click', async e => { const b = e.target.closest('[data-cyrx]'); if (!b || b.disabled) return; e.stopPropagation();
+    if (!await xlsx()) return; b.disabled = true; const t0 = b.textContent; b.textContent = '⏳ ' + L('Тайёрланмоқда…', 'Готовим…', 'Preparing…');
+    try {
+      const L1 = (docs?.docs || []).filter(isCyr), rows = [];
+      for (const d of L1) { let p = null; try { p = await api(`problems/${encodeURIComponent(d.id)}.json`); } catch {}
+        for (const c of (p?.codes || []).filter(c => c.result === 'invalid-code-character')) rows.push({ d, bad: c.code, ok: unLayout(c.code) }); }
+      const st = new Map();
+      for (let i = 0; i < rows.length; i += 200) { try { const q = await api('codes', { method: 'POST', body: JSON.stringify({ codes: rows.slice(i, i + 200).map(r => r.ok) }) });
+        (q.codes || []).forEach((c, j) => { if (c) st.set(rows[i + j].ok, c); }); } catch {} }
+      const head = [L('Фактура рақами', 'Номер счёт-фактуры', 'Invoice no.'), L('Сана', 'Дата', 'Date'), L('Харидор', 'Покупатель', 'Buyer'), L('Ҳужжат тури', 'Тип документа', 'Document type'), L('Asl Belgisi ҳолати', 'Статус в Asl Belgisi', 'Asl Belgisi status'),
+        L('Фактурадаги код (хато)', 'Код в счёте-фактуре (с ошибкой)', 'Code on the invoice (wrong)'), L('Тўғри код', 'Верный код', 'Right code'), L('Тўғри код: Asl’да топилдими', 'Верный код найден в Asl', 'Right code found in Asl'), L('Тўғри код: ҳолати', 'Верный код: статус', 'Right code: status'), L('Тўғри код: эгаси', 'Верный код: владелец', 'Right code: owner'), 'ID'];
+      const body = rows.map(({ d, bad, ok }) => { const s = d.s || {}, c = st.get(ok);
+        return [s.no || '', dmyhm(d.date), s.buyer || '', (DT[d.type] || [d.type])[0], (DS[d.status] || [d.status])[0], bad, ok, c ? (c.found === false ? L('йўқ', 'нет', 'no') : L('ҳа', 'да', 'yes')) : '', c?.status || '', c?.owner?.name || '', d.id]; });
+      const ws = XLSX.utils.aoa_to_sheet([head, ...body]); ws['!cols'] = [14, 17, 44, 24, 18, 40, 40, 12, 14, 36, 38].map(w => ({ wch: w }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, L('Рус ҳарфли кодлар', 'Коды с русскими буквами', 'Cyrillic codes'));
+      XLSX.writeFile(wb, `Asl-Belgisi-rus-harfli-kodlar-${day()}.xlsx`);
+    } finally { b.disabled = false; b.textContent = t0; }
+  }, true);
   $('dTh').addEventListener('click', e => { if (e.target.closest('[data-fk]')) return; const k = e.target.closest('th')?.dataset.k; if (k) { dSort = [k, dSort[0] === k ? -dSort[1] : 1]; dDraw(); } });
   $('dTb').addEventListener('click', e => { const id = e.target.closest('tr')?.dataset.d; if (id) openDoc(id); });
   // Inside the dialog: a code goes to the Codes tab, a medicine to its card, a document row to the document.
