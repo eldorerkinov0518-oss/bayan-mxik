@@ -1664,6 +1664,15 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
     html[data-lay]:not(.mob) #layq:not([hidden]) { position: fixed; right: 18px; bottom: 84px; width: min(320px, calc(50vw - var(--mw) / 2 - 36px)); z-index: 5; margin: 0; }
     html[data-lay=b]:not(.mob) #layq:not([hidden]) { width: 320px; } html[data-lay=b]:not(.mob) .side.r { max-height: calc(100vh - var(--laytop, 96px) - 270px); }
   }
+  /* «Маҳсулот ҳаракати» block under a barcode search (21.12): Asl Belgisi batches of that medicine, only for people with access */
+  .aslblk { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid #10b981; border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); }
+  .aslblk h3 { margin: 0 0 8px; font-size: 15px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .aslblk h3 small { color: var(--muted); font-weight: 500; }
+  .aslblk h3 a { margin-left: auto; font-size: 13px; font-weight: 700; color: #059669; text-decoration: none; white-space: nowrap; }
+  .aslblk table { width: 100%; border-collapse: collapse; font-size: 13px; } .aslblk th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 700; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  .aslblk td { padding: 6px; border-bottom: 1px solid var(--line); } .aslblk td.n, .aslblk th.n { text-align: right; font-variant-numeric: tabular-nums; } .aslblk tr:last-child td { border-bottom: 0; }
+  .aslblk td a { color: var(--b1); font-weight: 700; text-decoration: none; } .aslblk td b.z { color: #0b7a55; } .aslblk td .w { color: #b45309; font-size: 11.5px; margin-left: 4px; }
+  .aslblk .s { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; } .aslblk .tw { overflow-x: auto; }
+  html.mob .aslblk th.mx, html.mob .aslblk td.mx { display: none; }
 </style>
 <script>/* Russian words after a number: 1 код, 2 кода, 5 кодов */ window.ruN = (n, one, few, many) => { const v = Math.abs(Math.round(+n || 0)) % 100, d = v % 10; return v > 10 && v < 20 ? many : d === 1 ? one : d >= 2 && d <= 4 ? few : many; };</script>
 </head>
@@ -2019,7 +2028,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v21.12-2100</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v21.12-2150</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -9157,6 +9166,62 @@ document.addEventListener('click', e => {
   });
 })();
 </script>
+<script>{
+  // Main search ↔ «Маҳсулот ҳаракати» (Alex 21.12, «майли тўғрисини қил»): after a barcode search, people who may open
+  // asl.html (the admin and staff ticked in settings/aslUsers — the green button is shown to them) also see that medicine's
+  // Asl Belgisi batches: made, expiry, marked, sold, balance. Loaded on its own after the result, so a slow server never holds the search.
+  // Balance here = marked − sold (signed invoices) + returns − write-offs − withdrawals; asl.html also takes off the warehouse
+  // register's samples and defects, so the full figure is one click away there.
+  const out = document.getElementById('out'), q = document.getElementById('q');
+  const L = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz;
+  const ASLB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  const may = () => !document.getElementById('aslbtn')?.hidden;
+  const H = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const z = n => String(n).padStart(2, '0'), dmy = v => { if (!v) return '—'; const d = new Date(v); return isNaN(d) ? String(v) : `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`; };
+  const num = n => n == null ? '—' : Number(n).toLocaleString('ru-RU').replace(/,/g, ' ');
+  const g0 = g => String(g || '').replace(/^0+/, '');
+  let data = null, at = 0;
+  const load = () => {
+    if (data && Date.now() - at < 5 * 60e3) return data;
+    at = Date.now();
+    return data = (async () => {
+      const t = await window.userToken?.(); if (!t) throw new Error('signin');
+      const get = p => fetch(ASLB + '/asl/' + p, { headers: { Authorization: 'Bearer ' + t } });
+      const r = await get('series.json'); if (!r.ok) throw new Error(r.status);
+      const j = await r.json(); let no = new Set();
+      try { const d = await get('docs.json'); if (d.ok) no = new Set(((await d.json()).docs || []).filter(x => x.acc?.st === 'no').map(x => x.id)); } catch {}
+      return { series: j.series || [], no };
+    })().catch(e => { data = null; throw e; });
+  };
+  const row = (x, no) => {
+    const uns = (x.inv || []).reduce((a, i) => a + (no.has(i.id) ? +i.n || 0 : 0), 0), sold = (+x.sold || 0) - uns;
+    const early = x.marked > 0 && x.marked - (+x.sold || 0) + (+x.back || 0) < 0;
+    const left = x.marked > 0 && !early ? x.marked - sold + (+x.back || 0) - (+x.wo || 0) - (+x.wd || 0) : null;
+    return { x, uns, sold, left };
+  };
+  const draw = async (box, g) => {
+    box.innerHTML = `<h3>📦 ${H(L('Маҳсулот ҳаракати', 'Движение продукции', 'Product movement'))} <small>${H(L('Асл белгиси маълумотлари юкланмоқда…', 'Загружаются данные Asl Belgisi…', 'Loading Asl Belgisi data…'))}</small></h3>`;
+    let d; try { d = await load(); } catch (e) { box.hidden = true; return; }
+    if (box.dataset.g !== g || !box.isConnected) return;
+    const rows = d.series.filter(x => g0(x.gtin) === g0(g)).map(x => row(x, d.no)).sort((a, b) => String(b.x.made || '').localeCompare(String(a.x.made || '')));
+    const link = (hash, t) => `<a href="asl.html${hash}" target="bayan-asl">${t}</a>`;
+    const head = `<h3>📦 ${H(L('Маҳсулот ҳаракати', 'Движение продукции', 'Product movement'))} <small>${H(L('Асл белгисидан', 'из Asl Belgisi', 'from Asl Belgisi'))}</small>${link('#g=' + g, H(L('Батафсил →', 'Подробнее →', 'Details →')))}</h3>`;
+    if (!rows.length) { box.innerHTML = head + `<p class="s">${H(L('Бу штрих код бўйича Асл белгисида серия топилмади.', 'По этому штрихкоду в Asl Belgisi серий нет.', 'No Asl Belgisi batches for this barcode.'))}</p>`; return; }
+    const tot = rows.reduce((a, r) => a + (r.left > 0 ? r.left : 0), 0), MAX = 8;
+    box.innerHTML = head + `<div class="tw"><table><thead><tr><th>${H(L('Серия', 'Серия', 'Batch'))}</th><th class="mx">${H(L('Ишлаб чиқарилган', 'Произведено', 'Made'))}</th><th>${H(L('Яроқли', 'Годен до', 'Expires'))}</th><th class="n mx">${H(L('Маркировка', 'Маркировано', 'Marked'))}</th><th class="n">${H(L('Сотилган', 'Продано', 'Sold'))}</th><th class="n">${H(L('Қолдиқ', 'Остаток', 'Balance'))}</th></tr></thead><tbody>`
+      + rows.slice(0, MAX).map(r => `<tr><td>${link('#s=' + encodeURIComponent(r.x.gtin + '|' + r.x.series), H(r.x.series))}</td><td class="mx">${dmy(r.x.made)}</td><td>${dmy(r.x.exp)}</td><td class="n mx">${num(r.x.marked || null)}</td><td class="n">${num(r.sold)}</td>`
+        + `<td class="n">${r.left == null ? '—' : `<b class="${r.left > 0 ? 'z' : ''}">${num(r.left)}</b>`}${r.uns ? `<span class="w" title="${H(L('Имзо кутаётган фактурада, қолдиққа киради', 'В счёт-фактуре без подписи, входит в остаток', 'On an unsigned invoice, still in the balance'))}">⏳${num(r.uns)}</span>` : ''}</td></tr>`).join('')
+      + `</tbody></table></div><p class="s">${H(L(`${rows.length} та серия, жами қолдиқ ${num(tot)} қадоқ.`, `${rows.length} серий, общий остаток ${num(tot)} уп.`, `${rows.length} batches, total balance ${num(tot)} packs.`))}${rows.length > MAX ? ' ' + link('#g=' + g, H(L(`Яна ${rows.length - MAX} та серия →`, `Ещё ${rows.length - MAX} серий →`, `${rows.length - MAX} more batches →`))) : ''} ${H(L('Аниқ ҳисоб (намуна, брак) — «Маҳсулот ҳаракати»да.', 'Точный расчёт (образцы, брак) — в «Движении продукции».', 'The exact figure (samples, defects) is in «Product movement».'))}</p>`;
+  };
+  const check = () => {
+    if (!may() || out.querySelector('.skel')) return;
+    const c = q.value.replace(/\s+/g, '');
+    if (!/^\d{8,14}$/.test(c) || ![8, 12, 13, 14].includes(c.length) || !out.firstElementChild) return;
+    const old = out.querySelector(':scope > .aslblk'); if (old && old.dataset.g === c) return; old?.remove();
+    const box = document.createElement('div'); box.className = 'aslblk'; box.dataset.g = c; out.append(box); draw(box, c);
+  };
+  new MutationObserver(() => setTimeout(check)).observe(out, { childList: true });
+}</script>
 <script>{
   // Site layouts A/B/C (Alex, 21.12.2026). The admin picks one for everyone (settings/layout, cached in bayan-lay-site); each person can
   // override it in the 🎨 menu (bayan-lay: '' or 'site' = follow the admin, 'old' = classic page, 'a'/'b'/'c'). Choosing reloads the page.
