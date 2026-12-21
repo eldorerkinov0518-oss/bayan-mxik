@@ -1038,7 +1038,16 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   // A code typed by hand may hold Cyrillic letters that only look Latin (С, А, О …): the second guess.
   const LOOK = { А: 'A', В: 'B', Е: 'E', К: 'K', М: 'M', Н: 'H', О: 'O', Р: 'P', С: 'C', Т: 'T', Х: 'X', а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', у: 'y', х: 'x' };
   const lookAlike = t => { const u = String(t ?? '').replace(/[АВЕКМНОРСТХаеорсух]/g, c => LOOK[c]).replace(/[ʻʼ‘’]/g, "'"); return /^[\x20-\x7e\x1d]*$/.test(u) ? u : ''; };
-  const fixes = t => [...new Set([unLayout(t), lookAlike(t)].filter(x => x && x !== t))];
+  // A space or a line break around the code is refused too (real: «0104780090861687217…\n», « 0104780014370066217…»).
+  const clean = t => String(t ?? '').replace(/^[\s\x00-\x1f]+|[\s\x00-\x1c\x1e\x1f]+$/g, '');
+  const fixes = t => { const c = clean(t); return /^\(?0[01]\)?\d/.test(c) ? [...new Set([unLayout(c), lookAlike(c), c].filter(x => x && x !== t))] : []; };
+  // Why a code was refused, in words: text instead of a code (a medicine name and series), spaces, or the keyboard.
+  const whyBad = (t, ok) => { const c = clean(t);
+    if (!/^\(?0[01]\)?\d/.test(c)) return L('код ўрнига матн ёзилган (дори номи, серия)', 'вместо кода записан текст (название, серия)', 'text instead of a code (name, batch)');
+    if (ok && ok === c && c !== t) return L('код олдида ёки охирида бўш жой / қатор белгиси', 'пробел или перенос строки до или после кода', 'a space or line break around the code');
+    if (ok && ok === unLayout(c)) return L('клавиатура рус/ўзбек тилида турган', 'клавиатура была на русском/узбекском', 'keyboard in Russian/Uzbek layout');
+    if (ok && ok === lookAlike(c)) return L('кириллча ўхшаш ҳарф', 'похожая кириллическая буква', 'look-alike Cyrillic letter');
+    return L('аниқланмади', 'не определено', 'not found'); };
   const isCyr = d => (d.pb?.kinds || []).some(k => k[1] === 'invalid-code-character');
   const pbB = d => !isFail(d) ? '' : d.pb?.redo ? ` <span class="b gr" title="${esc(L(`Кейин шу иш қайта юборилган ва бажарилган: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Позже эта работа отправлена заново и обработана: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Sent again later and done: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`))}">${L('↻ қайта бажарилган', '↻ исправлен позже', '↻ redone later')}</span>`
     : ` <span class="b rd" title="${esc((d.pb?.kinds || []).map(([st, r, n]) => resTxt(st, r) + ' — ' + n).join('\n') || (d.pb?.why || []).join('\n') || L('Сабаби кейинги янгиланишда ўқилади', 'Причина будет прочитана при следующем обновлении', 'The reason is read on the next update'))}">${L('ҳал қилинмаган', 'не исправлен', 'not fixed')}</span>`;
@@ -1147,7 +1156,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     'invalid-code-status': L('Код бу иш учун мос ҳолатда эмас: масалан, аллақачон қўлланган ёки ҳали қўлланмаган, ёки бошқа қутига кирган.', 'Код в неподходящем статусе: например, уже нанесён, ещё не нанесён или уже в другом коробе.', 'The code is in the wrong state for this (already applied, not applied yet, or in another box).'),
     'code-not-found': L('Бундай код Asl Belgisi’да топилмади (нотўғри ўқилган ёки бошқа ташкилотники).', 'Такой код не найден в Asl Belgisi (неверно считан или чужой).', 'No such code in Asl Belgisi (misread or someone else’s).'),
     'invalid-input-parameter': L('Ҳужжатдаги маълумот нотўғри тўлдирилган.', 'Неверно заполнены данные документа.', 'A document field was filled in wrongly.'),
-    'invalid-code-character': L('Кодда нотўғри белгилар бор: сканер рус ёки ўзбек (кирилл) клавиатурасида ёзган, ёки кодга лотинга ўхшаш кирилл ҳарфи кирган. Тўғри коди қуйида кўрсатилган.', 'В коде неверные символы: сканер ввёл код в русской или узбекской (кириллической) раскладке, или в код попала кириллическая буква, похожая на латинскую. Верный код показан ниже.', 'The code has wrong signs: the scanner typed in a Russian or Uzbek Cyrillic layout, or a look-alike Cyrillic letter got in. The right code is shown below.'),
+    'invalid-code-character': L('Кодда нотўғри белгилар бор: сканер рус ёки ўзбек (кирилл) клавиатурасида ёзган, кодга лотинга ўхшаш кирилл ҳарфи, бўш жой ёки қатор белгиси кирган, ёки код ўрнига дори номи ёзилган. Тўғри коди топилса, қуйида кўрсатилган.', 'В коде неверные символы: сканер ввёл код в русской или узбекской (кириллической) раскладке, в код попала похожая кириллическая буква, пробел или перенос строки, или вместо кода записано название. Верный код, если найден, показан ниже.', 'The code has wrong signs: a Russian or Uzbek Cyrillic layout, a look-alike Cyrillic letter, a space or line break, or a name instead of the code. The right code, when found, is shown below.'),
     'invalid-parent-code': L('Қути (транспорт) коди нотўғри ёки бошқа мақсадга буюртма қилинган.', 'Неверный код короба (транспортный код).', 'Wrong box (transport) code.'),
     'invalid-nested-codes': L('Қути ичига киритилган кодлардан бири нотўғри.', 'Неверные коды внутри короба.', 'Wrong codes inside the box.'),
     'invalid-template-code': L('Код шаблони (тури) бу ҳужжатга мос эмас.', 'Шаблон кода не подходит для документа.', 'The code template does not fit this document.'),
@@ -1467,7 +1476,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       for (let i = 0; i < ask.length; i += 200) { try { const part = ask.slice(i, i + 200), q = await api('codes', { method: 'POST', body: JSON.stringify({ codes: part }) });
         (q.codes || []).forEach((c, j) => { if (c) st.set(part[j], c); }); } catch {} }
       rows.forEach(r => { r.ok = r.cand.find(c => st.get(c) && st.get(c).found !== false) || r.cand[0] || '';
-        r.how = !r.ok ? L('аниқланмади', 'не определено', 'not found') : r.ok === unLayout(r.bad) ? L('клавиатура рус/ўзбек тилида турган', 'клавиатура была на русском/узбекском', 'keyboard in Russian/Uzbek layout') : L('кириллча ўхшаш ҳарф', 'похожая кириллическая буква', 'look-alike Cyrillic letter'); });
+        r.how = whyBad(r.bad, r.ok); });
       const head = [L('Фактура рақами', 'Номер счёт-фактуры', 'Invoice no.'), L('Сана', 'Дата', 'Date'), L('Харидор', 'Покупатель', 'Buyer'), L('Ҳужжат тури', 'Тип документа', 'Document type'), L('Asl Belgisi ҳолати', 'Статус в Asl Belgisi', 'Asl Belgisi status'),
         L('Фактурадаги код (хато)', 'Код в счёте-фактуре (с ошибкой)', 'Code on the invoice (wrong)'), L('Тўғри код', 'Верный код', 'Right code'), L('Хато сабаби', 'Причина ошибки', 'Cause'), L('Тўғри код: Asl’да топилдими', 'Верный код найден в Asl', 'Right code found in Asl'), L('Тўғри код: ҳолати', 'Верный код: статус', 'Right code: status'), L('Тўғри код: эгаси', 'Верный код: владелец', 'Right code: owner'), 'ID'];
       const body = rows.map(({ d, bad, ok, how }) => { const s = d.s || {}, c = st.get(ok);
