@@ -343,6 +343,17 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   .snone { margin-top: 8px; color: var(--ink, #1f2937); line-height: 1.5; max-width: 900px; } .snone > div { margin-top: 6px; } .snone a { font-weight: 700; }
   .cwarn { margin: 6px 0 0; padding: 7px 10px; border-radius: 8px; background: #fff4e0; border: 1px solid #efb45f; color: #6b4300; font-size: 13px; line-height: 1.45; }
   .cwarn code { word-break: break-all; font-weight: 600; }
+
+/* Camera scanner (21.12, same as the main site): marking codes go to «Кодлар», product barcodes to the product list */
+.scanov { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.96); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; color: #e2e8f0; }
+.scanov[hidden] { display: none; }
+.scanbox { position: relative; width: min(92vw, 460px); aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; background: #000; }
+.scanbox video { width: 100%; height: 100%; object-fit: cover; }
+.scanbox .sfr { position: absolute; inset: 18%; border: 3px solid rgba(255,255,255,.85); border-radius: 14px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
+.scanbox .sln { position: absolute; left: 18%; right: 18%; top: 50%; height: 2px; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: sln 2s ease-in-out infinite alternate; }
+@keyframes sln { from { top: 22%; } to { top: 78%; } }
+.scanov p { margin: 0; text-align: center; max-width: 420px; }
+#cCam { font-size: 18px; }
 </style>
 </head>
 <body>
@@ -363,7 +374,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       <div class="row"><button type="button" class="btn p" id="refresh"></button><a class="btn" id="cab" href="https://xtrace.aslbelgisi.uz/" target="_blank" rel="noopener"></a><button type="button" class="btn" id="xls"></button><button type="button" class="btn" data-pdf="tP" data-pdfn="Mahsulotlar">⬇ PDF</button></div>
     </div>
     <div class="kp" id="kp"></div>
-    <div class="row"><span id="chips" class="row"></span><input id="q" type="search" autocomplete="off"></div>
+    <div class="row"><span id="chips" class="row"></span><input id="q" type="search" autocomplete="off"><button type="button" class="btn" id="pCam"></button></div>
     <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
     <div class="mut" id="pFoot" style="margin-top:8px"></div>
   </section>
@@ -373,7 +384,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       <div><h2 id="cTitle"></h2><div class="mut" id="cInfo"></div></div>
       <div class="row"><button type="button" class="btn" id="cClear"></button><button type="button" class="btn" id="cXls">⬇ Excel</button></div>
     </div>
-    <form id="cForm" class="row" style="margin-top:12px;align-items:stretch"><textarea id="cq" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button type="submit" class="btn p" id="cGo"></button></form>
+    <form id="cForm" class="row" style="margin-top:12px;align-items:stretch"><textarea id="cq" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" class="btn" id="cCam" title="Камера"></button><button type="submit" class="btn p" id="cGo"></button></form>
     <div id="cMsg" class="note err" hidden></div>
     <div id="cOut"></div>
   </section>
@@ -406,6 +417,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
 <dialog id="dlg"><div class="dh"><div id="dHead"></div><span class="dx"><button type="button" class="btn" id="dMax"></button><button type="button" class="btn" id="dClose">✕</button></span></div><div class="db" id="dBody"></div><i class="rz" data-d="n"></i><i class="rz" data-d="e"></i><i class="rz" data-d="s"></i><i class="rz" data-d="w"></i><i class="rz" data-d="sw"></i><i class="rz" data-d="se"></i></dialog>
 <dialog id="pv"><div class="pvs" id="pvS"><img id="pvI" alt="" draggable="false"></div><div class="pvb"><button type="button" data-p="prev">‹</button><span id="pvN"></span><button type="button" data-p="next">›</button><i></i><button type="button" data-p="out">−</button><span id="pvZ"></span><button type="button" data-p="in">+</button><button type="button" data-p="fit"></button><i></i><button type="button" data-p="x">✕</button><small id="pvH"></small></div></dialog>
 
+<div class="scanov" id="scanov" hidden><div class="scanbox"><video id="scanv" playsinline muted></video><i class="sfr"></i><i class="sln"></i></div><p id="scanmsg"></p><button type="button" class="btn" id="scanx"></button></div>
 <script>
 // Asl Belgisi page of the BAYAN MXIK site. The data is read by the company's server with the Asl Belgisi API key
 // (the key never reaches the browser); this page asks the server for it with the signed-in person's own token.
@@ -1726,6 +1738,60 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const serAt = (key, v) => { openSer(key); if (v === 'codes') $('dBody').querySelector('[data-bc="applied"]')?.click();
     else if (v === 'inv') setTimeout(() => [...$('dBody').querySelectorAll('h3')].find(h => /фактур|invoice/i.test(h.textContent))?.scrollIntoView({ block: 'start' }), 60); };
   // asl.html#s=<gtin>|<batch>[&v=inv|codes] (from the warehouse report's series card): open that batch.
+  // ---- Scanner and camera (Alex 21.12: the main site and this page search alike) ----
+  // A marking code (pack DataMatrix or box SSCC) is checked in «Кодлар»; a product barcode (8–14 digits) opens the product list
+  // filtered to it. A USB/Bluetooth scanner works anywhere on the page when no field is being typed in; 📷 opens the camera.
+  const scanGo = raw => {
+    const t = String(raw || '').replace(/[\u001d\u241d]/g, '').trim(); if (!t) return;
+    const d = t.replace(/\s+/g, '');
+    if (/^\d{8,14}$/.test(d)) { show('tP'); const q = $('q'); q.value = d; q.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    show('tC'); $('cq').value = t; cLook([t]);
+  };
+  {
+    let buf = '', last = 0;
+    addEventListener('keydown', e => {
+      const el = document.activeElement;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) || e.ctrlKey || e.altKey || e.metaKey || $('tabs').hidden) { buf = ''; return; }
+      const now = Date.now(); if (now - last > 60) buf = ''; last = now;
+      if (e.key === 'Enter' || e.key === 'Tab') { if (buf.length >= 8) { e.preventDefault(); const v = buf; buf = ''; scanGo(v); } else buf = ''; return; }
+      if (e.key.length === 1) buf += e.key;
+    });
+  }
+  {
+    const ov = $('scanov'), video = $('scanv'), msg = $('scanmsg');
+    $('cCam').textContent = '📷'; $('cCam').title = L('Камера билан сканерлаш', 'Сканировать камерой', 'Scan with the camera'); $('scanx').textContent = L('Ёпиш', 'Закрыть', 'Close');
+    let stream = null, reader = null, timer = null;
+    const stop = () => { clearTimeout(timer); timer = null; try { reader?.reset(); } catch {} reader = null; stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; ov.hidden = true; };
+    const found = text => { stop(); navigator.vibrate?.(80); scanGo(text); };
+    const fail = e => { msg.textContent = e && e.name === 'NotAllowedError' ? L('Камерага рухсат берилмади. Браузер созламаларида рухсат беринг.', 'Нет доступа к камере. Разрешите его в настройках браузера.', 'No camera access. Allow it in the browser settings.') : L('Камерани очиб бўлмади.', 'Не удалось открыть камеру.', 'Could not open the camera.'); };
+    const zx = () => window.ZXing ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'vendor/zxing.min.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+    const open = async () => {
+      msg.textContent = L('Штрих код, DataMatrix ёки қути кодини рамка ичига тутинг.', 'Наведите рамку на штрихкод, DataMatrix или код короба.', 'Hold the barcode, DataMatrix or box code inside the frame.'); ov.hidden = false;
+      if (!navigator.mediaDevices?.getUserMedia) return fail();
+      const cons = { video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false };
+      try {
+        const fmts = 'BarcodeDetector' in window ? await BarcodeDetector.getSupportedFormats().catch(() => []) : [];
+        if (['data_matrix', 'ean_13', 'code_128'].every(f => fmts.includes(f))) {
+          const det = new BarcodeDetector({ formats: ['qr_code', 'data_matrix', 'ean_13', 'ean_8', 'upc_a', 'code_128'].filter(f => fmts.includes(f)) });
+          stream = await navigator.mediaDevices.getUserMedia(cons); video.srcObject = stream; await video.play();
+          const tick = async () => { if (!stream) return; try { const r = await det.detect(video); if (r[0]?.rawValue) return found(r[0].rawValue); } catch {} timer = setTimeout(tick, 150); };
+          tick();
+        } else {
+          await zx(); const Z = window.ZXing, hints = new Map();
+          hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.QR_CODE, Z.BarcodeFormat.DATA_MATRIX, Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.CODE_128]);
+          reader = new Z.BrowserMultiFormatReader(hints, 200);
+          await reader.decodeFromConstraints(cons, video, res => { if (res && !ov.hidden) found(res.getText()); });
+          stream = video.srcObject;
+        }
+      } catch (e) { stream?.getTracks().forEach(t => t.stop()); stream = null; fail(e); }
+    };
+    $('cCam').addEventListener('click', open); $('pCam').addEventListener('click', open); $('pCam').textContent = '📷'; $('pCam').title = $('cCam').title; $('scanx').addEventListener('click', stop);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) stop(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && !ov.hidden) stop(); });
+  }
+  // From the main site's search: asl.html#g=<GTIN> opens the product list filtered to that medicine.
+  const gDeep = () => { const m = /^#g=(\d{8,14})/.exec(location.hash); if (!m) return false; show('tP'); const q = $('q'); q.value = m[1]; q.dispatchEvent(new Event('input', { bubbles: true })); return true; };
+  addEventListener('hashchange', gDeep);
   const serDeep = () => { const m = /^#s=([^&]+)(?:&v=(\w+))?/.exec(location.hash); if (!m) return false; const [g, b] = decodeURIComponent(m[1]).split('|');
     show('tS'); dsLoad().then(() => { const r = (ser?.series || []).find(x => g13(x.gtin) === g13(g) && serK(x.series) === serK(b)); if (r) serAt(r.gtin + '|' + r.series, m[2]); }); return true; };
   addEventListener('hashchange', serDeep);
@@ -2193,7 +2259,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     try {
       await load();
       $('tabs').hidden = false;
-      if (!serDeep()) { const h = { '#c': 'tC', '#s': 'tS', '#d': 'tD' }[location.hash] || 'tP'; show(h); }
+      if (!serDeep() && !gDeep()) { const h = { '#c': 'tC', '#s': 'tS', '#d': 'tD' }[location.hash] || 'tP'; show(h); }
     } catch (e) {
       if (e.status === 401) gate(`<h2>${L('Қайта кириш керак', 'Нужно войти заново', 'Please sign in again')}</h2><p class="mut">${L('Кириш муддати тугаган. Асосий сайтда қайта киринг.', 'Срок входа истёк. Войдите на основном сайте заново.', 'Your sign-in has expired. Sign in again on the main site.')}</p><p><a class="btn p" href="./">${L('Асосий сайтга ўтиш', 'Перейти на основной сайт', 'Go to the main site')}</a></p>`, true);
       else if (e.status === 403) gate(`<h2>${L('Сизга рухсат берилмаган', 'У вас нет доступа', 'You have no access')}</h2><p class="mut">${L('Asl Belgisi саҳифасини фақат администратор ва у белгилаган ходимлар кўради. Рухсат учун администраторга мурожаат қилинг.', 'Страницу Asl Belgisi видят только администратор и отмеченные им сотрудники. Обратитесь к администратору.', 'Only the administrator and the staff they tick can see the Asl Belgisi page. Ask the administrator for access.')}</p>`, true);
