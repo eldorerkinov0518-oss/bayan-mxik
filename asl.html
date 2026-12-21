@@ -106,6 +106,9 @@ dialog::backdrop { background: rgba(15,27,45,.45); }
 .db { flex: 1; min-height: 0; overflow: auto; padding: 6px 20px 20px; container-type: inline-size; }
 .db h3 { font-size: 14px; margin: 16px 0 6px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
+td.rp { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; } td.rp small { display: block; color: var(--muted); font-size: 11px; }
+.rpk { border: 1px solid #d6e4d2; background: #f5faf3; border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; } .rpk.no { background: #f7f8fa; border-color: #e3e7ee; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rph { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 4px; } .rph .btn, .rpk.no .btn { margin-left: auto; } .rpk .kv b.big { font-size: 15px; color: #1d6b2c; } .rpn { margin: 6px 0 0; font-size: 12px; }
 .kv { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed #e8edf4; padding: 5px 0; }
 .kv span { color: var(--muted); flex: 1 1 0; min-width: 0; } .kv b { flex: 0 1 auto; max-width: 64%; text-align: right; overflow-wrap: break-word; }
 .imgs { display: flex; gap: 8px; flex-wrap: wrap; } .imgs img { width: 132px; height: 100px; cursor: zoom-in; object-fit: contain; border-radius: 8px; background: #f3f6fb; border: 1px solid var(--line); } .imgs img:hover { border-color: var(--b1); box-shadow: 0 0 0 2px rgba(37, 99, 235, .2); }
@@ -481,7 +484,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
 
   // ---- Products ----
   let tasProg = '';
-  let data = { products: [] }, cat = new Set(), catRows = [], mx = new Map(), mxt = new Map(), mxi = {}, mxbc = {}, apps = {}, filter = 'all', sort = ['updatedAt', -1], stat = {};
+  let data = { products: [] }, cat = new Set(), catRows = [], RP = null, mx = new Map(), mxt = new Map(), mxi = {}, mxbc = {}, apps = {}, filter = 'all', sort = ['updatedAt', -1], stat = {};
   const daysTo = v => { if (!v) return null; const d = new Date(v); return isNaN(d) ? null : Math.ceil((d - Date.now()) / 864e5); };
   const isNew = p => p.status === 'PUBLISHED' && p.pack !== 'BOX' && /^\d{13}$/.test(g13(p.gtin)) && !cat.has(g13(p.gtin));
   const mxOf = p => mx.get(g13(p.gtin));   // 'yes' | 'no' | 'err' | undefined (not checked in this browser)
@@ -510,7 +513,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     if (!b.isConnected) { after.after(b); b.addEventListener('click', () => { Object.keys(c.fil).forEach(k => delete c.fil[k]); c.draw(); }); }
     b.hidden = !n; b.textContent = '✕ ' + L(`Фильтрларни тозалаш (${n})`, `Сбросить фильтры (${n})`, `Clear filters (${n})`); };
   const COLS = [['gtin', 'GTIN'], ['name', L('Маҳсулот номи', 'Наименование', 'Product name')], ['ruNo', L('РУ рақами', 'Номер РУ', 'RC number')], ['ruTo', L('РУ муддати', 'Срок РУ', 'RC valid until')],
-    ['mx', CODE], ['status', L('Ҳолати', 'Статус', 'Status')], ['updatedAt', L('Янгиланган', 'Обновлено', 'Updated')]];
+    ['rp', L('Референт нарх', 'Референтная цена', 'Reference price')], ['mx', CODE], ['status', L('Ҳолати', 'Статус', 'Status')], ['updatedAt', L('Янгиланган', 'Обновлено', 'Updated')]];
   const nameOf = p => (UI === 'uz' ? p.uz || p.ru : p.ru || p.uz) || '';
   // Russian words after a number: 1 серия, 2 серии, 5 серий (Alex 18.12: «шунақа нарсаларни кўриб чиқ»)
   const ruN = (n, one, few, many) => { const v = Math.abs(Math.round(+n || 0)) % 100, d = v % 10; return v > 10 && v < 20 ? many : d === 1 ? one : d >= 2 && d <= 4 ? few : many; };
@@ -526,6 +529,29 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const other = (n, a) => a && String(a).trim().toLowerCase() !== String(n).trim().toLowerCase() ? String(a).trim() : '';
   const altOf = p => other(nameOf(p), UI === 'uz' ? p.ru : p.uz);
   const an = a => a ? `<small class="an">${esc(a)}</small>` : '';
+  // Alex 21.12: the reference price (референт нарх) of each medicine, in the table and in the card. It comes from the
+  // Ministry's register (mpa.uz), saved in refprice.json by make-refprice.py; the register has no barcodes, so that script
+  // matched each catalog GTIN by name, pack count, volume and strength. Where two register lines still fit with different
+  // prices, the one with the product's own РУ number is taken, otherwise none is shown rather than a guess.
+  const rpKey = v => String(v || '').replace(/\D/g, '');
+  const rpOf = p => { if (!RP?.by) return null; const i = RP.by[g13(p.gtin)]; if (i == null) return null;
+    let c = (Array.isArray(i) ? i : [i]).map(n => RP.rows[n]).filter(Boolean);
+    if (c.length > 1 && p.ruNo) { const m = c.filter(r => rpKey(r[3]) === rpKey(p.ruNo)); if (m.length) c = m; }
+    if (!c.length || new Set(c.map(r => r[5] + '/' + r[7])).size > 1) return null;
+    const [id, tm, name, reg, base, price, whole, retail] = c[0]; return { id, tm, name, reg, base, price, whole, retail }; };
+  const sum = v => (v = +v || 0, v.toLocaleString(UI === 'en' ? 'en' : 'ru', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })).replace(/\u00a0/g, ' ') + ' ' + L('сўм', 'сум', 'UZS');
+  const rpCell = p => { const r = rpOf(p); return r ? `<b>${esc(sum(r.price))}</b><small>${L('чакана', 'розн.', 'retail')} ${esc(sum(r.retail))}</small>` : ''; };
+  const rpCard = p => { const r = rpOf(p), when = RP ? L(`реестр ${dmy(RP.date)} ҳолатига`, `реестр на ${dmy(RP.date)}`, `register as of ${dmy(RP.date)}`) : '';
+    const link = `<a class="btn s" target="_blank" rel="noopener" href="https://mpa.uz/ru/reference-prices">↗ ${L('Вазирлик реестри', 'Реестр министерства', 'Ministry register')}</a>`;
+    if (!RP) return '';
+    if (!r) return `<div class="rpk no"><b>${L('Референт нарх', 'Референтная цена', 'Reference price')}</b> <span class="mut">${L('реестрда бу қадоқ топилмади', 'эта упаковка в реестре не найдена', 'this pack is not in the register')} (${esc(when)})</span> ${link}</div>`;
+    const kv = (t, v, b) => `<div class="kv"><span>${esc(t)}</span><b${b ? ' class="big"' : ''}>${esc(sum(v))}</b></div>`;
+    return `<div class="rpk"><div class="rph"><b>💰 ${L('Референт нарх', 'Референтная цена', 'Reference price')}</b><span class="mut">${esc(when)}</span>${link}</div><div class="grid">`
+      + kv(L('Чегаравий нарх (ҚҚС билан)', 'Предельная цена с НДС', 'Price cap incl. VAT'), r.price, 1)
+      + kv(L('Чегаравий улгуржи нарх (ҚҚС билан)', 'Предельно оптовая цена с НДС', 'Wholesale cap incl. VAT'), r.whole)
+      + kv(L('Чегаравий чакана нарх (ҚҚС билан)', 'Предельно розничная цена с НДС', 'Retail cap incl. VAT'), r.retail)
+      + kv(L('Базавий нарх (ҚҚСсиз)', 'Базовая цена (без НДС)', 'Base price (no VAT)'), r.base)
+      + `</div><p class="mut rpn">${L('Реестрда', 'В реестре', 'In the register')}: ${esc(r.name)} · ${esc(r.reg)}</p></div>`; };
   const ruCell = p => { const d = daysTo(p.ruTo); if (!p.ruTo) return p.ruForever ? L('муддатсиз', 'бессрочно', 'unlimited') : '';
     return esc(dmy(p.ruTo)) + (d < 0 ? ` <span class="b rd">${L('тугаган', 'истёк', 'expired')}</span>` : d < 90 ? ` <span class="b rd">${L(`${d} кун қолди`, `осталось ${d} дн.`, `${d} days left`)}</span>` : ''); };
   // The code itself: the Tasnif answer the main site saved in this browser, else the code in the company's own latest invoices (mxik.json from the server).
@@ -656,10 +682,10 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     return `<div class="mxk no"><b>⚠ ${L(`Бу дорининг ${t.length + 1} та штрих-коди бор, ҳар бирининг ўз ${CODE}’и бор`, `У этого препарата ${t.length + 1} ${ruN(t.length + 1, 'штрихкод', 'штрихкода', 'штрихкодов')}, у каждого свой ${CODE}`, `This medicine has ${t.length + 1} barcodes, each with its own code`)}</b>`
       + `<p class="mut">${L(`Фактура тузишда маркировка кодидаги штрих-кодга (GTIN) мос ${CODE}’ни танланг, акс ҳолда харидорда «Штрих-код маркировки не совпадает» хатоси чиқади.`, `При выписке счёта-фактуры выбирайте ${CODE} по штрихкоду (GTIN) в коде маркировки, иначе у покупателя будет ошибка «Штрих-код маркировки не совпадает».`, `On an invoice pick the code that matches the GTIN in the marking codes, or the buyer’s import fails.`)}</p>`
       + `<div class="tw"><table class="st"><thead><tr><th>${L('Штрих-код', 'Штрихкод', 'Barcode')}</th><th>${CODE} (${L('Тасниф', 'Тасниф', 'Tasnif')})</th><th></th></tr></thead><tbody>${row(p, true)}${t.map(q => row(q)).join('')}</tbody></table></div></div>`; };
-  const val = (p, k) => k === 'name' ? nameOf(p).toLowerCase() : k === 'mx' ? (mxCode(p) || ' ' + (mxOf(p) || '')) : k === 'ruTo' || k === 'updatedAt' ? (p[k] ? +new Date(p[k]) || 0 : 0) : p[k] ?? '';
+  const val = (p, k) => k === 'rp' ? rpOf(p)?.price ?? (sort[1] > 0 ? Infinity : -1) : k === 'name' ? nameOf(p).toLowerCase() : k === 'mx' ? (mxCode(p) || ' ' + (mxOf(p) || '')) : k === 'ruTo' || k === 'updatedAt' ? (p[k] ? +new Date(p[k]) || 0 : 0) : p[k] ?? '';
   const MXL = { code: L('код бор', 'код есть', 'has a code'), applied: L('ариза юборилган', 'заявка отправлена', 'applied'), none: L('олинмаган', 'не получен', 'none yet'), unk: L('текширилмаган', 'не проверен', 'not checked') };
-  FX.p = { fil: {}, T: { gtin: 'set', name: 'set', ruNo: 'set', ruTo: 'date', mx: 'set', status: 'set', updatedAt: 'date' },
-    v: (p, k) => k === 'name' ? nameOf(p) || '—' : k === 'mx' ? MXL[mxSt(p)] || '' : k === 'status' ? (ST[p.status] || [p.status || ''])[0] : k === 'ruTo' || k === 'updatedAt' ? String(p[k] || '').slice(0, 10) : String(p[k] || '—'),
+  FX.p = { fil: {}, T: { gtin: 'set', name: 'set', ruNo: 'set', ruTo: 'date', rp: 'num', mx: 'set', status: 'set', updatedAt: 'date' },
+    v: (p, k) => k === 'rp' ? rpOf(p)?.price ?? null : k === 'name' ? nameOf(p) || '—' : k === 'mx' ? MXL[mxSt(p)] || '' : k === 'status' ? (ST[p.status] || [p.status || ''])[0] : k === 'ruTo' || k === 'updatedAt' ? String(p[k] || '').slice(0, 10) : String(p[k] || '—'),
     base: k => data.products.filter(p => FILTERS.find(x => x[0] === filter)[2](p) && fxOk(FX.p, p, k)), draw: () => draw() };
   const rows = () => { const f = FILTERS.find(x => x[0] === filter)[2], q = $('q').value.trim().toLowerCase();
     return data.products.filter(p => f(p) && fxOk(FX.p, p) && hit(q, [p.gtin, p.ru, p.uz, p.ruNo, p.atc, mxCode(p)]))
@@ -679,7 +705,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     fxClr('p', $('chips'));
     const R = rows();
     $('tb').innerHTML = R.slice(0, 1500).map(p => { const st = ST[p.status] || [p.status || '', 'gy'];
-      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${cpv(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${twinBadge(p)}${an(altOf(p))}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) + wrongBadge(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
+      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${cpv(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${twinBadge(p)}${an(altOf(p))}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="rp">${rpCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) + wrongBadge(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
       || `<tr><td colspan="${COLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
     $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устуни Тасниф’га мос: Тасниф’да код бўлса код, ариза юборилган бўлса «ариза юборилган», акс ҳолда «${CODE} олинмаган». «${INV}» белгиси корхона ҳисоб-фактураларида ишлатилган кодни кўрсатади.`,
       `Показано: ${R.length}. Столбец «${CODE}» соответствует Тасниф: есть код в Тасниф — код, заявка отправлена — «заявка отправлена», иначе — «${CODE} не получен». Пометка «${INV}» — код из счетов-фактур компании.`,
@@ -860,14 +886,14 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       const pick = o => o && typeof o === 'object' ? o[UI] || o.uz || o.ru || o.en || '' : o ?? '';
       const isDate = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d(T[\d:.]+Z?)?$/.test(v);
       const secs = (c.sections || []).filter(s => s.rows?.length);
-      $('dBody').innerHTML = mxCard(p) + secs.map(s => `<h3>${esc(pick(s))}</h3><div class="grid">${s.rows.map(r => { const v = pick(r.v); return `<div class="kv"><span>${esc(pick(r))}</span><b>${esc(isDate(v) ? dmy(v) : v)}</b></div>`; }).join('')}</div>`).join('')
+      $('dBody').innerHTML = mxCard(p) + rpCard(p) + secs.map(s => `<h3>${esc(pick(s))}</h3><div class="grid">${s.rows.map(r => { const v = pick(r.v); return `<div class="kv"><span>${esc(pick(r))}</span><b>${esc(isDate(v) ? dmy(v) : v)}</b></div>`; }).join('')}</div>`).join('')
         + (c.images?.length ? `<h3>${L('Расмлар', 'Фото', 'Photos')}</h3><div class="imgs">${c.images.map(n => `<img data-f="${esc(n)}" alt="" hidden>`).join('')}</div>` : '')
         + (c.files?.length ? `<h3>${L('Ҳужжатлар', 'Документы', 'Documents')}</h3><p>${c.files.map(f => `<button type="button" class="btn" data-dl="${esc(f.name)}">⬇ ${esc(f.desc || pick(f.label) || f.name)}</button>`).join(' ')}</p>` : '')
         + `<p style="margin-top:16px"><a class="btn" target="_blank" rel="noopener" href="https://xtrace.aslbelgisi.uz/product/${encodeURIComponent(p.id || '')}">↗ ${L('Asl Belgisi кабинетида очиш', 'Открыть в кабинете Asl Belgisi', 'Open in the Asl Belgisi cabinet')}</a> <a class="btn" href="./?q=${encodeURIComponent(g13(p.gtin))}">🔍 ${L(`Асосий сайтда ${CODE} текшириш`, `Проверить ${CODE} на основном сайте`, `Check ${CODE} on the main site`)}</a></p>`;
       // Photos need the person's token, so they are fetched and shown from memory; one that fails stays hidden.
       $('dBody').querySelectorAll('img[data-f]').forEach(async im => { try { im.src = URL.createObjectURL(await blob('file/' + encodeURIComponent(im.dataset.f))); im.hidden = false; } catch {} });
     } catch (err) {
-      $('dBody').innerHTML = mxCard(p) + `<p class="mut">${err.status === 404 ? L('Бу маҳсулот картаси ҳали серверга юкланмаган. Бироздан кейин қайта уриниб кўринг.', 'Карточка этого товара ещё не загружена на сервер. Повторите попытку позже.', 'This card is not on the server yet. Try again later.') : L('Картани юклаб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', 'Не удалось загрузить карточку. Проверьте интернет и повторите попытку.', 'The card could not be loaded. Check the connection and try again.')}</p>`;
+      $('dBody').innerHTML = mxCard(p) + rpCard(p) + `<p class="mut">${err.status === 404 ? L('Бу маҳсулот картаси ҳали серверга юкланмаган. Бироздан кейин қайта уриниб кўринг.', 'Карточка этого товара ещё не загружена на сервер. Повторите попытку позже.', 'This card is not on the server yet. Try again later.') : L('Картани юклаб бўлмади. Интернет алоқасини текшириб, қайта уриниб кўринг.', 'Не удалось загрузить карточку. Проверьте интернет и повторите попытку.', 'The card could not be loaded. Check the connection and try again.')}</p>`;
     }
   };
 
@@ -876,14 +902,14 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).catch(() => {});
     if (!window.XLSX) return alertBox(L('Excel кутубхонасини юклаб бўлмади.', 'Не удалось загрузить библиотеку Excel.', 'The Excel library could not be loaded.'));
     const head = ['GTIN', L('Номи (ўзб.)', 'Название (узб.)', 'Name (uz)'), L('Номи (рус.)', 'Название (рус.)', 'Name (ru)'), L('РУ рақами', 'Номер РУ', 'RC number'), L('РУ берилган', 'РУ выдано', 'RC issued'), L('РУ муддати', 'Срок РУ', 'RC valid until'),
-      L('АТХ', 'АТХ', 'ATC'), L('Фаол модда', 'Действующее вещество', 'Active substance'), L('Яроқлилик, ой', 'Срок годности, мес.', 'Shelf life, months'), L('ТИФ ТН', 'ТН ВЭД', 'HS code'), CODE, L(`${CODE} манбаси`, `Источник ${CODE}`, `${CODE} source`), L('Ҳолати', 'Статус', 'Status'), L('Каталогда', 'В каталоге', 'In the catalog'), L('Янгиланган', 'Обновлено', 'Updated')];
+      L('АТХ', 'АТХ', 'ATC'), L('Фаол модда', 'Действующее вещество', 'Active substance'), L('Яроқлилик, ой', 'Срок годности, мес.', 'Shelf life, months'), L('ТИФ ТН', 'ТН ВЭД', 'HS code'), L('Референт нарх (ҚҚС билан)', 'Референтная цена с НДС', 'Reference price incl. VAT'), L('Чегаравий чакана нарх', 'Предельно розничная цена', 'Retail cap'), CODE, L(`${CODE} манбаси`, `Источник ${CODE}`, `${CODE} source`), L('Ҳолати', 'Статус', 'Status'), L('Каталогда', 'В каталоге', 'In the catalog'), L('Янгиланган', 'Обновлено', 'Updated')];
     const mxT = p => mxCode(p) || (mxSt(p) === 'applied' ? L('Ариза юборилган', 'Заявка отправлена', 'Applied') + (appDay(appOf(p)) ? ' ' + appDay(appOf(p)) : '') : mxSt(p) === 'none' ? L(`${CODE} олинмаган`, `${CODE} не получен`, 'none') : mxOf(p) === 'yes' ? L('бор', 'есть', 'yes') : '');
     const mxS = p => mxTas(p) ? L('Тасниф', 'Тасниф', 'Tasnif') + (mxDiff(p) ? L(`; ҳисоб-фактурада ${mxInv(p).code}`, `; в счёте-фактуре ${mxInv(p).code}`, `; invoice has ${mxInv(p).code}`) : '')
       : appOf(p)?.code ? L('Тасниф (ариза)', 'Тасниф (заявка)', 'Tasnif (application)') : mxInv(p) ? (mxOf(p) === 'no' ? L(`Тасниф’да йўқ; ҳисоб-фактурада ${mxInv(p).code}`, `В Тасниф нет; в счёте-фактуре ${mxInv(p).code}`, `Not on Tasnif; invoice has ${mxInv(p).code}`) : L('Ҳисоб-фактура', 'Счёт-фактура', 'Invoice')) : mxOf(p) === 'no' ? L('Тасниф', 'Тасниф', 'Tasnif') : '';
-    const body = rows().map(p => [p.gtin, p.uz || '', p.ru || '', p.ruNo || '', dmy(p.ruFrom), p.ruTo ? dmy(p.ruTo) : p.ruForever ? L('муддатсиз', 'бессрочно', 'unlimited') : '', p.atc || '', p.subst || '', p.shelf || '', p.tnved || '',
+    const body = rows().map(p => [p.gtin, p.uz || '', p.ru || '', p.ruNo || '', dmy(p.ruFrom), p.ruTo ? dmy(p.ruTo) : p.ruForever ? L('муддатсиз', 'бессрочно', 'unlimited') : '', p.atc || '', p.subst || '', p.shelf || '', p.tnved || '', rpOf(p)?.price ?? '', rpOf(p)?.retail ?? '',
       mxT(p), mxS(p), (ST[p.status] || [p.status])[0], cat.has(g13(p.gtin)) ? L('бор', 'есть', 'yes') : L('йўқ', 'нет', 'no'), dmy(p.updatedAt)]);
     const ws = XLSX.utils.aoa_to_sheet([head, ...body]);
-    ws['!cols'] = [16, 46, 46, 20, 12, 12, 10, 40, 10, 12, 20, 22, 16, 10, 12].map(w => ({ wch: w }));
+    ws['!cols'] = [16, 46, 46, 20, 12, 12, 10, 40, 10, 12, 14, 14, 20, 22, 16, 10, 12].map(w => ({ wch: w }));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Asl Belgisi');
     const d = new Date(); XLSX.writeFile(wb, `Asl-Belgisi-mahsulotlar-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.xlsx`);
   });
@@ -2160,6 +2186,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       return gate(`<h2>${L('Аввал сайтга киринг', 'Сначала войдите на сайт', 'Sign in first')}</h2><p class="mut">${L('Бу саҳифа фақат тизимга кирган ходимлар учун. Асосий сайтда кириб, шу саҳифани қайта очинг.', 'Эта страница только для вошедших сотрудников. Войдите на основном сайте и откройте страницу снова.', 'This page is for signed-in staff only. Sign in on the main site and open this page again.')}</p><p><a class="btn p" href="./">${L('Асосий сайтга ўтиш', 'Перейти на основной сайт', 'Go to the main site')}</a></p>`);
     // The site catalogue (built-in list and barcodes the admin added) and this browser's saved MXIK checks.
     try { const c = await fetch('catalog.json', { cache: 'no-cache' }).then(r => r.json()); catRows = (c.catalog || []).filter(Array.isArray); catRows.forEach(r => cat.add(String(r[0]))); } catch {}
+    try { RP = await fetch('refprice.json', { cache: 'no-cache' }).then(r => r.json()); } catch {}
     try { Object.keys(ls('bayan-cat-extra') || {}).forEach(g => cat.add(g)); } catch {}
     try { const t = await token(); const r = t && await fetch(`${DB}/settings/catalog.json?shallow=true&auth=${encodeURIComponent(t)}`); if (r && r.ok) Object.keys(await r.json() || {}).forEach(g => cat.add(g)); } catch {}
     try { for (const [g, r] of ls('bayan-ikpu-results') || []) setAns(String(g), r.state, (r.items || []).filter(i => i && i.mxikCode).map(i => ({ code: String(i.mxikCode), name: i.mxikName || '' })), 0); } catch {}
