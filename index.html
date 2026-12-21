@@ -1868,7 +1868,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v21.12-0850</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v21.12-0910</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -3132,11 +3132,14 @@ q.addEventListener('input', () => {
 
 // What a camera or a 2D scanner reads, turned into something the search understands:
 // a marking DataMatrix (GS1: 01 + 14-digit GTIN + 21 serial…) gives its GTIN, a tasnif QR gives the bare MXIK code.
-// A keyboard-type 2D scanner on a computer set to the Russian/Uzbek layout types Cyrillic letters for the code's Latin ones;
+// A keyboard-type 2D scanner on a computer set to the Russian/Uzbek layout types Cyrillic letters (and other signs) for the code's Latin ones;
 // when the text otherwise looks like a marking code, the keys are mapped back to the US layout.
-const RU_KEYS = 'йцукенгшщзхъфывапролджэячсмитьбюё', US_KEYS = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
-const unLayout = t => /^\(?01\)?\d{14}/.test(t) && /[а-яё]/i.test(t)
-  ? t.replace(/[а-яё]/gi, c => { const i = RU_KEYS.indexOf(c.toLowerCase()); if (i < 0) return c; const u = US_KEYS[i]; return c === c.toLowerCase() ? u : u.toUpperCase(); }) : t;
+// Russian and Uzbek Cyrillic keys (xkb ru/uz: ў = O, қ = S, ғ = -, ҳ = =); in both the slash key types «.» and «,», Shift+7 types «?».
+// An Uzbek Latin keyboard types ʻ for the apostrophe key.
+const KB_CYR = 'йцукенгшщзхъфывапролджэячсмитьбюёўқғҳ', KB_US = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`os-=";
+const KB_CYR_UP = 'ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮЁЎҚҒҲ', KB_US_UP = 'QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>~OS_+', KB_SYM = { '.': '/', ',': '?', '?': '&' };
+const unLayout = t => { t = String(t ?? ''); if (!/^\(?01\)?\d{14}/.test(t)) return t; t = t.replace(/[ʻʼ‘’]/g, "'"); if (!/[а-яёўқғҳ]/i.test(t)) return t;
+  return t.replace(/[^\x00-\x7f]|[.,?]/g, c => { let i = KB_CYR.indexOf(c); if (i >= 0) return KB_US[i]; i = KB_CYR_UP.indexOf(c); if (i >= 0) return KB_US_UP[i]; return KB_SYM[c] ?? c; }); };
 function scanCode(raw) {
   let t = unLayout(String(raw || '')).replace(/^\](?:d2|C1|Q3|e0)/, '').replace(/[\x1d\u241d]/g, '\x1d').trim();
   const d = t.replace(/\s+/g, '');
