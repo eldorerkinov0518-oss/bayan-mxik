@@ -1031,8 +1031,8 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   html.lshut .list > :not(h2) { display: none !important; }
   /* The admin can freeze every moving effect for everyone (settings/still); the camera scanner keeps its beam. */
   html.still *:not(.scanov *), html.still *:not(.scanov *)::before, html.still *:not(.scanov *)::after { animation-play-state: paused !important; }
-  /* Winter snow (settings/snow, admin switch): one canvas over the page that never takes clicks. */
-  #snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; display: none; }
+  /* Winter snow (settings/snow, admin switch): one canvas BEHIND the page content (z-index -1), so cards and text stay clear; never takes clicks. */
+  #snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; display: none; }
   html.snow #snow { display: block; }
   @media print { #snow { display: none !important; } }
   .list h2 span { color: var(--muted); font-weight: 500; font-size: 15px; }
@@ -1874,7 +1874,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v21.12-1000</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v21.12-1040</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -4237,20 +4237,32 @@ document.querySelectorAll('.tglnk').forEach(a => {
   // the tab is hidden or the device asks for reduced motion; fewer flakes on phones.
   let snow = document.documentElement.classList.contains('snow');
   const snowB = document.getElementById('snowbtn'), snowC = document.getElementById('snow'), snowX = snowC.getContext('2d');
-  const SPR = [3, 5, 8, 12].map(r => { const c = document.createElement('canvas'), d = r * 2 + 8, x = c.getContext('2d'); c.width = c.height = d;
-    const g = x.createRadialGradient(d / 2, d / 2, 0, d / 2, d / 2, r + 3); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(255,255,255,.95)');
-    g.addColorStop(.8, 'rgba(150,180,215,.3)'); g.addColorStop(1, 'rgba(150,180,215,0)'); x.fillStyle = g; x.beginPath(); x.arc(d / 2, d / 2, r + 3, 0, 7); x.fill(); return c; });
+  // Six-armed snowflake sprites (3 designs × 4 sizes), drawn once at double resolution: white arms with a soft blue-grey edge.
+  const SPR = [];
+  [9, 13, 18, 25].forEach((R, s) => { SPR[s] = [0, 1, 2].map(kind => { const q = 2, d = Math.ceil(R * 2 + 10), c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = c.height = d * q; x.scale(q, q); x.translate(d / 2, d / 2); x.lineCap = 'round'; x.lineJoin = 'round';
+    const arm = () => { x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R);
+      const br = kind === 0 ? [[.42, .32], [.68, .24]] : kind === 1 ? [[.35, .22], [.58, .3], [.8, .16]] : [[.55, .36]];
+      for (const [p, l] of br) { const y = -R * p, dx = Math.sin(Math.PI / 3) * R * l, dy = Math.cos(Math.PI / 3) * R * l; x.moveTo(0, y); x.lineTo(-dx, y - dy); x.moveTo(0, y); x.lineTo(dx, y - dy); }
+      if (kind === 2) { x.moveTo(0, -R * .25); x.lineTo(-R * .13, -R * .38); x.lineTo(0, -R * .5); x.lineTo(R * .13, -R * .38); x.closePath(); } };
+    const paint = (col, w) => { x.strokeStyle = col; x.lineWidth = w; for (let i = 0; i < 6; i++) { x.save(); x.rotate(i * Math.PI / 3); arm(); x.stroke(); x.restore(); }
+      if (kind !== 1) { x.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; x[i ? 'lineTo' : 'moveTo'](Math.sin(a) * R * .17, -Math.cos(a) * R * .17); } x.closePath(); x.stroke(); } };
+    const w = Math.max(1.1, R / 9);
+    x.shadowColor = 'rgba(40,80,140,.45)'; x.shadowBlur = 3; paint('rgba(110,150,200,.75)', w + 1.6); x.shadowBlur = 0; paint('#fff', w);
+    return c; }); });
   let flakes = [], snowW = 0, snowH = 0, snowRaf = 0, snowT = 0;
-  const flake = top => { const k = Math.random(), s = k < .5 ? 0 : k < .8 ? 1 : k < .95 ? 2 : 3;
-    return { x: Math.random() * snowW, y: top ? -20 : Math.random() * snowH, s, v: 18 + s * 14 + Math.random() * 18, a: Math.random() * 6.3, w: .4 + Math.random() * 1.2, sw: 10 + Math.random() * 25, o: .55 + Math.random() * .45 }; };
+  const flake = top => { const k = Math.random(), s = k < .45 ? 0 : k < .75 ? 1 : k < .93 ? 2 : 3;
+    return { x: Math.random() * snowW, y: top ? -30 : Math.random() * snowH, s, k: Math.floor(Math.random() * 3), v: 22 + s * 12 + Math.random() * 18, a: Math.random() * 6.3, w: .4 + Math.random() * 1.1, sw: 10 + Math.random() * 25,
+      r: Math.random() * 6.3, rv: (Math.random() - .5) * 1.4, o: .75 + Math.random() * .25 }; };
   const snowSize = () => { const dpr = Math.min(devicePixelRatio || 1, 2); snowW = innerWidth; snowH = innerHeight; snowC.width = snowW * dpr; snowC.height = snowH * dpr; snowX.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(160, Math.max(40, snowW * snowH / 9000))); while (flakes.length < n) flakes.push(flake(false)); flakes.length = n; };
+    const n = Math.round(Math.min(70, Math.max(20, snowW * snowH / 19000))); while (flakes.length < n) flakes.push(flake(false)); flakes.length = n; };
   const snowStep = t => { snowRaf = 0; if (!snow) return; const dt = Math.min(.05, (t - (snowT || t)) / 1000); snowT = t;
     const frozen = document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    snowX.clearRect(0, 0, snowW, snowH);
-    for (const f of flakes) { if (!frozen) { f.y += f.v * dt; f.a += f.w * dt; if (f.y > snowH + 20) Object.assign(f, flake(true)); }
-      const sp = SPR[f.s], x = f.x + Math.sin(f.a) * f.sw; snowX.globalAlpha = f.o; snowX.drawImage(sp, x - sp.width / 2, f.y - sp.height / 2); }
-    snowX.globalAlpha = 1; if (!frozen && !document.hidden) snowRaf = requestAnimationFrame(snowStep); else snowT = 0; };
+    const dpr = snowC.width / (snowW || 1); snowX.setTransform(dpr, 0, 0, dpr, 0, 0); snowX.clearRect(0, 0, snowW, snowH);
+    for (const f of flakes) { if (!frozen) { f.y += f.v * dt; f.a += f.w * dt; f.r += f.rv * dt; if (f.y > snowH + 30) Object.assign(f, flake(true)); }
+      const sp = SPR[f.s][f.k], h = sp.width / 4, c = Math.cos(f.r) / 2, n = Math.sin(f.r) / 2;
+      snowX.setTransform(dpr * c, dpr * n, -dpr * n, dpr * c, dpr * (f.x + Math.sin(f.a) * f.sw), dpr * f.y); snowX.globalAlpha = f.o; snowX.drawImage(sp, -h * 2, -h * 2); }
+    snowX.globalAlpha = 1; snowX.setTransform(dpr, 0, 0, dpr, 0, 0); if (!frozen && !document.hidden) snowRaf = requestAnimationFrame(snowStep); else snowT = 0; };
   const snowGo = () => { if (snow && !snowRaf) snowRaf = requestAnimationFrame(snowStep); };
   const showSnow = () => { document.documentElement.classList.toggle('snow', snow); try { localStorage.setItem('bayan-snow', snow ? '1' : ''); } catch {}
     snowB.textContent = snow ? '❄ Қор: ёқиқ' : '❄ Қор: ўчиқ'; snowB.classList.toggle('on', snow); i18nApply(snowB.parentNode);
