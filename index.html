@@ -1886,7 +1886,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v21.12-1420</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v21.12-1450</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -6586,11 +6586,11 @@ document.addEventListener('click', e => {
   const fk = k => String(k).replace(/[^A-Za-z0-9_-]/g, c => { const n = c.charCodeAt(0); return n < 256 ? '~' + n.toString(16).padStart(2, '0') : '~~' + n.toString(16).padStart(4, '0'); });
   const z = n => String(n).padStart(2, '0');
   const fmt = t => { const d = new Date(t); return isNaN(d) || !t ? '' : `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`; };
-  let uid = '';
+  let uid = '', myMail = '';
   const myUid = async () => {
     if (uid) return uid;
     const t = await window.userToken?.();
-    try { uid = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id || ''; } catch {}
+    try { const c = JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); uid = c.user_id || ''; myMail = c.email || ''; } catch {}
     return uid;
   };
   const H = s => esc(s);
@@ -6665,15 +6665,28 @@ document.addEventListener('click', e => {
     if (only) { const n = document.getElementById('whtopn'); if (n) n.textContent = ADM() ? L('Админ', 'Админ', 'Admin') : (ROLES[role] || ''); }
     if (want && !btn.hidden) { want = false; if (!open) toggle(true); setTimeout(() => btn.scrollIntoView({ block: 'start', behavior: 'smooth' }), 80);
       const mq = /^(\d{8,14}):(.+)$/.exec(new URLSearchParams(location.search).get('med') || ''); if (mq) (loading ? loadAll() : Promise.resolve()).then(() => openMed(mq[1], mq[2])); } };
+  // A slow or broken connection is not «no access»: without the account (token) or an answer from the database the
+  // check is tried again a few times, and only then the person is told it is the connection (Alex 21.12: staff with
+  // access saw «нет доступа»).
+  let roleTry = 0;
   const checkRole = async () => {
     if (ADM()) return showBtn();
-    try { await myUid(); const v = uid ? await db(`whUsers/${uid}`) : null; role = ROLES[v] ? v : ''; }
-    catch (e) { if (e.status) role = ''; }
+    let fail = false;
+    try { await myUid(); if (!uid) fail = true; const v = uid ? await db(`whUsers/${uid}`) : null; if (uid) role = ROLES[v] ? v : ''; }
+    catch (e) { if (e.status) role = ''; else fail = true; }
+    if (fail && document.documentElement.classList.contains('locked')) return;
+    if (fail && roleTry < 4) { roleTry++; showBtn(); setTimeout(checkRole, 1500 * roleTry); return; }
+    if (fail && want && btn.hidden) { want = false; alert(L('Сервер билан боғланиб бўлмади, омбор рухсатини текшириб бўлмади. Интернетни текшириб, саҳифани янгиланг.', 'Не удалось связаться с сервером и проверить доступ к складу. Проверьте интернет и обновите страницу.', 'Could not reach the server to check warehouse access. Check the connection and reload.')); return; }
+    roleTry = 0;
     try { invOk = uid ? (await db(`settings/whInvOut/${uid}`)) === true : false; } catch { invOk = false; }
     try { localStorage.setItem('bayan-wh-role', role); } catch {}
     if (tabAuto && tab !== tab0()) { tab = tab0(); if (tab === 'okk') loadAsl(); }
     showBtn(); draw();
-    if (want && btn.hidden) { want = false; alert(L('Омбор бўлимига рухсатингиз йўқ. Администратордан сўранг.', 'У вас нет доступа к разделу «Склад». Обратитесь к администратору.', 'You have no access to the warehouse. Ask the administrator.')); }
+    if (want && btn.hidden) { want = false;
+      // The account is named, so the admin sees at once when the access was given to another account of the same person.
+      const nm = (() => { try { return JSON.parse(localStorage.getItem('bayan-user-name') || 'null') || ''; } catch { return ''; } })(), acc = [nm, myMail].filter(Boolean).join(', ');
+      alert(L('Омбор бўлимига рухсатингиз йўқ. Администратордан сўранг.', 'У вас нет доступа к разделу «Склад». Обратитесь к администратору.', 'You have no access to the warehouse. Ask the administrator.')
+        + (acc ? '\n\n' + L(`Сиз кирган ҳисоб: ${acc}. Рухсат айнан шу ҳисобга берилганини текширинг.`, `Вы вошли как: ${acc}. Проверьте, что доступ выдан именно этому аккаунту.`, `Signed in as: ${acc}. Check that access was given to this very account.`) : '')); }
   };
 
   // Data: shelves, the code register (read once, then only what changed) and the last 1C balance sheet.
@@ -8022,10 +8035,15 @@ document.addEventListener('click', e => {
     if (staffErr) return `<p class="er">${H(staffErr)}</p>`;
     if (!staff) return `<p class="s">${H(L('Юкланмоқда…', 'Загрузка…', 'Loading…'))}</p>`;
     const ul = Object.entries(staff.u).filter(([id]) => id !== ADMIN_ID && id !== uid).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+    // Alex 21.12: a person can have two accounts (own e-mail, then one the admin or Telegram opened); the role must go
+    // to the one they sign in with, so same-name accounts are marked.
+    const nk = n => String(n || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-яўқғҳ0-9]/g, ''), twin = new Map();
+    for (const [, u] of ul) { const k = nk(u.name); if (k) twin.set(k, (twin.get(k) || 0) + 1); }
     const perm = r => r === 'view' ? '👁' : (PERM[r] || '').split(' ').filter(p => MODES[p] || p === 'fix' || p === 'cert').map(p => p === 'fix' ? '✓' : p === 'cert' ? '📄' : MODES[p][0]).join(' ');
     return `<div class="chkstaff"><p class="s">${H(L('Ходим аввал сайтга ўз ҳисоби билан кирган бўлиши керак, шунда у шу рўйхатда чиқади. Ходимларни фақат админ қўшади; бош омборчи омбордаги ҳамма амалларни бажаради; омбор ходими жойлайди ва брак/муаммоли белгилайди; лаборант намуна олади; ОКК «ОКК омбори»да ўзига берилган намуналарни кўради ва сертификат юклайди (серия карантиндан чиқади), намунани эса омбор ходими сканерлаб беради; «фақат омборни кўради» ҳисобот, жойлар ва сертификатларни кўради, ҳеч нарсани ўзгартира олмайди.', 'Сотрудник должен хотя бы раз войти на сайт, тогда он появится в списке. Сотрудников добавляет только админ; заведующий делает на складе всё; кладовщик размещает и отмечает брак/проблемы; лаборант берёт образцы; ОКК видит в «Складе ОКК» переданные ему образцы и загружает сертификаты (серия выходит из карантина), а отбор сканирует кладовщик; «только просмотр склада» видит отчёты, места и сертификаты и ничего не может менять.', 'A person must sign in to the site once to appear here. Only the admin adds staff; the head does everything in the warehouse; a worker puts away and marks defects/problems; a lab technician takes samples; QC sees the samples handed to it in «QC store» and uploads certificates (the series leaves quarantine), while the storekeeper scans the samples; «views the warehouse only» sees the reports, places and certificates and can change nothing.'))}</p><div class="ul">`
       + (ul.map(([id, u]) => { const v = staff.c[id], lock = !ADM() && v === 'lead';
-        return `<label><b>${H(u.name || '—')}</b> <small>${H(u.email || '')}</small>${v ? ` <small class="whp">${perm(v)}</small>` : ''}<select data-role="${H(id)}"${lock ? ' disabled' : ''}><option value="">—</option>${Object.entries(ROLES).filter(([r]) => ADM() || r !== 'lead' || v === 'lead').map(([r, t]) => `<option value="${r}"${v === r ? ' selected' : ''}>${H(t)}</option>`).join('')}</select></label>${ADM() && (v === 'staff' || v === 'lead') ? `<label class="whio"><input type="checkbox" data-io="${H(id)}"${staff.io?.[id] === true ? ' checked' : ''}> 🚚 ${H(L('Имзо кутаётган фактура бўйича қўлда омбордан чиқариши мумкин', 'Может вручную снимать со склада по неподписанным счёт-фактурам', 'May take out by hand on unsigned invoices'))}</label>` : ''}`; }).join('') || `<p class="s">${H(L('Ҳали рўйхатдан ўтган ходим йўқ.', 'Зарегистрированных сотрудников пока нет.', 'No staff have registered yet.'))}</p>`) + `</div></div>`;
+        const tw = twin.get(nk(u.name)) > 1 ? ` <small class="er" title="${H(L('Бу одамнинг бир нечта ҳисоби бор. Рухсатни у кирадиган ҳисобга беринг (email’ига қаранг).', 'У этого человека несколько аккаунтов. Дайте доступ тому, с которым он входит (смотрите email).', 'This person has several accounts. Give access to the one they sign in with (see the e-mail).'))}">⚠ ${twin.get(nk(u.name))} ${H(L('та ҳисоб', 'акк.', 'accounts'))}</small>` : '';
+        return `<label><b>${H(u.name || '—')}</b> <small>${H(u.email || '')}</small>${tw}${v ? ` <small class="whp">${perm(v)}</small>` : ''}<select data-role="${H(id)}"${lock ? ' disabled' : ''}><option value="">—</option>${Object.entries(ROLES).filter(([r]) => ADM() || r !== 'lead' || v === 'lead').map(([r, t]) => `<option value="${r}"${v === r ? ' selected' : ''}>${H(t)}</option>`).join('')}</select></label>${ADM() && (v === 'staff' || v === 'lead') ? `<label class="whio"><input type="checkbox" data-io="${H(id)}"${staff.io?.[id] === true ? ' checked' : ''}> 🚚 ${H(L('Имзо кутаётган фактура бўйича қўлда омбордан чиқариши мумкин', 'Может вручную снимать со склада по неподписанным счёт-фактурам', 'May take out by hand on unsigned invoices'))}</label>` : ''}`; }).join('') || `<p class="s">${H(L('Ҳали рўйхатдан ўтган ходим йўқ.', 'Зарегистрированных сотрудников пока нет.', 'No staff have registered yet.'))}</p>`) + `</div></div>`;
   };
   // Alex 18.12: «отборни склад сканер қилиб беради ва ОКК омбори ҳам очилсин, олган отборларини кўриб туради». The samples
   // the storekeeper scanned out to ОКК, by medicine and series, with the certificate each series has or still waits for.
