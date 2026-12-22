@@ -2269,5 +2269,37 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   })();
 }
 </script>
+<script>{
+  // Stale copy guard (22.12.2026, Alex saw v09.12 on the server address): when the page shown is an older saved copy than the one
+  // the server has now (its Last-Modified is newer than this document's), reload once if nothing has been typed or clicked yet,
+  // otherwise offer a button. Asked a few times after the load, because the copy is shown exactly when the network was away.
+  const mine = Date.parse(document.lastModified), key = 'bayan-stale' + location.pathname;
+  const lang = (() => { try { return localStorage.getItem('bayan-lang') || 'uz'; } catch { return 'uz'; } })();
+  const T = (uz, ru, en) => lang === 'ru' ? ru : lang === 'en' ? en : uz;
+  let acted = false, done = false;
+  for (const ev of ['keydown', 'pointerdown']) addEventListener(ev, () => { acted = true; }, { capture: true, passive: true });
+  const bar = () => {
+    if (document.getElementById('stalebar')) return;
+    const b = document.createElement('div'); b.id = 'stalebar';
+    b.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99;display:flex;gap:10px;align-items:center;max-width:94vw;padding:8px 10px 8px 14px;border-radius:12px;background:#fff7ed;color:#7c2d12;border:1px solid #fdba74;box-shadow:0 8px 24px rgba(0,0,0,.18);font:600 13.5px/1.3 Inter,system-ui,sans-serif';
+    b.innerHTML = `<span>${T('Сайтнинг эски сақланган нусхаси очилган.', 'Открыта старая сохранённая копия сайта.', 'An old saved copy of the site is shown.')}</span><button type="button" style="border:0;border-radius:9px;padding:7px 12px;background:#c2410c;color:#fff;font:inherit;cursor:pointer;white-space:nowrap">🔄 ${T('Янгилаш', 'Обновить', 'Reload')}</button>`;
+    b.querySelector('button').addEventListener('click', () => location.reload());
+    document.body.append(b);
+  };
+  const ask = async () => {
+    if (done || !/^https?:$/.test(location.protocol) || !mine) return;
+    try {
+      const r = await fetch(location.pathname + '?fresh=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
+      const lm = Date.parse(r.headers.get('Last-Modified') || '');
+      if (!r.ok || !lm) return;
+      done = true;
+      if (lm - mine < 120000) return;
+      let tried = ''; try { tried = sessionStorage.getItem(key) || ''; sessionStorage.setItem(key, String(lm)); } catch { tried = String(lm); }
+      if (!acted && tried !== String(lm)) location.reload(); else bar();
+    } catch {}
+  };
+  for (const ms of [2500, 12000, 45000]) setTimeout(ask, ms);
+  addEventListener('online', ask);
+}</script>
 </body>
 </html>
