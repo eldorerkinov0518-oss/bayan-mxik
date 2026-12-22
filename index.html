@@ -1039,8 +1039,9 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   @media print { #snow { display: none !important; } }
   /* New Year fireworks and Qorbobo's sleigh (settings/nyfx): over the page, never takes clicks; .show is the once-a-day full-screen part. */
   #nyfx { position: fixed; left: 0; top: 0; width: 100vw; z-index: 25; pointer-events: none; opacity: 0; transition: opacity .4s; } #nyfx.show { z-index: 9990; }
+  #nysnd { position: fixed; left: 50%; top: 68%; transform: translateX(-50%); z-index: 9991; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 9px 18px; background: rgba(20,14,70,.75); color: #fff; font: 600 14px var(--font), sans-serif; cursor: pointer; }
   .arow #nysee { margin-left: auto; } .viewsw #nyagain { font-size: 18px; line-height: 18px; border-left: 1px solid var(--line); } .viewsw #nyagain[hidden] { display: none; }
-  @media print { #nyfx { display: none !important; } }
+  @media print { #nyfx, #nysnd { display: none !important; } }
   .list h2 span { color: var(--muted); font-weight: 500; font-size: 15px; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
   .qx { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: #eef0f7; color: var(--muted); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 14px; }
@@ -2046,7 +2047,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v22.12-1010</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v22.12-1020</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -9384,7 +9385,8 @@ document.addEventListener('click', e => {
 }</script>
 <script>{
   // New Year fireworks and Qorbobo's sleigh (Alex, 22.12.2026), 1 December – 14 January only (html.nyx). Two parts:
-  //  · show: once a day per browser, ten seconds over the whole screen with a greeting; any click, key or scroll ends it at once;
+  //  · show: at every page load and at 10:00, 14:00 and 17:00 Tashkent time while the page is open (Alex, 22.12.2026), ten seconds over the
+  //    whole screen with a greeting; any click, key or scroll ends it at once;
   //  · pass: every five minutes a small sleigh crosses the top bar and drops gifts that fade out in the header.
   // The canvas never takes clicks and exists only while something is moving. Admin switch: settings/nyfx (missing = on), cached in bayan-nyfx.
   // Frozen effects (settings/still), reduced motion, a hidden tab, the sign-in screen, the camera scanner and the warehouse window all keep it away.
@@ -9451,9 +9453,33 @@ document.addEventListener('click', e => {
     x.restore();
   };
 
+  // Sleigh bells and the «Jingle Bells» chorus (1857, public domain), synthesised, only with the full-screen show. Browsers keep a page silent
+  // until its first click, so after a reload the 🔔 button turns the sound on; the same button mutes it for good in this browser (bayan-ny-mute).
+  const NOTE = { C: 1046.5, D: 1174.7, E: 1318.5, F: 1396.9, G: 1568 };
+  const TUNE = 'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'.split(' ').map(n => [NOTE[n[0]], +n.slice(1)]);
+  const jingle = (ac, out) => {
+    const t0 = ac.currentTime + .08, q = .29;
+    const tone = (f, at, len, vol, type) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .004); g.gain.exponentialRampToValueAtTime(.0001, at + len); o.connect(g).connect(out); o.start(at); o.stop(at + len + .02); };
+    let b = 0;
+    for (const [f, d] of TUNE) { const at = t0 + b * q, len = .5 + d * .3; tone(f, at, len, .3); tone(f * 2.76, at, len * .45, .09); tone(f * 5.4, at, len * .2, .04); tone(f / 2, at, len * .8, .1, 'triangle'); b += d; }
+    const nb = ac.createBuffer(1, Math.floor(ac.sampleRate * .12), ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / nd.length * 5);
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500; hp.connect(out);
+    for (let i = 0; i < b * 2; i++) { const at = t0 + i * q / 2, v = i % 2 ? .1 : .2, n = ac.createBufferSource(), g = ac.createGain(); n.buffer = nb; g.gain.value = v; n.connect(g).connect(hp); n.start(at); for (const f of [5200, 6350, 7480]) tone(f, at, .09, v * .12); }
+  };
+  let ac = null, snd = null;
+  const muted = () => ls('bayan-ny-mute') === '1';
+  const sndPaint = () => { if (run?.pill) run.pill.textContent = snd ? L('🔕 Овозни ўчириш', '🔕 Выключить звук', '🔕 Mute') : L('🔔 Овозни ёқиш', '🔔 Включить звук', '🔔 Sound on'); };
+  const quiet = () => { if (!snd) return; const s = snd, a = ac; snd = null; s.gain.cancelScheduledValues(a.currentTime); s.gain.setTargetAtTime(0, a.currentTime, .1); setTimeout(() => { s.disconnect(); if (!snd) a.suspend().catch(() => {}); }, 600); };
+  const bells = () => {
+    if (muted() || !window.AudioContext) return;
+    try { ac ||= new AudioContext(); } catch { return; }
+    const go = () => { if (!run?.show || snd || muted() || ac.state !== 'running') return; snd = ac.createGain(); snd.gain.value = .8; snd.connect(ac.destination); jingle(ac, snd); sndPaint(); };
+    ac.onstatechange = go; if (ac.state === 'running') go(); else ac.resume().catch(() => {});
+  };
+
   const blocked = () => H.classList.contains('locked') || H.classList.contains('still') || H.classList.contains('whonly') || document.hidden
     || matchMedia('(prefers-reduced-motion: reduce)').matches || !!document.querySelector('.scanov:not([hidden])');
-  const stop = now => { const r = run; if (!r) return; run = null; cancelAnimationFrame(r.raf); r.cv.style.opacity = '0'; setTimeout(() => r.cv.remove(), now ? 0 : 450); };
+  const stop = now => { const r = run; if (!r) return; run = null; quiet(); r.pill?.remove(); cancelAnimationFrame(r.raf); r.cv.style.opacity = '0'; setTimeout(() => r.cv.remove(), now ? 0 : 450); };
   const play = show => {
     stop(true);
     const W = innerWidth, mob = W < 760, hero = document.querySelector('.hero')?.getBoundingClientRect(), bar = document.querySelector('.topbar')?.getBoundingClientRect();
@@ -9510,15 +9536,21 @@ document.addEventListener('click', e => {
       run.raf = requestAnimationFrame(frame);
     };
     run = { cv, show, t0: Date.now(), raf: requestAnimationFrame(frame) };
+    if (show && window.AudioContext) {
+      const b = run.pill = document.createElement('button'); b.type = 'button'; b.id = 'nysnd'; b.tabIndex = -1; document.body.append(b); sndPaint();
+      b.addEventListener('click', () => { if (snd) { ls('bayan-ny-mute', '1'); quiet(); sndPaint(); } else { ls('bayan-ny-mute', ''); bells(); } });
+      bells();
+    }
     return true;
   };
 
   // Work comes first: any click, key, scan or scroll ends the full-screen show (the click itself still reaches the page).
-  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(ev, () => { lastAct = Date.now(); if (run?.show && Date.now() - run.t0 > 300) stop(); }, { capture: true, passive: true });
+  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(ev, e => { lastAct = Date.now(); if (ev === 'pointerdown' && e.target?.id === 'nysnd') return; if (run?.show && Date.now() - run.t0 > 300) stop(); }, { capture: true, passive: true });
   addEventListener('resize', () => { if (run && innerWidth !== parseFloat(getComputedStyle(run.cv).width)) stop(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(true); });
 
-  const today = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+  // The slot that is due now, such as '2026-12-22 14'; it stays due for 30 minutes, so it waits for a quiet moment but never comes hours late.
+  const slot = () => { const d = new Date(Date.now() + 5 * 3600e3).toISOString(), h = +d.slice(11, 13); return [10, 14, 17].includes(h) && +d.slice(14, 16) < 30 ? d.slice(0, 10) + ' ' + h : ''; };
   const nyBtn = document.createElement('button'), seeBtn = document.createElement('button');
   const paint = () => { nyBtn.textContent = on ? L('🎅 Қорбобо: ёқиқ', '🎅 Дед Мороз: включён', '🎅 Santa: on') : L('🎅 Қорбобо: ўчиқ', '🎅 Дед Мороз: выключен', '🎅 Santa: off'); nyBtn.classList.toggle('on', on); };
   const setOn = v => { on = v; ls('bayan-nyfx', v ? '' : '0'); paint(); if (!v) stop(); };
@@ -9539,23 +9571,24 @@ document.addEventListener('click', e => {
   const row = document.querySelector('.arow[data-slot="snowbtn"]');
   if (row) {
     const r = document.createElement('div'); r.className = 'arow'; r.id = 'nyrow';
-    r.innerHTML = `<span><b>${L('Салют ва Қорбобо', 'Салют и Дед Мороз', 'Fireworks and Santa')}</b><small>${L('1 декабрдан 14 январгача: кунига бир марта катта томоша, ҳар 5 дақиқада тепадан ўтадиган кичик чана. Ҳамма учун ёқилади ёки ўчирилади.', 'С 1 декабря по 14 января: раз в день большое представление, каждые 5 минут маленькие сани в верхней строке. Включается или выключается для всех.', '1 December to 14 January: a big show once a day and a small sleigh along the top bar every 5 minutes. Turned on or off for everyone.')}</small></span>`;
+    r.innerHTML = `<span><b>${L('Салют ва Қорбобо', 'Салют и Дед Мороз', 'Fireworks and Santa')}</b><small>${L('1 декабрдан 14 январгача: саҳифа очилганда ҳамда соат 10:00, 14:00 ва 17:00 да катта томоша, ҳар 5 дақиқада тепадан ўтадиган кичик чана. Ҳамма учун ёқилади ёки ўчирилади.', 'С 1 декабря по 14 января: большое представление при открытии страницы и в 10:00, 14:00 и 17:00, каждые 5 минут маленькие сани в верхней строке. Включается или выключается для всех.', '1 December to 14 January: a big show when the page opens and at 10:00, 14:00 and 17:00, and a small sleigh along the top bar every 5 minutes. Turned on or off for everyone.')}</small></span>`;
     nyBtn.type = seeBtn.type = 'button'; nyBtn.id = 'nybtn'; seeBtn.id = 'nysee'; seeBtn.textContent = L('▶ Кўриш', '▶ Посмотреть', '▶ Preview');
     r.append(seeBtn, nyBtn); row.after(r); paint();
     seeBtn.addEventListener('click', again);
     nyBtn.addEventListener('click', async () => { setOn(!on); try { await window.bayanAdminReq('settings/nyfx', 'PUT', on); } catch { setOn(!on); alert(L('Сақлаб бўлмади. Админ сифатида қайта киринг.', 'Не удалось сохранить. Войдите как админ ещё раз.', 'Could not save. Sign in as admin again.')); } });
   }
   if (H.classList.contains('nyx') && !H.classList.contains('whonly')) {
-    let ready = false, nextPass = Date.now() + 90000;
+    let ready = false, loadShow = true, nextPass = Date.now() + 90000;
     read().finally(() => { ready = true; }); setInterval(() => { if (!document.hidden) read(); }, 60000);
     setInterval(() => {
       if (!ready || !on || run || blocked()) return;
-      const now = Date.now();
-      if (ls('bayan-ny-day') !== today()) { if (now - lastAct > 3000 && performance.now() > 2500) { ls('bayan-ny-day', today()); play(true); nextPass = now + 90000; } }
+      const now = Date.now(), up = performance.now(), sl = slot(), due = sl && ls('bayan-ny-slot') !== sl;
+      if (loadShow && up > 60000) loadShow = false;   // busy since the page opened: leave the person alone
+      if ((loadShow && up > 1500 && now - lastAct > 3000) || (due && now - lastAct > 10000)) { loadShow = false; if (sl) ls('bayan-ny-slot', sl); play(true); nextPass = now + 90000; }
       else if (now > nextPass) { nextPass = now + (play(false) ? 300000 : 30000); }
     }, 1000);
   } else if (row) read();
-  window.bayanNy = play;
+  window.bayanNy = play; play.jingle = jingle;
 }</script>
 </body>
 </html>
