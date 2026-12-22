@@ -1039,7 +1039,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   @media print { #snow { display: none !important; } }
   /* New Year fireworks and Qorbobo's sleigh (settings/nyfx): over the page, never takes clicks; .show is the once-a-day full-screen part. */
   #nyfx { position: fixed; left: 0; top: 0; width: 100vw; z-index: 25; pointer-events: none; opacity: 0; transition: opacity .4s; } #nyfx.show { z-index: 9990; }
-  .arow #nysee { margin-left: auto; }
+  .arow #nysee { margin-left: auto; } .viewsw #nyagain { font-size: 18px; line-height: 18px; border-left: 1px solid var(--line); } .viewsw #nyagain[hidden] { display: none; }
   @media print { #nyfx { display: none !important; } }
   .list h2 span { color: var(--muted); font-weight: 500; font-size: 15px; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
@@ -2046,7 +2046,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v22.12-1000</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v22.12-1010</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -9523,13 +9523,26 @@ document.addEventListener('click', e => {
   const paint = () => { nyBtn.textContent = on ? L('🎅 Қорбобо: ёқиқ', '🎅 Дед Мороз: включён', '🎅 Santa: on') : L('🎅 Қорбобо: ўчиқ', '🎅 Дед Мороз: выключен', '🎅 Santa: off'); nyBtn.classList.toggle('on', on); };
   const setOn = v => { on = v; ls('bayan-nyfx', v ? '' : '0'); paint(); if (!v) stop(); };
   const read = () => fetch(`${CHAT_DB}/settings/nyfx.json`).then(r => r.ok ? r.json() : undefined).then(v => { if (v !== undefined && (v !== false) !== on) setOn(v !== false); }).catch(() => {});
+  // The admin can play the show again at any time, on the admin's own screen only: 🎅 beside the phone/computer switch, and ▶ in the admin panel.
+  const again = () => {
+    if (H.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) { alert(L('Ҳаракатли эффектлар қотирилган. Аввал уларни ёқинг.', 'Движущиеся эффекты остановлены. Сначала включите их.', 'Moving effects are frozen. Turn them on first.')); return; }
+    play(true);
+  };
+  const sw = document.getElementById('viewsw');
+  if (sw && H.classList.contains('nyx')) {
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'nyagain'; b.hidden = true; b.textContent = '🎅';
+    b.title = L('Салют ва Қорбобони яна кўрсатиш', 'Показать салют и Деда Мороза ещё раз', 'Play the fireworks and Santa again'); b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', again); sw.append(b);
+    const see = () => { const h = !ls('bayan-admin-rt'); if (h !== b.hidden) { b.hidden = h; dispatchEvent(new Event('resize')); } };   // resize moves the install button along
+    see(); setInterval(see, 2000);
+  }
   const row = document.querySelector('.arow[data-slot="snowbtn"]');
   if (row) {
     const r = document.createElement('div'); r.className = 'arow'; r.id = 'nyrow';
     r.innerHTML = `<span><b>${L('Салют ва Қорбобо', 'Салют и Дед Мороз', 'Fireworks and Santa')}</b><small>${L('1 декабрдан 14 январгача: кунига бир марта катта томоша, ҳар 5 дақиқада тепадан ўтадиган кичик чана. Ҳамма учун ёқилади ёки ўчирилади.', 'С 1 декабря по 14 января: раз в день большое представление, каждые 5 минут маленькие сани в верхней строке. Включается или выключается для всех.', '1 December to 14 January: a big show once a day and a small sleigh along the top bar every 5 minutes. Turned on or off for everyone.')}</small></span>`;
     nyBtn.type = seeBtn.type = 'button'; nyBtn.id = 'nybtn'; seeBtn.id = 'nysee'; seeBtn.textContent = L('▶ Кўриш', '▶ Посмотреть', '▶ Preview');
     r.append(seeBtn, nyBtn); row.after(r); paint();
-    seeBtn.addEventListener('click', () => { if (!play(true) || blocked()) stop(true); });
+    seeBtn.addEventListener('click', again);
     nyBtn.addEventListener('click', async () => { setOn(!on); try { await window.bayanAdminReq('settings/nyfx', 'PUT', on); } catch { setOn(!on); alert(L('Сақлаб бўлмади. Админ сифатида қайта киринг.', 'Не удалось сохранить. Войдите как админ ещё раз.', 'Could not save. Sign in as admin again.')); } });
   }
   if (H.classList.contains('nyx') && !H.classList.contains('whonly')) {
