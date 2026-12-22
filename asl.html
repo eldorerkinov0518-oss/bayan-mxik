@@ -61,6 +61,7 @@ td { padding: 8px 10px; border-top: 1px solid #edf1f6; vertical-align: top; }
 tbody tr { cursor: pointer; } tbody tr:hover { background: #f7f9fd; }
 .b { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .pbx { border: 1px solid #f3d3a5; background: #fffaf0; border-radius: 10px; padding: 8px 14px; } .pbx ul { margin: 6px 0; padding-left: 20px; } .pbx .ok { color: #166534; font-weight: 600; } .pbx .no { color: #991b1b; font-weight: 600; }
+.cpi { display: inline-block; margin-left: 5px; padding: 0 4px; font-size: 12px; font-weight: 400; color: var(--muted); opacity: .45; } tr:hover .cpi, .cpi:focus { opacity: 1; color: var(--b1); }
 .cpv { cursor: copy; border-radius: 4px; } .cpv:hover { background: #fff3c4; outline: 1px dashed #d4a017; } .cpv.cpd { background: #dcfce7; outline: 1px solid #16a34a; }
 .cpt { position: fixed; z-index: 99; background: #14532d; color: #fff; font-size: 12.5px; padding: 5px 10px; border-radius: 7px; pointer-events: none; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
 .kp.flow .dfold { flex: 1 1 100%; text-align: left; background: #fff; border: 1px solid #d8dee9; border-radius: 8px; padding: 4px 10px; font: 600 12.5px var(--font); color: #334155; cursor: pointer; } .kp.flow .dfold span { color: #64748b; font-weight: 500; margin-left: 4px; } html.nochart .sdns { display: none !important; }
@@ -541,6 +542,10 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const other = (n, a) => a && String(a).trim().toLowerCase() !== String(n).trim().toLowerCase() ? String(a).trim() : '';
   const altOf = p => other(nameOf(p), UI === 'uz' ? p.ru : p.uz);
   const an = a => a ? `<small class="an">${esc(a)}</small>` : '';
+  // Names are copied with a click (Alex, 2026-12-22 «nomlarini ko'chirib olinadigan qil»): in a dialog head the name itself,
+  // in a list the small ⧉ beside it, because a click on the row still opens the card.
+  const cpi = v => v ? `<span class="cpv cpi" data-v="${esc(v)}" title="${esc(L('Номдан нусха олиш', 'Скопировать название', 'Copy the name'))}">⧉</span>` : '';
+  const anC = a => a ? `<small class="an">${cpv(a, undefined, '')}</small>` : '';
   // Alex 21.12: the reference price (референт нарх) of each medicine, in the table and in the card. It comes from the
   // Ministry's register (mpa.uz), saved in refprice.json by make-refprice.py; the register has no barcodes, so that script
   // matched each catalog GTIN by name, pack count, volume and strength. Where two register lines still fit with different
@@ -717,7 +722,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     fxClr('p', $('chips'));
     const R = rows();
     $('tb').innerHTML = R.slice(0, 1500).map(p => { const st = ST[p.status] || [p.status || '', 'gy'];
-      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${cpv(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${twinBadge(p)}${an(altOf(p))}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="rp">${rpCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) + wrongBadge(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
+      return `<tr data-g="${esc(p.gtin)}"><td class="mono">${cpv(p.gtin)}</td><td class="pn">${esc(nameOf(p))}${cpi(nameOf(p))}${isNew(p) ? ` <span class="b gr">🆕 ${L('янги', 'новый', 'new')}</span>` : ''}${twinBadge(p)}${altOf(p) ? `<small class="an">${esc(altOf(p))}${cpi(altOf(p))}</small>` : ''}</td><td class="nm">${esc(p.ruNo || '')}</td><td class="dt">${ruCell(p)}</td><td class="rp">${rpCell(p)}</td><td class="ty">${p.status === 'PUBLISHED' || mxCode(p) ? mxCell(p) + wrongBadge(p) : ''}</td><td><span class="b ${st[1]}">${esc(st[0])}</span></td><td class="dt">${esc(dmy(p.updatedAt))}</td></tr>`; }).join('')
       || `<tr><td colspan="${COLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
     $('pFoot').textContent = L(`Кўрсатилди: ${R.length} та. «${CODE}» устуни Тасниф’га мос: Тасниф’да код бўлса код, ариза юборилган бўлса «ариза юборилган», акс ҳолда «${CODE} олинмаган». «${INV}» белгиси корхона ҳисоб-фактураларида ишлатилган кодни кўрсатади.`,
       `Показано: ${R.length}. Столбец «${CODE}» соответствует Тасниф: есть код в Тасниф — код, заявка отправлена — «заявка отправлена», иначе — «${CODE} не получен». Пометка «${INV}» — код из счетов-фактур компании.`,
@@ -890,7 +895,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const openCard = async g => {
     const p = data.products.find(x => x.gtin === g); if (!p) return;
     const st = ST[p.status] || [p.status || '', 'gy'];
-    $('dHead').innerHTML = `<b style="font-size:15px">${esc(nameOf(p))}</b>${an(altOf(p))}<div class="mut mono">GTIN ${cpv(p.gtin)}${p.tnved ? ' · ' + L('ТИФ ТН', 'ТН ВЭД', 'HS') + ' ' + esc(p.tnved) : ''} <span class="b ${st[1]}">${esc(st[0])}</span></div>`;
+    $('dHead').innerHTML = `<b style="font-size:15px">${cpv(nameOf(p), undefined, '')}</b>${anC(altOf(p))}<div class="mut mono">GTIN ${cpv(p.gtin)}${p.tnved ? ' · ' + L('ТИФ ТН', 'ТН ВЭД', 'HS') + ' ' + esc(p.tnved) : ''} <span class="b ${st[1]}">${esc(st[0])}</span></div>`;
     $('dBody').innerHTML = `<p class="mut">${L('Юкланмоқда…', 'Загрузка…', 'Loading…')}</p>`;
     if (!dlg.open) dlg.showModal();
     try {
@@ -1819,7 +1824,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const openSer = key => {
     const r = (ser?.series || []).find(x => x.gtin + '|' + x.series === key); if (!r) return;
     const l = left(r); serCur = r;
-    $('dHead').innerHTML = `<b style="font-size:15px">${esc(sName(r) || r.series)}</b>${an(sAlt(r))}<div class="mut">${L('Серия', 'Серия', 'Batch')} ${cpv(r.series)}${r.gtin ? ' · GTIN ' + cpv(r.gtin) : ''}</div>`;
+    $('dHead').innerHTML = `<b style="font-size:15px">${cpv(sName(r) || r.series, undefined, '')}</b>${anC(sAlt(r))}<div class="mut">${L('Серия', 'Серия', 'Batch')} ${cpv(r.series)}${r.gtin ? ' · GTIN ' + cpv(r.gtin) : ''}</div>`;
     $('dBody').innerHTML = '<div class="grid">' + kv(L('Ишлаб чиқарилган', 'Дата производства', 'Made'), esc(dmy(r.made))) + kv(L('Яроқлилик муддати', 'Годен до', 'Expires'), expCell(r))
       + kv(L('Кодланган қадоқ', 'Нанесено кодов', 'Codes applied'), r.marked ? esc(num(r.marked)) : L('шу даврда қўллаш ҳисоботи йўқ', 'нет отчёта о нанесении за период', 'no utilisation report in the period'))
       + kv(L('Жўнатилган қадоқ', 'Отгружено упаковок', 'Packs sent out'), esc(num(r.sold))) + (r.back ? kv(L('Қайтиб келган қадоқ', 'Возвращено упаковок', 'Packs returned'), esc(num(r.back))) : '')
