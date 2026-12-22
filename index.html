@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- Security: scripts only from this page, network only to tasnif and the chat database. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://eldorerkinov0518-oss.github.io https://tasnif.soliq.uz https://*.soliq.uz; connect-src 'self' https://eldorerkinov0518-oss.github.io https://tasnif.soliq.uz https://bayan-chat-1b132-default-rtdb.europe-west1.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://ipapi.co https://api.ipify.org https://cbu.uz https://open.er-api.com https://mxik.95-182-118-199.sslip.io; frame-src 'self' about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://eldorerkinov0518-oss.github.io https://tasnif.soliq.uz https://*.soliq.uz; connect-src 'self' https://eldorerkinov0518-oss.github.io https://tasnif.soliq.uz https://bayan-chat-1b132-default-rtdb.europe-west1.firebasedatabase.app wss://*.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.open-meteo.com https://ipapi.co https://api.ipify.org https://cbu.uz https://open.er-api.com https://mxik.87-192-253-214.sslip.io; frame-src 'self' about: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>BAYAN MEDICAL — Маҳсулот кодлари маркази</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#281274"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BAYAN"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1772,7 +1772,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   const normPhone = v => { const d = String(v || '').replace(/\D/g, ''); if (/^\d{9}$/.test(d)) return '+998' + d;
     if (/^998\d{9}$/.test(d)) return '+' + d; return /^\+/.test(String(v).trim()) && d.length >= 10 && d.length <= 15 ? '+' + d : null; };
   // The server's sign-in helper (bayan-erp deploy/auth): temporary passwords and Telegram codes.
-  const AUTHB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  const AUTHB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.87-192-253-214.sslip.io';
   const srv = async (path, body, idToken) => {
     const h = { 'Content-Type': 'application/json' }; if (idToken) h.Authorization = 'Bearer ' + idToken;
     const r = await nf(`${AUTHB}/auth/${path}`, { method: 'POST', headers: h, body: JSON.stringify(body || {}) }).catch(() => null);
@@ -2047,7 +2047,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v22.12-1030</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v22.12-1630</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -3031,7 +3031,7 @@ let aslRU = null, aslRUt = 0;
 const LU = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz;
 const ruLoad = async () => {
   if (aslRU || Date.now() - aslRUt < 6e5 || !(adminOn() || localStorage.getItem('bayan-asl-ok') === '1')) return; aslRUt = Date.now();
-  try { const base = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  try { const base = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.87-192-253-214.sslip.io';
     const k = await window.userToken?.(); const r = await fetch(base + '/asl/products.json', { headers: { Authorization: 'Bearer ' + k } }); if (!r.ok) return;
     const d = await r.json(); aslRU = new Map((d.products || []).filter(p => p.ruNo).map(p => [strip0(p.gtin), p]));
     if (document.querySelector('.own [data-ruw]') && document.getElementById('q').value.trim()) document.getElementById('f').requestSubmit();
@@ -5531,7 +5531,7 @@ document.addEventListener('click', e => {
   // yet have left the warehouse too) against the packs counted. «🔎 Кодлар» asks the reader for the codes the company still owns
   // and sets them against the scans: owned but not scanned, scanned but not the company's. Only for the admin and the people
   // ticked for Asl Belgisi, like the Asl Belgisi page itself.
-  const AIB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  const AIB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.87-192-253-214.sslip.io';
   const aslCan = () => ADM() || localStorage.getItem('bayan-asl-ok') === '1';
   const aEl = document.getElementById('invasl');
   let aS = null, aFrom = '', aSt = '', aAt = 0, aAll = sessionStorage.getItem('bayan-inv-aall') === '1', aShut = localStorage.getItem('bayan-inv-ashut') === '1';
@@ -6208,7 +6208,7 @@ document.addEventListener('click', e => {
   // Codes straight from Asl Belgisi (only for the people who have that access): the batches come from the reader on the
   // company's server, the same one asl.html asks; on github.io it is asked by its address.
   let aslOk = false, aslOpen = false, aslList = null, aslErr = '', aslQ = '';
-  const ASL = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  const ASL = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.87-192-253-214.sslip.io';
   const asl = async (path, body) => {
     const t = await window.userToken?.();
     if (!t) { const e = new Error('signin'); e.status = 401; throw e; }
@@ -7221,7 +7221,7 @@ document.addEventListener('click', e => {
 
   // Asl Belgisi per batch (only for the admin and the people ticked for it): marked (packs made), sold, made and expiry
   // dates. It comes from the reader on the company's server, as on the series check and asl.html.
-  const ASLB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  const ASLB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.87-192-253-214.sslip.io';
   const loadAsl = async () => {
     if (aslS || aslSt === 'busy') return;
     const ok = ADM() || localStorage.getItem('bayan-asl-ok') === '1'; if (!ok) { aslSt = 'no'; return; }
@@ -9193,7 +9193,7 @@ document.addEventListener('click', e => {
   // register's samples and defects, so the full figure is one click away there.
   const out = document.getElementById('out'), q = document.getElementById('q');
   const L = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz;
-  const ASLB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.95-182-118-199.sslip.io';
+  const ASLB = /^mxik\./.test(location.hostname) || ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https://mxik.87-192-253-214.sslip.io';
   const may = () => !document.getElementById('aslbtn')?.hidden;
   const H = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const z = n => String(n).padStart(2, '0'), dmy = v => { if (!v) return '—'; const d = new Date(v); return isNaN(d) ? String(v) : `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`; };
