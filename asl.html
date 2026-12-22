@@ -27,6 +27,10 @@ h2 { font-size: 17px; margin: 0 0 2px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .btn { display: inline-block; white-space: nowrap; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: 8px 14px; font: 700 13px var(--font); cursor: pointer; text-decoration: none; }
 .btn.p { background: var(--b1); color: #fff; border-color: var(--b1); }
+/* how far the server is with reading the documents: stands beside every update button */
+.rfp { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; flex: none; border: 1px solid #f1d9a8; background: #fff8e8; color: #7a4b00; border-radius: 10px; padding: 7px 12px; font: 700 13px var(--font); font-variant-numeric: tabular-nums; cursor: help; }
+.rfp[hidden] { display: none; } .rfp i { display: block; width: 72px; height: 7px; border-radius: 4px; background: #f0dfbb; overflow: hidden; } .rfp i b { display: block; height: 100%; background: #e39a1a; border-radius: 4px; transition: width .6s; }
+.rfp small { font: 600 12px var(--font); opacity: .8; } .rnote { color: #7a4b00; background: #fff8e8; border: 1px solid #f1d9a8; border-radius: 10px; padding: 12px 14px; line-height: 1.55; max-width: 900px; font-size: 13.5px; } .rnote b { font-size: 15px; }
 .btn.g { background: var(--ok); color: #fff; border-color: var(--ok); }
 .btn.s { padding: 3px 9px; font-size: 12px; }
 .btn[disabled] { opacity: .55; cursor: default; }
@@ -214,6 +218,7 @@ nav small { display: none; }
   /* buttons, tiles and filters: one row each, moved sideways with a finger */
   section > .row:first-child > .row, .kp, .row > span.row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; min-width: 0; flex: 1 1 100%; }
   section > .row:first-child > .row::-webkit-scrollbar, .kp::-webkit-scrollbar, .row > span.row::-webkit-scrollbar, .tw > table thead tr::-webkit-scrollbar { display: none; }
+  .rfp { order: -1; }   /* on a phone the progress stands first in the sideways row, never cut off */
   section > .row:first-child > .row { gap: 8px; margin-top: 2px; } section > .row:first-child > .row .btn { flex: 1 0 auto; text-align: center; padding: 9px 12px; }
   .kp { display: flex; gap: 8px; margin: 10px -12px; padding-bottom: 2px; }
   #sTh tr.grp { display: none; } .scs { grid-template-columns: 1fr; } .dnc { grid-template-columns: 96px 1fr; } .dnc svg { width: 96px; height: 96px; } .kp.flow { flex-wrap: wrap; margin: 10px 0; } .kp.flow > i { display: none; } .kp.flow .k { flex: 1 1 45%; width: auto; }
@@ -371,7 +376,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   <section id="tP" hidden>
     <div class="row" style="justify-content:space-between">
       <div><h2 id="pTitle"></h2><div class="mut" id="pInfo"></div></div>
-      <div class="row"><button type="button" class="btn p" id="refresh"></button><a class="btn" id="cab" href="https://xtrace.aslbelgisi.uz/" target="_blank" rel="noopener"></a><button type="button" class="btn" id="xls"></button><button type="button" class="btn" data-pdf="tP" data-pdfn="Mahsulotlar">⬇ PDF</button></div>
+      <div class="row"><span class="rfp" data-rfp hidden></span><button type="button" class="btn p" id="refresh"></button><a class="btn" id="cab" href="https://xtrace.aslbelgisi.uz/" target="_blank" rel="noopener"></a><button type="button" class="btn" id="xls"></button><button type="button" class="btn" data-pdf="tP" data-pdfn="Mahsulotlar">⬇ PDF</button></div>
     </div>
     <div class="kp" id="kp"></div>
     <div class="row"><span id="chips" class="row"></span><input id="q" type="search" autocomplete="off"><button type="button" class="btn" id="pCam"></button></div>
@@ -391,7 +396,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   <section id="tS" hidden>
     <div class="row" style="justify-content:space-between">
       <div><h2 id="sTitle"></h2><div class="mut" id="sInfo"></div></div>
-      <div class="row"><button type="button" class="btn" id="kpFold"></button><button type="button" class="btn" data-rf></button><button type="button" class="btn" id="sXls">⬇ Excel</button><button type="button" class="btn" data-pdf="tS" data-pdfn="Seriyalar">⬇ PDF</button></div>
+      <div class="row"><button type="button" class="btn" id="kpFold"></button><span class="rfp" data-rfp hidden></span><button type="button" class="btn" data-rf></button><button type="button" class="btn" id="sXls">⬇ Excel</button><button type="button" class="btn" data-pdf="tS" data-pdfn="Seriyalar">⬇ PDF</button></div>
     </div>
     <div id="dsMsgS" class="note err" hidden></div>
     <div class="kp" id="sKp"></div>
@@ -404,7 +409,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   <section id="tD" hidden>
     <div class="row" style="justify-content:space-between">
       <div><h2 id="dTitle"></h2><div class="mut" id="dInfo"></div></div>
-      <div class="row"><button type="button" class="btn" data-rf></button><button type="button" class="btn" id="dXls">⬇ Excel</button><button type="button" class="btn" data-pdf="tD" data-pdfn="Hujjatlar">⬇ PDF</button></div>
+      <div class="row"><span class="rfp" data-rfp hidden></span><button type="button" class="btn" data-rf></button><button type="button" class="btn" id="dXls">⬇ Excel</button><button type="button" class="btn" data-pdf="tD" data-pdfn="Hujjatlar">⬇ PDF</button></div>
     </div>
     <div id="dsMsgD" class="note err" hidden></div>
     <div class="kp" id="dKp"></div>
@@ -1657,6 +1662,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   // Nothing found (Alex 18.12, «равитен» → nothing): a medicine can be in the product list and still have no batch here, because
   // the table counts only the documents registered since the start of the period. Say so and link the medicine's card.
   const sNone = () => { const q = $('sq').value.trim().toLowerCase(), nf = L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.');
+    if (rdP && !(ser?.series || []).length) return rdNote();   // no batches yet because the server is still reading the documents
     if (q.length < 3) return nf;
     const P = (data?.products || []).filter(p => hit(q, [p.gtin, p.ru, p.uz]));
     if (!P.length) return nf;
@@ -1666,7 +1672,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       `This medicine is in the product list, but its batches have no Asl Belgisi documents (marking or invoice) since ${s}, so it is not in this count.${more ? ' Older months and years are being read by the server; the batches will show once that is done.' : ''} Open the product card:`)}<div>${A}</div></div>`; };
   const sDraw = () => {
     const S = ser?.series || [], sum = f => S.reduce((a, r) => a + (f(r) || 0), 0);
-    $('sInfo').textContent = [L(`Ҳисоб ${since(ser?.from)} дан бери Asl Belgisi’да рўйхатга олинган ҳужжатлар бўйича`, `Расчёт по документам, зарегистрированным в Asl Belgisi с ${since(ser?.from)}`, `Counted from the documents registered in Asl Belgisi since ${since(ser?.from)}`),
+    $('sInfo').textContent = [!ser?.from ? (rdP ? L('Сервер ҳужжатларни ўқимоқда, ҳисоб ҳали тайёр эмас', 'Сервер читает документы, расчёт ещё не готов', 'The server is reading the documents, the count is not ready yet') : '') : L(`Ҳисоб ${since(ser?.from)} дан бери Asl Belgisi’да рўйхатга олинган ҳужжатлар бўйича`, `Расчёт по документам, зарегистрированным в Asl Belgisi с ${since(ser?.from)}`, `Counted from the documents registered in Asl Belgisi since ${since(ser?.from)}`),
       ser?.built ? L(`ҳисобланган: ${dmyhm(ser.built)}`, `рассчитано: ${dmyhm(ser.built)}`, `built: ${dmyhm(ser.built)}`) : ''].filter(Boolean).join(' · ');
     // a recount that moved a batch's «sent out» a lot with no new invoice (server guard): shown until it is checked
     const gd = $('sGuard') || Object.assign(document.createElement('div'), { id: 'sGuard', className: 'gbar' }), gl = ser?.guard?.list || [];
@@ -2212,7 +2218,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     const d = await api('products.json');
     data = d && Array.isArray(d.products) ? d : { products: [] };
     stat = await api('status.json').catch(() => ({}));
-    info(); draw();
+    info(); draw(); rdSet(stat); clearTimeout(rdT); rdT = setTimeout(rdTick, rdP ? 10000 : 60000);
     // The codes from the invoices come a moment later and are optional (an older server copy has no such file).
     api('mxik.json').then(d => { mxi = d && d.mxik || {}; draw(); checkCodes(); }).catch(() => {});
     // Applications sent from the MXIK ariza program; optional, the page works without them.
@@ -2230,13 +2236,47 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       draw();
     }).catch(() => {}).finally(() => checkTasnif());
   };
+  // Alex 22.12 («янгилаш ёнида неча % янгиланганини кўриб турай»): beside every update button show how many percent of the
+  // documents the server has read. After a move to a new server it reads every document since 2021 before it can count the
+  // batches (two or three hours), and the empty table with «Ҳеч нарса топилмади» looked like lost data.
+  // The server says «n/todo» of this run in status.docs.summarising; with the list's size that gives the share of all documents.
+  let rdP = null, rdT = 0, rdS = [];   // progress {done, all, pct} or null, the poll timer, samples for the end time
+  const rdOf = s => { const m = /^(\d+)\/(\d+|\?)$/.exec(String(s?.docs?.summarising ?? '')); if (!m) return null;
+    if (m[2] === '?') return { pct: null };
+    const todo = +m[2], all = Math.max(+s.docs.count || 0, todo), done = Math.max(0, Math.min(all, all - todo + +m[1]));
+    return { done, all, pct: all ? Math.min(99, Math.floor(done / all * 100)) : 0 }; };
+  const rdEnd = () => { const a = rdS[0], b = rdS[rdS.length - 1]; if (!rdP || rdP.pct === null || !a || b.t - a.t < 40000 || b.done <= a.done) return '';
+    const d = new Date(b.t + (rdP.all - b.done) / ((b.done - a.done) / (b.t - a.t))); return (d - Date.now() > 20 * 3600e3 ? dmy(d) + ' ' : '') + `${z(d.getHours())}:${z(d.getMinutes())}`; };
+  const rdText = () => rdP.pct === null ? L('ҳужжатлар ўқилмоқда…', 'документы читаются…', 'reading the documents…') : `${rdP.pct}% · ${num(rdP.done)} / ${num(rdP.all)}`;
+  const rdNote = () => { const e = rdEnd();
+    return `<div class="rnote"><b>⏳ ${esc(L('Сервер Asl Belgisi ҳужжатларини ўқимоқда', 'Сервер читает документы Asl Belgisi', 'The server is reading the Asl Belgisi documents'))}${rdP.pct === null ? '…' : ': ' + esc(rdText())}</b><br>${esc(
+      L('Сериялар ҳисоби ҳамма ҳужжат ўқилгандан кейин шу ерда ўзи пайдо бўлади, саҳифани янгилаш шарт эмас. Маълумот йўқолмаган.', 'Расчёт по сериям появится здесь сам, когда будут прочитаны все документы; обновлять страницу не нужно. Данные не потеряны.', 'The batches will show here by themselves once every document is read; no need to reload. No data is lost.')
+      + (e ? ' ' + L(`Тахминан ${e} да тугайди.`, `Закончится примерно в ${e}.`, `It should end at about ${e}.`) : ''))}</div>`; };
+  const rdShow = () => { const e = rdP && rdEnd();
+    document.querySelectorAll('[data-rfp]').forEach(x => { x.hidden = !rdP; if (!rdP) return;
+      const h = `⏳ ${rdP.pct === null ? '' : `<i><b style="width:${rdP.pct}%"></b></i> `}${esc(rdText())}`; if (x.innerHTML !== h) x.innerHTML = h;
+      x.title = L('Сервер Asl Belgisi ҳужжатларини ўқимоқда: ўқилгани / жами. Тугагач сериялар ҳисоби ўзи янгиланади.', 'Сервер читает документы Asl Belgisi: прочитано / всего. После этого расчёт по сериям обновится сам.', 'The server is reading the Asl Belgisi documents: read / all. The batches update by themselves when it ends.')
+        + (e ? ' ' + L(`Тахминан ${e} да тугайди.`, `Закончится примерно в ${e}.`, `It should end at about ${e}.`) : ''); }); };
+  const rdSet = s => { const was = rdP; rdP = rdOf(s);
+    if (!rdP || rdP.pct === null || (rdS.length && rdP.done < rdS[rdS.length - 1].done)) rdS = [];
+    if (rdP && rdP.pct !== null) { rdS.push({ t: Date.now(), done: rdP.done }); if (rdS.length > 40) rdS.splice(1, 1); }
+    rdShow();
+    const empty = ser && !(ser.series || []).length;
+    if (rdP && empty && !$('tS').hidden) sDraw();   // the note in the empty table counts up too
+    // the first read has ended: take the documents and the batches the server has just counted
+    if (was && !rdP && (empty || (!docs && !$('dsMsgS').hidden))) { docs = ser = null; if (!$('tS').hidden || !$('tD').hidden) dsLoad(); } };
+  const rdTick = async () => { clearTimeout(rdT);
+    const s = document.hidden ? null : await api('status.json').catch(() => null);
+    if (s) rdSet(s);
+    rdT = setTimeout(rdTick, rdP ? 10000 : 60000); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rdTick(); });
   const doRefresh = async () => {
     const bs = [$('refresh'), ...document.querySelectorAll('[data-rf]')], ts = bs.map(b => b.textContent);
     if (bs[0].disabled) return;
     bs.forEach(b => { b.disabled = true; b.textContent = L('Янгиланмоқда…', 'Обновляется…', 'Updating…'); });
     try {
       await api('refresh', { method: 'POST' });
-      for (let i = 0; i < 90; i++) { await new Promise(r => setTimeout(r, 4000)); const s = await api('status.json').catch(() => null); if (s && s.state !== 'syncing') break; }
+      for (let i = 0; i < 90; i++) { await new Promise(r => setTimeout(r, 4000)); const s = await api('status.json').catch(() => null); if (s) rdSet(s); if (s && s.state !== 'syncing') break; }
       await load();
     } catch (e) {
       if (e.status === 429) { await load().catch(() => {}); alertBox(L('Маълумот яқинда янгиланган. 5 дақиқадан кейин қайта уриниб кўринг.', 'Данные обновлялись недавно. Повторите попытку через 5 минут.', 'The data was updated a moment ago. Try again in 5 minutes.')); }
