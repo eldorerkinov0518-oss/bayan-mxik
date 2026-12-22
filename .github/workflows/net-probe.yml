@@ -1,0 +1,13 @@
+name: net probe (temporary)
+on:
+  push:
+    branches: [claude/net-probe-tmp]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://xtrace.aslbelgisi.uz/ https://xtrace.aslbelgisi.uz/public/api/v1/product-registry/product https://tasnif.soliq.uz/api/cls-api/mxik/search/by-params?gtin=4780090860598 https://aslbelgisi.uz/; do
+            curl -s -o /dev/null -m 25 -w "$u -> %{http_code} (%{time_total}s, ip %{remote_ip})\n" "$u" || echo "$u -> no connection"
+          done
+          curl -s -m 10 https://ipinfo.io/country || true
