@@ -1239,13 +1239,13 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   // A list with transport codes shows the boxes first, each one closed: › on a box row opens the pack codes inside it, and the
   // button over the list opens or closes all of them. Packs that stand in no box come under one row of their own at the end.
   // A list without boxes stays a plain list (its first 300 rows; the Excel file has them all).
-  const CLN = 300, CLB = 2000, CLP = 500, CLALL = 3000;   // plain rows, box rows, packs of one box, rows «open all» may draw
+  const CLN = 300, CLB = 2000, CLP = 500;   // plain rows, box rows, packs of one box
   const clRow = (o, r, n, cls, of) => `<tr${cls ? ` class="${cls}"` : ''}${of === undefined ? '' : ` data-of="${of}"`}><td class="r">${n}</td>${o.cells(r)}</tr>`;
   const clMore = (o, k, n, of) => `<tr data-of="${of}"><td colspan="${o.head.length + 1}" class="mut">${L(`Биринчи ${num(k)} таси кўрсатилди. Ҳаммаси (${num(n)} та) Excel файлида.`, `Показаны первые ${num(k)}. Все (${num(n)}) в файле Excel.`, `The first ${num(k)} are shown. All ${num(n)} are in the Excel file.`)}</td></tr>`;
   // Two switches do the same: the button over the list and the one in the № head of the table (Alex, 2026-12-17: one button
   // that folds the groups, like Excel's grouping).
   const clBtn = () => { if (!CL?.G) return; const any = CL.open.size > 0, t = any ? L('Ҳамма гуруҳларни йиғиш', 'Свернуть все группы', 'Fold all groups') : L('Ҳамма гуруҳларни очиш', 'Развернуть все группы', 'Unfold all groups');
-    $('dBody').querySelectorAll('[data-cla]').forEach(b => { b.hidden = !any && !CL.all;
+    $('dBody').querySelectorAll('[data-cla]').forEach(b => { b.hidden = false;
       if (b.classList.contains('clg')) { b.textContent = any ? '−' : '+'; b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-expanded', any); }
       else b.textContent = any ? L('▾ Ҳаммасини йиғиш', '▾ Свернуть все', '▾ Close all') : L('▸ Ҳаммасини очиш', '▸ Развернуть все', '▸ Open all'); }); };
   const clSet = (tr, on) => {
@@ -1256,13 +1256,28 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     else { tb.querySelectorAll(`tr[data-of="${k}"]`).forEach(x => x.remove()); o.open.delete(k); }
     tr.classList.toggle('op', on); bt?.setAttribute('aria-expanded', on);
   };
-  const clAll = () => { if (!CL?.G) return; const on = !CL.open.size; if (on && !CL.all) return;
-    $('dBody').querySelectorAll('.tw.cl tr[data-bx]').forEach(tr => clSet(tr, on)); clBtn(); };
+  // «Ҳаммасини очиш» (Alex, 2026-12-22: open every box at once, also on invoices with tens of thousands of packs): every box is
+  // marked open, but its pack rows are drawn only when the box comes near the screen. So a list of 49 837 packs opens at once and
+  // scrolls smoothly; a box closed by hand stays closed. Rows drawn above the screen don't move it (the browser keeps its place).
+  const clAll = () => { if (!CL?.G) return; const o = CL, on = !o.open.size, tw = $('dBody').querySelector('.tw.cl'); o.io?.disconnect(); o.io = null;
+    if (on) { const rows = [...tw.querySelectorAll('tr[data-bx]:not(.nop)')];
+      if (!window.IntersectionObserver) rows.slice(0, 40).forEach(tr => clSet(tr, true));
+      else { const root = tw.scrollHeight > tw.clientHeight + 2 ? tw : null, M = 1200;
+        // Boxes are opened top-down; each one pushes the next ones down, so a box is opened only if it is still near the screen.
+        o.io = new IntersectionObserver(es => { if (CL !== o) return; const R = root ? root.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+          es.filter(e => e.isIntersecting).map(e => e.target).sort((x, y) => x.compareDocumentPosition(y) & 4 ? -1 : 1).forEach(tr => {
+            const r = tr.getBoundingClientRect(); if (r.bottom < R.top - M || r.top > R.bottom + M) return;
+            o.io?.unobserve(tr); clSet(tr, true); });
+          clBtn(); }, { root, rootMargin: M + 'px 0px' });
+        rows.forEach(tr => o.io.observe(tr)); o.lazy = true; } }
+    else { o.lazy = false; tw.querySelectorAll('tr[data-of]').forEach(x => x.remove());
+      tw.querySelectorAll('tr[data-bx].op').forEach(tr => { tr.classList.remove('op'); tr.querySelector('.bxt')?.setAttribute('aria-expanded', false); }); o.open.clear(); }
+    clBtn(); };
   const clShow = (box, o) => {
-    CL = o; o.G = null; o.open = new Set();
+    CL?.io?.disconnect(); CL = o; o.G = null; o.open = new Set();
     if (o.box && o.inb && o.rows.some(o.box)) { const G = [], loose = []; let g = null;
       o.rows.forEach(r => { if (o.box(r)) G.push(g = { r, packs: [] }); else if (g && o.inb(r) && o.inb(r) === o.code(g.r)) g.packs.push(r); else loose.push(r); });
-      o.G = G; o.loose = loose; o.all = G.reduce((n, x) => n + Math.min(x.packs.length, CLP), 0) + Math.min(loose.length, CLN) <= CLALL; }
+      o.G = G; o.loose = loose; }
     // packs that stand in a box whose transport code is not a row here: they were sent (or are kept) one by one
     const one = (o.G ? o.loose : o.inb ? o.rows.filter(r => !o.box?.(r)) : []).filter(o.inb || (() => 0)).length;
     const G = o.G, open = L('Ичидаги қадоқ кодларини очиш ёки йиғиш', 'Показать или скрыть коды упаковок внутри', 'Show or hide the pack codes inside'), bt = `<button type="button" class="bxt" aria-expanded="false" title="${esc(open)}" aria-label="${esc(open)}">›</button>`;
@@ -1271,7 +1286,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
         + (o.loose.length ? `<tr class="bx lo" data-bx="L"><td class="r">${bt}</td><td colspan="${o.head.length}">${one ? L(`Донали қадоқ кодлари (транспорт кодисиз) · ${num(o.loose.length)} та`, `Коды упаковок поштучно (без транспортного кода) · ${num(o.loose.length)}`, `Pack codes one by one (no transport code) · ${num(o.loose.length)}`) : L(`Қутига жойланмаган қадоқ кодлари · ${num(o.loose.length)} та`, `Коды упаковок без короба · ${num(o.loose.length)}`, `Pack codes in no box · ${num(o.loose.length)}`)}</td></tr>` : '');
     box.innerHTML = `<div class="row" style="margin-top:14px"><b>${esc(o.title)}</b><span style="flex:1"></span>${G ? '<button type="button" class="btn s" data-cla="1"></button>' : ''}${o.rows.length ? `<button type="button" class="btn s g" data-clx="1">⬇ Excel (${esc(num(o.rows.length))})</button>` : ''}</div>`
       + (o.note ? `<p class="mut" style="margin:4px 0 0">${esc(o.note)}</p>` : '')
-      + (G ? `<p class="mut clh" style="margin:4px 0 0">${L('Қути қаторидаги › белгисини боссангиз, ичидаги қадоқ кодлари очилади.', 'Нажмите › в строке короба, чтобы открыть коды упаковок внутри.', 'Press › on a box row to open the pack codes inside it.')}${o.all ? '' : ' ' + L('Рўйхат катта, шунинг учун қутилар биттадан очилади.', 'Список большой, поэтому короба открываются по одному.', 'The list is large, so the boxes are opened one at a time.')}</p>` : '')
+      + (G ? `<p class="mut clh" style="margin:4px 0 0">${L('Қути қаторидаги › белгисини боссангиз, ичидаги қадоқ кодлари очилади.', 'Нажмите › в строке короба, чтобы открыть коды упаковок внутри.', 'Press › on a box row to open the pack codes inside it.')} ${L('Ҳаммасини бирдан очиш ёки йиғиш учун «№» ёнидаги + / − тугмасини ёки «▸ Ҳаммасини очиш»ни босинг.', 'Чтобы открыть или свернуть все сразу, нажмите + / − рядом с «№» или «▸ Развернуть все».', 'To open or close them all at once, press + / − next to «№» or «▸ Open all».')}</p>` : '')
       + (one ? `<p class="mut clo" style="margin:4px 0 0">${L(`${num(one)} та қадоқ коди донали (транспорт кодисиз): ёнида қайси транспорт кодига (қутига) тегишли экани ёзилган, фақат аниқлаштириш учун. Excel файлида ҳам шу устун бор.`, `Кодов упаковок поштучно (без транспортного кода): ${num(one)}. Рядом указано, к какому транспортному коду (коробу) относится каждый, только для уточнения. В файле Excel есть такой же столбец.`, `${num(one)} pack codes one by one (no transport code): beside each is the transport code (box) it belongs to, for reference only. The Excel file has the same column.`)}</p>` : '')
       + (o.rows.length ? `<div class="tw cl"><table class="st"><thead><tr><th class="r">${G ? '<button type="button" class="clg" data-cla="1"></button>' : ''}№</th>${o.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`
         + (!G && o.rows.length > CLN ? `<p class="mut">${L(`Экранда биринчи ${CLN} таси кўрсатилди. Ҳаммаси (${num(o.rows.length)} та) Excel файлида.`, `На экране первые ${CLN}. Все (${num(o.rows.length)}) в файле Excel.`, `The first ${CLN} are on the screen. All ${num(o.rows.length)} are in the Excel file.`)}</p>` : '')
@@ -1541,7 +1556,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     const bc = e.target.closest('[data-bc]'); if (bc && serCur) return batchCodes(serCur, bc.dataset.bc);
     if (e.target.closest('[data-clx]')) return clXls();
     if (e.target.closest('[data-cla]')) return clAll();
-    const bx = e.target.closest('.tw.cl tr[data-bx]'); if (bx && CL?.G) { clSet(bx, !CL.open.has(bx.dataset.bx)); clBtn(); }
+    const bx = e.target.closest('.tw.cl tr[data-bx]'); if (bx && CL?.G) { CL.io?.unobserve(bx); clSet(bx, !CL.open.has(bx.dataset.bx)); clBtn(); }
   });
   const xlsx = async () => {
     if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).catch(() => {});
