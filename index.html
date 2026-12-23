@@ -4549,7 +4549,8 @@ document.querySelectorAll('.tglnk').forEach(a => {
       if (puffs.length) { dirty = true; const slow = Math.pow(.3, dt); puffs = puffs.filter(p => { p.vy += 330 * dt; p.vx *= slow; p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; }); }
       if (slide()) dirty = true;
       if (dirty && (o.own || puffs.length || t - drawn > 150)) { draw(); dirty = false; drawn = t; }   // the wide bottom drift is redrawn only when it changed
-      if (!document.hidden && (!frozen || puffs.length || dirty)) raf = requestAnimationFrame(step); else T = 0; };
+      // a cap (o.idle) sleeps once it is drawn and at rest: its timer or the pointer wakes it
+      if (!document.hidden && (o.idle ? puffs.length || dirty : !frozen || puffs.length || dirty)) raf = requestAnimationFrame(step); else T = 0; };
     const go = () => { if (!raf && on()) raf = requestAnimationFrame(step); };
     const sweepAt = e => { if (!on() || !W) { brush = null; return; }
       const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, was = brush; brush = { x, y };
@@ -4577,7 +4578,7 @@ document.querySelectorAll('.tglnk').forEach(a => {
   const FLTS = [[() => document.getElementById('viewsw'), () => document.body, 7, 32], [() => document.querySelector('main .search'), () => document.querySelector('.hero'), 15, 3], [() => top1('.side.l'), () => document.body, 8, 2], [() => top1('.side.r'), () => document.body, 8, 2]];
   const UP = 22, caps = new Map(), flts = [];
   const mkCap = (cv, mx, r) => { const ph = Math.random() * 6; cv.className = 'scap'; cv.setAttribute('aria-hidden', 'true');
-    return mkDrift(cv, { edge: () => UP, r, max: w => Math.min(mx, 3.5 + w / 22), lump: i => .7 + .2 * Math.sin(i * .21 + ph) + .1 * Math.sin(i * .53 + ph * 2), start: .7, spread: 3, own: false, shadow: true, up: 18, down: 12 }); };
+    return mkDrift(cv, { edge: () => UP, r, max: w => Math.min(mx, 3.5 + w / 22), lump: i => .7 + .2 * Math.sin(i * .21 + ph) + .1 * Math.sin(i * .53 + ph * 2), start: .7, spread: 3, own: false, idle: true, shadow: true, up: 18, down: 12 }); };
   const radius = el => Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, el.offsetHeight / 2);
   const capScan = () => { if (!(snow || snowLay)) return;
     for (const [sel, mx, shape] of CAPS) for (const el of document.querySelectorAll(sel)) { let d = caps.get(el);
