@@ -1050,7 +1050,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .scap.flt { left: auto; width: auto; z-index: 3; } body > .scap.flt { position: fixed; }
   #snowman { position: absolute; z-index: 2; pointer-events: none; display: none; filter: drop-shadow(0 3px 5px rgba(8,10,60,.35)); transform-origin: 50% 100%; } html.snow #snowman.on { display: block; }
   /* Playing with the snow: brushed snow flies over the page on #sair (never takes clicks), a snowball that hits the snowman rocks him and tips his bucket. */
-  #sair { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 40; pointer-events: none; }
+  #sair { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 40; pointer-events: none; } html.sbhold, html.sbhold * { user-select: none !important; cursor: grabbing !important; }
   #snowman.hit { animation: smwob .9s ease-out; } #snowman .smhat { transform-box: fill-box; transform-origin: 50% 100%; } #snowman.hit .smhat { animation: smhat .9s ease-out; }
   /* A snowball bites a piece as big as itself out of him (.nohat = the bucket fell); with too much gone he falls to pieces (.broken) and later springs back whole. */
   #snowman { overflow: visible; } #snowman .smp { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .8s cubic-bezier(.3, 1.35, .5, 1); }
@@ -2078,7 +2078,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1710</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1730</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -4523,8 +4523,8 @@ document.querySelectorAll('.tglnk').forEach(a => {
     if (snow || snowLay) { snowSize(); snowGo(); pileGo(); } else { cancelAnimationFrame(snowRaf); snowRaf = 0; flakes = []; snowX.clearRect(0, 0, snowW, snowH); } };
   // Playing with the snow (Alex, 23.12.2026: «stress yechadigan»). Brushed snow no longer dies inside its little canvas: it flies over the
   // page on one shared layer, slowly, with a few glints, and what reaches the bottom drift settles on it. With a mouse the brushed snow
-  // also packs into a snowball beside the cursor; a click throws it the way the mouse was moving (a still mouse presses it onto the page)
-  // and it bursts where it lands; on the snowman it rocks him and tips his bucket. A ball left alone melts. Nothing here takes clicks.
+  // instead rolls up into a snowball on the edge it lay on (see `balls` below); it bursts on the snowman and on Qorbobo, and one left
+  // alone melts. The layer itself never takes clicks; only a press right on a snowball is taken, to pick it up.
   // The quiet snow sounds are each person's own choice (🔇/🔊 beside the phone/computer switch, bayan-snow-snd, off until turned on).
   const sfx = (() => { let ctx = null, buf = null, last = 0;
     const want = () => { try { return localStorage.getItem('bayan-snow-snd') === '1'; } catch { return false; } };
@@ -4537,23 +4537,32 @@ document.querySelectorAll('.tglnk').forEach(a => {
     return { want, set: v => { try { localStorage.setItem('bayan-snow-snd', v ? '1' : ''); } catch {} },
       crunch: q => { const t = performance.now(); if (t - last < 60) return; last = t; burst('bandpass', 700 + Math.random() * 900, 1.1, .07 + Math.random() * .05, Math.min(.07, .018 + q * .0012)); },
       thud: r => burst('lowpass', 420, .7, .2, Math.min(.2, .07 + r * .005)) }; })();
-  const air = (() => { let cv = null, X = null, W = 0, Hh = 0, dpr = 1, raf = 0, T = 0, bits = [], marks = [], ball = null, fly = null, mx = 0, my = 0, vx = 0, vy = 0, mt = 0;
+  const air = (() => { let cv = null, X = null, W = 0, Hh = 0, dpr = 1, raf = 0, T = 0, bits = [], balls = [], drops = [], held = null, mx = 0, my = 0, vx = 0, vy = 0, mt = 0;
     const size = () => { if (!cv) { cv = document.createElement('canvas'); cv.id = 'sair'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv); X = cv.getContext('2d'); W = 0; }
       if (W !== innerWidth || Hh !== innerHeight) { W = innerWidth; Hh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = Hh * dpr; } };
-    const rad = m => Math.min(38, 3 + Math.sqrt(m) * .9);   // it grows with every bit of snow it gathers, from any drift or cap
+    const rad = m => Math.min(38, 3 + Math.sqrt(m) * .9), GAIN = .13;   // it grows with every bit of snow it gathers, from any drift or cap
     // The snowball: a plain white ball of the drift's own snow, as on Claude.ai (Alex: «to'pni Claudedagidek qil»). No shading and no dents;
     // a soft shadow and a hair of an outline keep it visible on the white cards.
     const orb = (x, y, r, a) => { X.globalAlpha = a; X.shadowColor = 'rgba(20,40,100,.34)'; X.shadowBlur = 4 * dpr; X.shadowOffsetY = 1.5 * dpr; X.fillStyle = '#fff'; X.beginPath(); X.arc(x, y, r, 0, 6.2832); X.fill();
       X.shadowColor = 'transparent'; X.shadowBlur = 0; X.shadowOffsetY = 0; X.strokeStyle = 'rgba(125,160,205,.45)'; X.lineWidth = .8; X.stroke(); };
-    const roll = (x, y, r) => { for (const d of [sill, floor, ...caps.values(), ...flts]) if (d) ball.m = Math.min(1500, ball.m + d.lift(x, y, r)); };
-    const tr = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz, TIP = tr('Қор тўпи. Отиш учун босинг', 'Снежок. Нажмите, чтобы бросить', 'Snowball. Click to throw');
+    // The snowballs work as on Claude.ai's own snow (Alex sent a video of it): the cursor, moved along a snowy edge, rolls the snow up into a
+    // ball that lies on the edge just ahead of it and grows as it goes. Let go, the ball rolls on by itself, slows down, and drops off the end
+    // of the edge to the bottom of the page. `balls` lie on a drift (d, x along it, v speed, m snow in it), `drops` are in the air, `held` is
+    // the one picked up with the left button: it goes with the cursor while the button is down and is thrown when the button is let go
+    // (Alex: «chap bosilib surilsa, keyin qo'yib yuborilsa otilishi kerak»).
+    const at = b => { const q = b.d.cv.getBoundingClientRect(), r = rad(b.m); return [q.left + b.x, q.top + b.d.top(b.x) - r, r]; };
+    const tr = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz, TIP = tr('Қор тўпи: босиб ушланг, қўйиб юборсангиз отилади', 'Снежок: зажмите и отпустите, чтобы бросить', 'Snowball: hold it, let go to throw');
     const tips = () => { try { return +localStorage.getItem('bayan-snow-tip') || 0; } catch { return 9; } };
     const label = (x, y, r) => { X.font = '600 12px Inter, system-ui, sans-serif'; const w = X.measureText(TIP).width + 18, h = 22, l = x + r + 8 + w > W - 6 ? x - r - 8 - w : x + r + 8, t = Math.max(4, y - h / 2);
       X.globalAlpha = .96; X.shadowColor = 'rgba(10,10,50,.3)'; X.shadowBlur = 6 * dpr; X.shadowOffsetY = 2 * dpr; X.fillStyle = '#fff'; X.beginPath(); X.roundRect ? X.roundRect(l, t, w, h, 11) : X.rect(l, t, w, h); X.fill();
       X.shadowColor = 'transparent'; X.shadowBlur = 0; X.shadowOffsetY = 0; X.fillStyle = '#261277'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(TIP, l + w / 2, t + h / 2 + .5); };
-    const splat = (x, y, r) => { const n = 12 + Math.round(r); for (let i = 0; i < n; i++) { const a = Math.random() * 6.2832, v = 40 + Math.random() * (60 + r * 7); bit(x, y, Math.cos(a) * v, Math.sin(a) * v - 40); }
-      sfx.thud(r); if (window.bayanPile?.hit?.(x, y, r)) return;   // it struck Qorbobo: he answers for himself (last script block)
-      const man = document.getElementById('snowman'), b = man?.classList.contains('on') && man.getBoundingClientRect();
+    const puff = (x, y, r) => { const n = 12 + Math.round(r); for (let i = 0; i < n; i++) { const a = Math.random() * 6.2832, v = 40 + Math.random() * (60 + r * 7); bit(x, y, Math.cos(a) * v, Math.sin(a) * v - 40); } sfx.thud(r); };
+    // A moving ball that touches Qorbobo (he answers for himself, last script block) or the snowman bursts on him; says whether it did.
+    const strike = (x, y, r) => { if (window.bayanPile?.hit?.(x, y, r)) { puff(x, y, r); return true; }
+      const man = document.getElementById('snowman'), b = man?.classList.contains('on') && !man.classList.contains('broken') && !man._dying && man.getBoundingClientRect(); if (!b) return false;
+      const l = b.left + b.width * .22, z = b.right - b.width * .22; if (x + r < l || x - r > z || y + r < b.top + b.height * .1 || y - r > b.bottom) return false;
+      splat(Math.max(l, Math.min(z, x)), Math.max(b.top + b.height * .14, Math.min(b.bottom - 4, y)), r); return true; };
+    const splat = (x, y, r) => { puff(x, y, r); const man = document.getElementById('snowman'), b = man.getBoundingClientRect();
       // On the snowman the ball bursts and bites out a piece as big as itself (Alex: «qor kattaligi bo'yicha tegib shuncha joyda iz qolsin va
       // buzilsin»): the bite is a real hole (SVG mask on every body part, so it stays in the piece when the piece falls), ragged at the edge.
       // What is left decides the rest: with most of the head gone the bucket drops; with half of the bottom ball, most of the belly or most of
@@ -4580,8 +4589,7 @@ document.querySelectorAll('.tglnk').forEach(a => {
           setTimeout(() => { man._dying = false; man.classList.add('broken'); sfx.thud(40); const q = man.getBoundingClientRect();
             for (let i = 0; i < 26; i++) bit(q.left + Math.random() * q.width, q.top + q.height * (.2 + Math.random() * .7), (Math.random() - .5) * 220, -60 - Math.random() * 90);
             man._heal = setTimeout(heal, 7000); }, 380); return; }
-        man._heal = setTimeout(heal, 12000); man.classList.remove('hit'); void man.getBoundingClientRect(); man.classList.add('hit'); setTimeout(() => man.classList.remove('hit'), 950); return; }
-      marks.push({ x, y, r, l: 1.4, m: 1.4, lobes: Array.from({ length: 7 + Math.floor(Math.random() * 4) }, () => { const a = Math.random() * 6.2832, d = r * (.7 + Math.random() * .9); return [Math.cos(a) * d, Math.sin(a) * d, r * (.25 + Math.random() * .4)]; }) }); };
+        man._heal = setTimeout(heal, 12000); man.classList.remove('hit'); void man.getBoundingClientRect(); man.classList.add('hit'); setTimeout(() => man.classList.remove('hit'), 950); } };
     const step = t => { raf = 0; size(); const dt = Math.min(.05, (t - (T || t)) / 1000); T = t; X.setTransform(dpr, 0, 0, dpr, 0, 0); X.clearRect(0, 0, W, Hh);
       const slow = Math.pow(.32, dt), bed = floor.live();
       bits = bits.filter(p => { p.vy += 230 * dt; p.vx = p.vx * slow + wind * .12 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if ((p.l -= dt) <= 0 || p.y > Hh + 6) return false;
@@ -4589,31 +4597,50 @@ document.querySelectorAll('.tglnk').forEach(a => {
         const a = Math.min(1, p.l / p.m * 2.2), sp = SPK[p.s], h = sp.width / 4; X.globalAlpha = a; X.drawImage(sp, p.x - h, p.y - h, h * 2, h * 2);
         if (p.g) { const k = a * (.45 + .55 * Math.sin(t / 70 + p.g)), q = 2.6 + p.s; X.globalAlpha = Math.max(0, k); X.strokeStyle = '#fff'; X.lineWidth = .9; X.beginPath(); X.moveTo(p.x - q, p.y); X.lineTo(p.x + q, p.y); X.moveTo(p.x, p.y - q); X.lineTo(p.x, p.y + q); X.stroke(); }
         return true; });
-      marks = marks.filter(m => { if ((m.l -= dt) <= 0) return false; const a = Math.min(1, m.l / m.m * 1.5) * .92; X.globalAlpha = a; X.fillStyle = '#f4f8fe'; X.strokeStyle = 'rgba(120,150,200,.5)'; X.lineWidth = .7;
-        X.beginPath(); X.arc(m.x, m.y, m.r * 1.15, 0, 6.2832); X.fill(); X.stroke(); for (const b of m.lobes) { b[1] += 7 * dt; X.beginPath(); X.arc(m.x + b[0], m.y + b[1], b[2], 0, 6.2832); X.fill(); }
-        X.beginPath(); X.arc(m.x, m.y, m.r * 1.1, 0, 6.2832); X.fill(); return true; });
-      if (ball) { const r = rad(ball.m), dx = mx + r * .3 - ball.x; ball.x += dx; ball.y = my + r * .3; ball.a += dx / Math.max(6, r);   // it sits on the cursor itself and moves with it, no lag (Alex)
-        if (Math.abs(dx) > .4 && Math.abs(dx) < 200 && r >= 5.5) roll(ball.x, ball.y + r * .8, r);
-        if ((ball.d += Math.abs(dx)) > 46 && r >= 5.5) { ball.d = 0; bit(ball.x, ball.y + r * .7, (Math.random() - .5) * 30, 10); }   // it sheds a crumb now and then as it rolls
-        if (t - ball.t > 6000) ball.m *= Math.pow(.45, dt); if (ball.m < 9 || document.documentElement.classList.contains('locked')) ball = null;
-        else if (r >= 5.5) { orb(ball.x, ball.y, r, 1, ball.a); if (r >= 9 && tips() < 3) label(ball.x, ball.y, r); } }
-      if (fly) { fly.t += dt; const k = Math.min(1, fly.t / fly.d), x = fly.x0 + (fly.x1 - fly.x0) * k, y = fly.y0 + (fly.y1 - fly.y0) * k - Math.sin(k * 3.1416) * fly.up; orb(x, y, fly.r * (1 - .22 * k), 1, fly.a + k * 5);
-        if (k >= 1) { splat(fly.x1, fly.y1, fly.r); fly = null; } }
-      X.globalAlpha = 1; if (!document.hidden && (bits.length || marks.length || ball || fly)) raf = requestAnimationFrame(step); else { T = 0; if (!bits.length && !marks.length && !ball && !fly) X.clearRect(0, 0, W, Hh); } };
+      if (document.documentElement.classList.contains('locked') || !ballOn()) { balls = []; drops = []; held = null; }
+      const now = performance.now(); let tip = null;
+      balls = balls.filter(b => { if (!b.d.live() || !b.d.cv.isConnected) return false; const free = now - b.t > 70;
+        if (free && b.v) { b.x += b.v * dt; b.v *= Math.exp(-1.1 * dt); if (Math.abs(b.v) < 5) b.v = 0; }
+        let [x, y, r] = at(b); if (b.v || !free) { const got = b.d.lift(x, y + r, Math.max(6, r * .9)); if (got) { b.m = Math.min(1500, b.m + got * GAIN); if (free) b.v /= 1 + got * .004; } }
+        if (b.x < -1 || b.x > b.d.w() + 1) { if (r >= 4) drops.push({ x, y, vx: b.v || (b.x < 0 ? -30 : 30), vy: 0, r }); return false; }   // over the end of the edge: down it goes
+        if ((b.v || !free) && r >= 5.5 && strike(x, y, r)) return false;
+        if (free && !b.v && now - b.t > (r < 7 ? 6000 : 20000)) { b.m *= Math.pow(.4, dt); if (b.m < 4) return false; }   // one left lying melts away after a while, a crumb sooner
+        if (r >= 4) orb(x, y, r, 1); if (!free && r >= 9) tip = [x, y, r]; return true; });
+      drops = drops.filter(p => { p.vy += 1500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (strike(p.x, p.y, p.r)) return false;
+        if (bed && p.y + p.r > Hh - floor.h(p.x)) { puff(p.x, p.y, p.r); for (let i = 0; i < 6; i++) floor.add(p.x + (Math.random() - .5) * p.r * 2, p.r); floor.go(); return false; }
+        if (p.y - p.r > Hh || p.x < -60 || p.x > W + 60) return false; orb(p.x, p.y, p.r, 1); return true; });
+      if (held) { held.x = mx; held.y = my; const r = rad(held.m); orb(mx, my, r, 1); if (r >= 9) tip = [mx, my, r]; }
+      if (tip && tips() < 3) label(...tip);
+      X.globalAlpha = 1; if (!document.hidden && busy()) raf = requestAnimationFrame(step); else { T = 0; if (!busy()) X.clearRect(0, 0, W, Hh); } };
+    const busy = () => bits.length || balls.length || drops.length || held;
     const go = () => { if (!raf) raf = requestAnimationFrame(step); };
     function bit(x, y, ux, uy) { if (bits.length > 420) return; const m = 1.3 + Math.random() * .9; bits.push({ x, y, vx: ux, vy: uy, s: Math.floor(Math.random() * 3), l: m, m, g: Math.random() < .2 ? 1 + Math.random() * 6 : 0 }); go(); }
-    // the pointer's speed, for the throw
-    addEventListener('pointermove', e => { const t = performance.now(), dt = Math.min(.2, (t - mt) / 1000) || .016, k = Math.min(1, dt * 12); vx += ((e.clientX - mx) / dt - vx) * k; vy += ((e.clientY - my) / dt - vy) * k; mx = e.clientX; my = e.clientY; mt = t; }, { passive: true });
-    addEventListener('pointerdown', e => { if (!ball || e.pointerType !== 'mouse' || e.button !== 0) return; const r = rad(ball.m); if (r < 5.5) return;
-      const still = performance.now() - mt > 140, sp = still ? 0 : Math.hypot(vx, vy), d = sp < 90 ? 0 : Math.min(420, sp * .32); let x1 = d ? ball.x + vx / sp * d : e.clientX, y1 = d ? ball.y + vy / sp * d : e.clientY;
-      const man = document.getElementById('snowman'), b = man?.classList.contains('on') && man.getBoundingClientRect();   // a near miss still counts
-      if (b && x1 > b.left - 60 && x1 < b.right + 60 && y1 > b.top - 60 && y1 < b.bottom + 40) { x1 = Math.max(b.left + b.width * .3, Math.min(b.left + b.width * .7, x1)); y1 = Math.max(b.top + b.height * .2, Math.min(b.top + b.height * .92, y1)); }   // the nearest point of him, so the bite is where it was aimed
-      x1 = Math.max(8, Math.min(innerWidth - 8, x1)); y1 = Math.max(8, Math.min(innerHeight - 8, y1)); const far = Math.hypot(x1 - ball.x, y1 - ball.y);
-      fly = { x0: ball.x, y0: ball.y, x1, y1, r, a: ball.a, t: 0, d: .12 + far / 1500, up: far * .16 }; ball = null; try { localStorage.setItem('bayan-snow-tip', tips() + 1); } catch {} go(); }, { capture: true, passive: true });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && (bits.length || marks.length || ball || fly)) go(); });
+    // The pointer's speed, for the push and the throw. A ball the cursor runs into along its edge is pushed ahead of it, at the cursor's speed.
+    addEventListener('pointermove', e => { const t = performance.now(), dt = Math.min(.2, (t - mt) / 1000) || .016, k = Math.min(1, dt * 12), px = mx; vx += ((e.clientX - mx) / dt - vx) * k; vy += ((e.clientY - my) / dt - vy) * k; mx = e.clientX; my = e.clientY; mt = t;
+      if (e.pointerType !== 'mouse' || held) return;
+      for (const b of balls) { const [x, y, r] = at(b), reach = r + 7; if (my < y - r - 12 || my > y + r + 12) continue; const over = (px - x) * (mx - x) < 0 && Math.abs(px - mx) < 400;   // a fast cursor may jump clean over it
+        if (Math.abs(mx - x) >= reach && !over) continue; const dir = over ? Math.sign(mx - px) : Math.sign(x - mx) || Math.sign(vx) || 1;
+        b.x += mx + dir * reach - x; b.v = Math.sign(vx) === dir ? Math.max(-1400, Math.min(1400, vx)) : 0; b.t = t; go(); } }, { passive: true });
+    // Left button down on a ball picks it up; it goes with the cursor until the button is let go, and then flies as the cursor was moving
+    // (let go of it standing still and it simply drops). The press and the click that follows it do nothing else on the page.
+    const noClick = e => { e.preventDefault(); e.stopPropagation(); };
+    // A press on a button or a link is never taken, however near a ball lies (Alex: the balls got in the way of the corner buttons).
+    addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || held || e.target.closest?.('button, a, select, label, [role="button"]')) return; let best = null;
+      for (const b of balls) { const [x, y, r] = at(b), d = Math.hypot(e.clientX - x, e.clientY - y) - r; if (r >= 5.5 && d < 18 && (!best || d < best[1])) best = [b, d]; } if (!best) return;   // 18: the cursor that pushes a ball stands just beside it
+      balls = balls.filter(b => b !== best[0]); held = { m: best[0].m, x: e.clientX, y: e.clientY }; mx = e.clientX; my = e.clientY; vx = vy = 0; e.preventDefault(); addEventListener('click', noClick, { capture: true, once: true });
+      document.documentElement.classList.add('sbhold'); go(); }, { capture: true });
+    const letGo = e => { if (!held) return; const r = rad(held.m), still = performance.now() - mt > 140, cap = v => Math.max(-1700, Math.min(1700, v * .85)); drops.push({ x: mx, y: my, vx: still ? 0 : cap(vx), vy: still ? 0 : cap(vy), r }); held = null;
+      document.documentElement.classList.remove('sbhold'); setTimeout(() => removeEventListener('click', noClick, { capture: true }), 0); try { localStorage.setItem('bayan-snow-tip', tips() + 1); } catch {} go(); };
+    addEventListener('pointerup', letGo, { capture: true }); addEventListener('pointercancel', letGo, { capture: true }); addEventListener('blur', letGo);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && busy()) go(); });
     // The snowball is each person's own choice too (⛄ beside the sound button, bayan-snow-ball = '0' when turned off): brushing stays, only the ball goes.
     const ballOn = () => { try { return localStorage.getItem('bayan-snow-ball') !== '0'; } catch { return true; } };
-    return { bit, ballOn, ballSet: v => { try { localStorage.setItem('bayan-snow-ball', v ? '' : '0'); } catch {} if (!v) ball = null; }, took: (q, e) => { sfx.crunch(q); if (e.pointerType !== 'mouse' || !ballOn()) return; if (!ball) ball = { m: 0, x: e.clientX, y: e.clientY, t: 0, a: 0, d: 0 }; ball.m = Math.min(1500, ball.m + q); ball.t = performance.now(); go(); } }; })();
+    // took: the cursor brushed q of snow off drift d at x, moving in direction dir. With the ball on (mouse only) that snow goes into the ball
+    // just ahead of the cursor, a new one if none is there, and nothing is scattered; says whether it did.
+    return { bit, ballOn, ballSet: v => { try { localStorage.setItem('bayan-snow-ball', v ? '' : '0'); } catch {} if (!v) { balls = []; drops = []; held = null; } },
+      took: (q, e, d, x, dir) => { sfx.crunch(q); if (e.pointerType !== 'mouse' || !ballOn() || held) return false; const t = performance.now();
+        let b = balls.find(b => b.d === d && Math.abs(b.x - x) < rad(b.m) + 16); if (!b) { if (balls.length >= 5) balls.shift(); balls.push(b = { d, x: x + dir * 5, v: 0, m: 0, t }); }
+        b.m = Math.min(1500, b.m + q * GAIN); b.t = t; go(); return true; } }; })();
   // Snow drifts. One lies on the search field's top edge like on a windowsill, one along the bottom of the screen, behind the cards
   // and buttons. Flakes land on them and they slowly grow; the mouse (or a finger) moving along a drift brushes the snow off in
   // little puffs that scatter and fall, and it builds up again afterwards.
@@ -4663,16 +4690,16 @@ document.querySelectorAll('.tglnk').forEach(a => {
     const go = () => { if (!raf && on()) raf = requestAnimationFrame(step); };
     const sweepAt = e => { if (!on() || !W) { brush = null; return; }
       const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, was = brush; brush = { x, y };
-      // With the snowball turned off the cursor brushes only a narrow place, and only when it really touches the snow (Alex: «qor to'pisiz
-      // qorni surish katta joy egallamasin»); with the ball on it gathers from a wider band.
-      const thin = !air.ballOn(), up = thin ? Math.min(o.up, th + 3) : o.up, down = thin ? Math.min(o.down, 5) : o.down;
+      // The mouse cursor brushes only a narrow place, and only when it really touches the snow (Alex: «qorni surish katta joy egallamasin»):
+      // with the snowball on, the ball does the gathering. A finger sweeps a wider band.
+      const thin = e.pointerType === 'mouse', up = thin ? Math.min(o.up, th + 3) : o.up, down = thin ? Math.min(o.down, 5) : o.down;
       if (!was || x < -20 || x > W + 20 || Math.max(y, was.y) < edge - up || Math.min(y, was.y) > edge + down) return;
       // Sweep the whole way since the last event, so a fast move leaves no gaps.
-      const R = thin ? 6 : 15, dx = x - was.x, a = Math.min(x, was.x) - R, z = Math.max(x, was.x) + R, dir = Math.sign(dx) || 1, sp = Math.min(110, 20 + Math.abs(dx) * 4); let off = 0, took = 0;
+      const R = thin ? 6 : 15, dx = x - was.x, a = Math.min(x, was.x) - R, z = Math.max(x, was.x) + R, dir = Math.sign(dx) || 1, sp = Math.min(110, 20 + Math.abs(dx) * 4), out = []; let off = 0, took = 0;
       for (let i = Math.max(0, Math.floor(a / PCOL)); i <= Math.min(pile.length - 1, Math.ceil(z / PCOL)); i++) { const c = i * PCOL, d = c < Math.min(x, was.x) ? Math.min(x, was.x) - c : c > Math.max(x, was.x) ? c - Math.max(x, was.x) : 0;
         const q = pile[i] * (d < R * .6 ? 1 : Math.max(0, 1 - ((d - R * .6) / (R * .4)) ** 2)); if (q < .05) continue; pile[i] -= q; off += q; took += q;
-        while (off > 2.2) { off -= 2.2; air.bit(b.left + c, b.top + base[i] - pile[i] - Math.random() * Math.min(q, 12), dir * sp * (.25 + Math.random() * .8) + (Math.random() - .5) * 34, -18 - Math.random() * 58); } }
-      if (took > .3) air.took(took, e);
+        while (off > 2.2) { off -= 2.2; out.push([b.left + c, b.top + base[i] - pile[i] - Math.random() * Math.min(q, 12), dir * sp * (.25 + Math.random() * .8) + (Math.random() - .5) * 34, -18 - Math.random() * 58]); } }
+      if (took > .3 && !air.took(took, e, api, x, dir)) for (const p of out) air.bit(...p);   // what does not go into a snowball flies off
       dirty = true; go(); };
     // For Qorbobo's sleigh: takes all the snow between two screen x positions and says what it took as [x, y, amount].
     const sweep = (xa, xb) => { const out = []; if (!on() || !W) return out; const b = cv.getBoundingClientRect();
@@ -4683,7 +4710,10 @@ document.querySelectorAll('.tglnk').forEach(a => {
     const lift = (sx, sy, r) => { if (!W || !on()) return 0; const b = cv.getBoundingClientRect(), x = sx - b.left, y = sy - b.top; if (x < -r || x > W + r || y < edge - mx - r || y > edge + r) return 0; let got = 0;
       for (let i = Math.max(0, Math.floor((x - r) / PCOL)), z = Math.min(pile.length - 1, Math.ceil((x + r) / PCOL)); i <= z; i++) { if (y < base[i] - pile[i] - r * .5) continue; const q = pile[i] * Math.max(0, 1 - ((i * PCOL - x) / r) ** 2) * .5; if (q < .05) continue; pile[i] -= q; got += q; }
       if (got) { dirty = true; go(); } return got; };
-    return { cv, go, add, sweep, sweepAt, lift, live: () => W > 0 && on(), w: () => W, h: x => pile[Math.round(x / PCOL)] || 0 };
+    // top(x): where a snowball lying on this drift at x rests (on the edge itself under a thin layer, half sunk in a deep drift)
+    const api = { cv, go, add, sweep, sweepAt, lift, live: () => W > 0 && on(), w: () => W, h: x => pile[Math.round(x / PCOL)] || 0,
+      top: x => { const i = Math.max(0, Math.min(pile.length - 1, Math.round(x / PCOL))); return base[i] - (o.flat ? 0 : pile[i] * .5); } };
+    return api;
   };
   const sill = mkDrift(document.getElementById('spile'), { edge: () => SILL, r: 12, max: w => w < 480 ? 16 : 26, lump: i => .72 + .17 * Math.sin(i * .047 + 1) + .11 * Math.sin(i * .13 + 2), start: .6, spread: 4, own: true, shadow: true, flat: true, up: 26, down: 18 });
   const floor = mkDrift(document.getElementById('sfloor'), { edge: h => h, r: 0, max: w => w < 760 ? 36 : 60, lump: i => .6 + .25 * Math.sin(i * .013 + 1) + .15 * Math.sin(i * .037 + 2), start: .3, spread: 10, own: false, shadow: false, up: 70, down: 4 });
