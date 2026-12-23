@@ -1826,6 +1826,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   document.addEventListener('keydown', e => { const c = e.target.closest?.('.scd'); if (c && e.key === 'Enter' && e.target === c) openSer(c.dataset.s); });
   const dropWhy = i => i.why === 'replaced' ? L(`№ ${i.by?.no || '?'} (${dmy(i.by?.date)}) билан алмаштирилган`, `заменён счётом № ${i.by?.no || '?'} (${dmy(i.by?.date)})`, `replaced by № ${i.by?.no || '?'} (${dmy(i.by?.date)})`)
     : i.why === 'dup' ? L('шу фактура Asl Belgisi’да икки марта келган, бир марта санади', 'тот же счёт пришёл в Asl Belgisi дважды, учтён один раз', 'the same invoice came twice, counted once')
+    : i.why === 'didox' ? L('Didox’да ўчирилган ёки тузатилган фактура билан алмаштирилган', 'удалён в Didox или заменён там исправленным счётом', 'deleted in Didox or replaced there by a corrected invoice')
     : i.why === 'cancelled_invoice' ? L('бекор қилиш ҳужжати', 'документ об отмене', 'a cancellation') : String(i.ty || i.why || '');
   const openSer = key => {
     const r = (ser?.series || []).find(x => x.gtin + '|' + x.series === key); if (!r) return;
