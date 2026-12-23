@@ -2070,7 +2070,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1500</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1510</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -4532,10 +4532,24 @@ document.querySelectorAll('.tglnk').forEach(a => {
   const air = (() => { let cv = null, X = null, W = 0, Hh = 0, dpr = 1, raf = 0, T = 0, bits = [], marks = [], ball = null, fly = null, mx = 0, my = 0, vx = 0, vy = 0, mt = 0;
     const size = () => { if (!cv) { cv = document.createElement('canvas'); cv.id = 'sair'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv); X = cv.getContext('2d'); W = 0; }
       if (W !== innerWidth || Hh !== innerHeight) { W = innerWidth; Hh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = Hh * dpr; } };
-    const rad = m => Math.min(20, 3 + Math.sqrt(m) * .75);
-    const orb = (x, y, r, a) => { const g = X.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.6, '#edf3fc'); g.addColorStop(1, '#b3c8e8');
-      X.globalAlpha = a; X.shadowColor = 'rgba(20,40,100,.35)'; X.shadowBlur = 5 * dpr; X.shadowOffsetY = 2 * dpr; X.fillStyle = g; X.beginPath(); X.arc(x, y, r, 0, 6.2832); X.fill(); X.shadowColor = 'transparent'; X.shadowBlur = 0; X.shadowOffsetY = 0;
-      X.strokeStyle = 'rgba(120,150,200,.55)'; X.lineWidth = .7; X.stroke(); };
+    const rad = m => Math.min(38, 3 + Math.sqrt(m) * .9);   // it grows with every bit of snow it gathers, from any drift or cap
+    // A snowball, not a bubble (Alex took the smooth one for something else): a lumpy outline that turns as the ball rolls, packed-snow
+    // bumps with their own little shadows, a few dents and glints.
+    const BUMP = Array.from({ length: 9 }, (_, i) => [i * .7 + Math.random() * .5, .25 + Math.random() * .5, .2 + Math.random() * .16]), DENT = Array.from({ length: 7 }, () => [Math.random() * 6.2832, .2 + Math.random() * .6]);
+    const orb = (x, y, r, a, rot = 0) => { const edge = t => r * (1 + .085 * Math.sin(3 * t + 1) + .06 * Math.sin(5 * t + 2.3) + .04 * Math.sin(8 * t + .7));
+      const g = X.createRadialGradient(x - r * .35, y - r * .45, r * .1, x, y, r * 1.08); g.addColorStop(0, '#fff'); g.addColorStop(.55, '#f1f6fd'); g.addColorStop(1, '#a9c0e4');
+      X.globalAlpha = a; X.shadowColor = 'rgba(20,40,100,.4)'; X.shadowBlur = 5 * dpr; X.shadowOffsetY = 2 * dpr; X.fillStyle = g;
+      X.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40 * 6.2832, e = edge(t - rot); X[i ? 'lineTo' : 'moveTo'](x + Math.cos(t) * e, y + Math.sin(t) * e); } X.closePath(); X.fill();
+      X.shadowColor = 'transparent'; X.shadowBlur = 0; X.shadowOffsetY = 0; X.strokeStyle = 'rgba(110,140,195,.5)'; X.lineWidth = .7; X.stroke(); X.save(); X.clip();
+      for (const [t, d, q] of BUMP) { const bx = x + Math.cos(t + rot) * d * r, by = y + Math.sin(t + rot) * d * r, br = q * r; X.fillStyle = 'rgba(120,150,205,.32)'; X.beginPath(); X.arc(bx + br * .22, by + br * .3, br, 0, 6.2832); X.fill(); X.fillStyle = '#fbfdff'; X.beginPath(); X.arc(bx, by, br, 0, 6.2832); X.fill(); }
+      X.fillStyle = 'rgba(105,138,196,.45)'; for (const [t, d] of DENT) { X.beginPath(); X.arc(x + Math.cos(t + rot) * d * r, y + Math.sin(t + rot) * d * r, Math.max(.6, r * .055), 0, 6.2832); X.fill(); }
+      X.restore(); X.globalAlpha = a; };
+    const roll = (x, y, r) => { for (const d of [sill, floor, ...caps.values(), ...flts]) if (d) ball.m = Math.min(1500, ball.m + d.lift(x, y, r)); };
+    const tr = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz, TIP = tr('Қор тўпи. Отиш учун босинг', 'Снежок. Нажмите, чтобы бросить', 'Snowball. Click to throw');
+    const tips = () => { try { return +localStorage.getItem('bayan-snow-tip') || 0; } catch { return 9; } };
+    const label = (x, y, r) => { X.font = '600 12px Inter, system-ui, sans-serif'; const w = X.measureText(TIP).width + 18, h = 22, l = x + r + 8 + w > W - 6 ? x - r - 8 - w : x + r + 8, t = Math.max(4, y - h / 2);
+      X.globalAlpha = .96; X.shadowColor = 'rgba(10,10,50,.3)'; X.shadowBlur = 6 * dpr; X.shadowOffsetY = 2 * dpr; X.fillStyle = '#fff'; X.beginPath(); X.roundRect ? X.roundRect(l, t, w, h, 11) : X.rect(l, t, w, h); X.fill();
+      X.shadowColor = 'transparent'; X.shadowBlur = 0; X.shadowOffsetY = 0; X.fillStyle = '#261277'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(TIP, l + w / 2, t + h / 2 + .5); };
     const splat = (x, y, r) => { const n = 12 + Math.round(r); for (let i = 0; i < n; i++) { const a = Math.random() * 6.2832, v = 40 + Math.random() * (60 + r * 7); bit(x, y, Math.cos(a) * v, Math.sin(a) * v - 40); }
       sfx.thud(r); const man = document.getElementById('snowman'), b = man?.classList.contains('on') && man.getBoundingClientRect();
       // on the snowman the ball only bursts and rocks him; anywhere else it leaves a splash of snow that fades
@@ -4551,9 +4565,12 @@ document.querySelectorAll('.tglnk').forEach(a => {
       marks = marks.filter(m => { if ((m.l -= dt) <= 0) return false; const a = Math.min(1, m.l / m.m * 1.5) * .92; X.globalAlpha = a; X.fillStyle = '#f4f8fe'; X.strokeStyle = 'rgba(120,150,200,.5)'; X.lineWidth = .7;
         X.beginPath(); X.arc(m.x, m.y, m.r * 1.15, 0, 6.2832); X.fill(); X.stroke(); for (const b of m.lobes) { b[1] += 7 * dt; X.beginPath(); X.arc(m.x + b[0], m.y + b[1], b[2], 0, 6.2832); X.fill(); }
         X.beginPath(); X.arc(m.x, m.y, m.r * 1.1, 0, 6.2832); X.fill(); return true; });
-      if (ball) { const r = rad(ball.m), k = 1 - Math.pow(.0005, dt); ball.x += (mx + r + 9 - ball.x) * k; ball.y += (my + r + 7 - ball.y) * k;
-        if (t - ball.t > 6000) ball.m *= Math.pow(.45, dt); if (ball.m < 9 || document.documentElement.classList.contains('locked')) ball = null; else if (r >= 5.5) orb(ball.x, ball.y, r, 1); }
-      if (fly) { fly.t += dt; const k = Math.min(1, fly.t / fly.d), x = fly.x0 + (fly.x1 - fly.x0) * k, y = fly.y0 + (fly.y1 - fly.y0) * k - Math.sin(k * 3.1416) * fly.up; orb(x, y, fly.r * (1 - .22 * k), 1);
+      if (ball) { const r = rad(ball.m), k = 1 - Math.pow(.0005, dt), dx = (mx + r + 9 - ball.x) * k; ball.x += dx; ball.y += (my + r + 7 - ball.y) * k; ball.a += dx / Math.max(6, r);
+        if (Math.abs(dx) > .4 && r >= 5.5) roll(ball.x, ball.y + r * .8, r);
+        if ((ball.d += Math.abs(dx)) > 46 && r >= 5.5) { ball.d = 0; bit(ball.x, ball.y + r * .7, (Math.random() - .5) * 30, 10); }   // it sheds a crumb now and then as it rolls
+        if (t - ball.t > 6000) ball.m *= Math.pow(.45, dt); if (ball.m < 9 || document.documentElement.classList.contains('locked')) ball = null;
+        else if (r >= 5.5) { orb(ball.x, ball.y, r, 1, ball.a); if (r >= 9 && tips() < 3) label(ball.x, ball.y, r); } }
+      if (fly) { fly.t += dt; const k = Math.min(1, fly.t / fly.d), x = fly.x0 + (fly.x1 - fly.x0) * k, y = fly.y0 + (fly.y1 - fly.y0) * k - Math.sin(k * 3.1416) * fly.up; orb(x, y, fly.r * (1 - .22 * k), 1, fly.a + k * 5);
         if (k >= 1) { splat(fly.x1, fly.y1, fly.r); fly = null; } }
       X.globalAlpha = 1; if (!document.hidden && (bits.length || marks.length || ball || fly)) raf = requestAnimationFrame(step); else { T = 0; if (!bits.length && !marks.length && !ball && !fly) X.clearRect(0, 0, W, Hh); } };
     const go = () => { if (!raf) raf = requestAnimationFrame(step); };
@@ -4565,9 +4582,9 @@ document.querySelectorAll('.tglnk').forEach(a => {
       const man = document.getElementById('snowman'), b = man?.classList.contains('on') && man.getBoundingClientRect();   // a near miss still counts
       if (b && x1 > b.left - 60 && x1 < b.right + 60 && y1 > b.top - 60 && y1 < b.bottom + 40) { x1 = b.left + b.width / 2; y1 = b.top + b.height * .45; }
       x1 = Math.max(8, Math.min(innerWidth - 8, x1)); y1 = Math.max(8, Math.min(innerHeight - 8, y1)); const far = Math.hypot(x1 - ball.x, y1 - ball.y);
-      fly = { x0: ball.x, y0: ball.y, x1, y1, r, t: 0, d: .12 + far / 1500, up: far * .16 }; ball = null; go(); }, { capture: true, passive: true });
+      fly = { x0: ball.x, y0: ball.y, x1, y1, r, a: ball.a, t: 0, d: .12 + far / 1500, up: far * .16 }; ball = null; try { localStorage.setItem('bayan-snow-tip', tips() + 1); } catch {} go(); }, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && (bits.length || marks.length || ball || fly)) go(); });
-    return { bit, took: (q, e) => { sfx.crunch(q); if (e.pointerType !== 'mouse') return; if (!ball) ball = { m: 0, x: e.clientX, y: e.clientY, t: 0 }; ball.m = Math.min(650, ball.m + q * .8); ball.t = performance.now(); go(); } }; })();
+    return { bit, took: (q, e) => { sfx.crunch(q); if (e.pointerType !== 'mouse') return; if (!ball) ball = { m: 0, x: e.clientX, y: e.clientY, t: 0, a: 0, d: 0 }; ball.m = Math.min(1500, ball.m + q); ball.t = performance.now(); go(); } }; })();
   // Snow drifts. One lies on the search field's top edge like on a windowsill, one along the bottom of the screen, behind the cards
   // and buttons. Flakes land on them and they slowly grow; the mouse (or a finger) moving along a drift brushes the snow off in
   // little puffs that scatter and fall, and it builds up again afterwards.
@@ -4626,7 +4643,11 @@ document.querySelectorAll('.tglnk').forEach(a => {
       for (let i = Math.max(0, Math.floor((Math.min(xa, xb) - b.left) / PCOL)), z = Math.min(pile.length - 1, Math.ceil((Math.max(xa, xb) - b.left) / PCOL)); i <= z; i++) {
         const q = pile[i]; if (q < .1) continue; pile[i] = 0; out.push([b.left + i * PCOL, b.top + base[i], q]); }
       if (out.length) { dirty = true; go(); } return out; };
-    return { cv, go, add, sweep, sweepAt, live: () => W > 0 && on(), w: () => W, h: x => pile[Math.round(x / PCOL)] || 0 };
+    // For the snowball: takes the snow within r of a screen point and says how much; no scatter.
+    const lift = (sx, sy, r) => { if (!W || !on()) return 0; const b = cv.getBoundingClientRect(), x = sx - b.left, y = sy - b.top; if (x < -r || x > W + r || y < edge - mx - r || y > edge + r) return 0; let got = 0;
+      for (let i = Math.max(0, Math.floor((x - r) / PCOL)), z = Math.min(pile.length - 1, Math.ceil((x + r) / PCOL)); i <= z; i++) { if (y < base[i] - pile[i] - r * .5) continue; const q = pile[i] * Math.max(0, 1 - ((i * PCOL - x) / r) ** 2) * .5; if (q < .05) continue; pile[i] -= q; got += q; }
+      if (got) { dirty = true; go(); } return got; };
+    return { cv, go, add, sweep, sweepAt, lift, live: () => W > 0 && on(), w: () => W, h: x => pile[Math.round(x / PCOL)] || 0 };
   };
   const sill = mkDrift(document.getElementById('spile'), { edge: () => SILL, r: 12, max: w => w < 480 ? 16 : 26, lump: i => .72 + .17 * Math.sin(i * .047 + 1) + .11 * Math.sin(i * .13 + 2), start: .6, spread: 4, own: true, shadow: true, up: 26, down: 18 });
   const floor = mkDrift(document.getElementById('sfloor'), { edge: h => h, r: 0, max: w => w < 760 ? 36 : 60, lump: i => .6 + .25 * Math.sin(i * .013 + 1) + .15 * Math.sin(i * .037 + 2), start: .3, spread: 10, own: false, shadow: false, up: 70, down: 4 });
