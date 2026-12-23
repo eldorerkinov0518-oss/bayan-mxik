@@ -2078,7 +2078,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1630</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1650</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -4624,19 +4624,21 @@ document.querySelectorAll('.tglnk').forEach(a => {
   // o: edge(h) = y of the surface the snow lies on, r = that surface's corner radius, max(w) = tallest drift, lump(i) = its mounds,
   //    start = share of it there at once, spread = how wide one flake settles, own = has its own falling flakes, up/down = how near the pointer brushes
   const mkDrift = (cv, o) => {
-    const X = cv.getContext('2d'); let pile = new Float32Array(0), cap = pile, base = pile, W = 0, Hh = 0, dpr = 1, edge = 0, mx = 0, fall = [], raf = 0, T = 0, due = 0, brush = null, dirty = true, drawn = 0, lumps = [];
+    const X = cv.getContext('2d'); let pile = new Float32Array(0), cap = pile, base = pile, W = 0, Hh = 0, dpr = 1, edge = 0, mx = 0, fall = [], raf = 0, T = 0, due = 0, brush = null, dirty = true, drawn = 0, lumps = [], th = 0;
     const on = () => (snow || snowLay) && cv.offsetWidth > 0;
     // Round clumps that sit on the drift, as on Claude.ai's own snow (Alex: «shunga o'xshab qilolasanmi»): some of the landing flakes stay a
     // little ball on the surface for a while. They are only a look: the snow itself is already in the height map.
-    const lump = x => { if (lumps.length >= W / 42 || Math.random() > .3 || lumps.some(l => Math.abs(l.x - x) < l.r + 5)) return; const q = Math.random();
+    const lump = x => { if (lumps.length >= W / (o.flat ? 120 : 42) || Math.random() > .3 || lumps.some(l => Math.abs(l.x - x) < l.r + 5)) return; const q = Math.random();
       lumps.push({ x, r: Math.min(10, mx * (.13 + q * q * .24)), t: performance.now(), life: (25 + Math.random() * 45) * 1000 }); };
     const unlump = (a, z) => { const n = lumps.length; lumps = lumps.filter(l => l.x + l.r < a || l.x - l.r > z); return lumps.length < n; };
     const size = () => { const w = cv.offsetWidth, h = cv.offsetHeight; if (!w) return false; if (w === W && h === Hh) return true;
-      const n = Math.ceil(w / PCOL) + 1, old = pile, r = o.r; W = w; Hh = h; dpr = Math.min(devicePixelRatio || 1, 2); edge = o.edge(h); mx = o.max(w);
+      const n = Math.ceil(w / PCOL) + 1, old = pile, r = o.r; W = w; Hh = h; dpr = Math.min(devicePixelRatio || 1, 2); edge = o.edge(h); mx = o.max(w); th = o.flat ? Math.max(3, mx * .42) : mx;
       cv.width = w * dpr; cv.height = h * dpr; cap = new Float32Array(n); base = new Float32Array(n); pile = new Float32Array(n);
       for (let i = 0; i < n; i++) { const d = Math.max(0, Math.min(i * PCOL, w - i * PCOL)), e = r ? Math.min(1, d / (r * 2.2)) : 1;
         base[i] = edge + (d < r ? r - Math.sqrt(r * r - (r - d) * (r - d)) : 0);
-        cap[i] = mx * Math.sin(e * Math.PI / 2) * o.lump(i);
+        // o.flat (Alex, with Claude.ai's own snow as the model: «shaklini ham, dumaloq bo'lmasin»): a thin even layer lying flat along the
+        // edge, blunt at its ends and only slightly uneven on top, instead of a rounded mound.
+        cap[i] = o.flat ? th * Math.sqrt(Math.min(1, d / 5)) * (.84 + (o.lump(i) - .72) * .42) : mx * Math.sin(e * Math.PI / 2) * o.lump(i);
         pile[i] = old.length ? Math.min(cap[i], old[Math.round(i * (old.length - 1) / (n - 1))]) : cap[i] * o.start; }
       dirty = true; return true; };
     // Loose snow slides down only where the drift gets really steep: a brushed place stays a clean gap with firm sides, not a round hollow.
@@ -4646,7 +4648,7 @@ document.querySelectorAll('.tglnk').forEach(a => {
     // One flake settles over a few columns, less where the drift is already near its full height.
     const add = (x, m) => { const i = Math.round(x / PCOL), K = o.spread; for (let d = -K; d <= K; d++) { const j = i + d; if (pile[j] !== undefined && cap[j] > .5) pile[j] += m * (K + 1 - Math.abs(d)) / ((K + 1) * (K + 1)) * Math.max(0, 1 - pile[j] / cap[j]); } if (cap[i] > .5) lump(x); dirty = true; };
     const draw = () => { const n = pile.length; X.setTransform(dpr, 0, 0, dpr, 0, 0); X.clearRect(0, 0, W, Hh);
-      const g = X.createLinearGradient(0, edge - mx, 0, edge + 3); g.addColorStop(0, '#fff'); g.addColorStop(.62, '#fff'); g.addColorStop(1, '#dbe6f5');
+      const g = X.createLinearGradient(0, edge - th, 0, edge + 3); g.addColorStop(0, '#fff'); g.addColorStop(.62, '#fff'); g.addColorStop(1, o.flat ? '#e9f0fa' : '#dbe6f5');
       // One outline for the whole drift, clumps included: every unbroken stretch of snow is its own shape, and a clump is a ball half sunk
       // in the surface. All of it is filled with its shadow, stroked, and filled once more, which hides the lines that fall inside the snow.
       const P = new Path2D(), now = performance.now();
@@ -4692,7 +4694,7 @@ document.querySelectorAll('.tglnk').forEach(a => {
       if (got) { unlump(x - r * .7, x + r * .7); dirty = true; go(); } return got; };
     return { cv, go, add, sweep, sweepAt, lift, live: () => W > 0 && on(), w: () => W, h: x => pile[Math.round(x / PCOL)] || 0 };
   };
-  const sill = mkDrift(document.getElementById('spile'), { edge: () => SILL, r: 12, max: w => w < 480 ? 16 : 26, lump: i => .72 + .17 * Math.sin(i * .047 + 1) + .11 * Math.sin(i * .13 + 2), start: .6, spread: 4, own: true, shadow: true, up: 26, down: 18 });
+  const sill = mkDrift(document.getElementById('spile'), { edge: () => SILL, r: 12, max: w => w < 480 ? 16 : 26, lump: i => .72 + .17 * Math.sin(i * .047 + 1) + .11 * Math.sin(i * .13 + 2), start: .6, spread: 4, own: true, shadow: true, flat: true, up: 26, down: 18 });
   const floor = mkDrift(document.getElementById('sfloor'), { edge: h => h, r: 0, max: w => w < 760 ? 36 : 60, lump: i => .6 + .25 * Math.sin(i * .013 + 1) + .15 * Math.sin(i * .037 + 2), start: .3, spread: 10, own: false, shadow: false, up: 70, down: 4 });
   // Caps (Alex, 23.12.2026): the same snow in small on the top edges of the cards and buttons he marked. A cap is a canvas inside its
   // element; where the element clips its children (.flt) it lies beside it and follows its place. They get no falling flakes of their
@@ -4702,7 +4704,7 @@ document.querySelectorAll('.tglnk').forEach(a => {
   const FLTS = [[() => document.getElementById('viewsw'), () => document.body, 7, 32], [() => document.querySelector('main .search'), () => document.querySelector('.hero'), 15, 3], [() => top1('.side.l'), () => document.body, 8, 2], [() => top1('.side.r'), () => document.body, 8, 2]];
   const UP = 22, caps = new Map(), flts = [];
   const mkCap = (cv, mx, r) => { const ph = Math.random() * 6; cv.className = 'scap'; cv.setAttribute('aria-hidden', 'true');
-    return mkDrift(cv, { edge: () => UP, r, max: w => Math.min(mx, 3.5 + w / 22), lump: i => .7 + .2 * Math.sin(i * .21 + ph) + .1 * Math.sin(i * .53 + ph * 2), start: .7, spread: 3, own: false, idle: true, shadow: true, up: 18, down: 12 }); };
+    return mkDrift(cv, { edge: () => UP, r, max: w => Math.min(mx, 3.5 + w / 22), lump: i => .7 + .2 * Math.sin(i * .21 + ph) + .1 * Math.sin(i * .53 + ph * 2), start: .7, spread: 3, own: false, idle: true, shadow: true, flat: true, up: 18, down: 12 }); };
   const radius = el => Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, el.offsetHeight / 2);
   const capScan = () => { if (!(snow || snowLay)) return;
     for (const [sel, mx, shape] of CAPS) for (const el of document.querySelectorAll(sel)) { let d = caps.get(el);
