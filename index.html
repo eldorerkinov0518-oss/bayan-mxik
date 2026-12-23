@@ -1052,12 +1052,13 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   /* Playing with the snow: brushed snow flies over the page on #sair (never takes clicks), a snowball that hits the snowman rocks him and tips his bucket. */
   #sair { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 40; pointer-events: none; }
   #snowman.hit { animation: smwob .9s ease-out; } #snowman .smhat { transform-box: fill-box; transform-origin: 50% 100%; } #snowman.hit .smhat { animation: smhat .9s ease-out; }
-  /* Each snowball leaves a hole in him; the third knocks him to pieces (.broken) and a few seconds later the pieces spring back together. */
+  /* A snowball bites a piece as big as itself out of him (.nohat = the bucket fell); with too much gone he falls to pieces (.broken) and later springs back whole. */
   #snowman { overflow: visible; } #snowman .smp { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .8s cubic-bezier(.3, 1.35, .5, 1); }
   #snowman .smhat.smp { transform-origin: 50% 100%; } #snowman.broken .smp { transition: transform .65s cubic-bezier(.55, 0, .9, .55); }
   #snowman.broken .smhead { transform: translate(45px, 93px) rotate(118deg); } #snowman.broken .smhat { transform: translate(-50px, 119px) rotate(-104deg); }
   #snowman.broken .smmid { transform: translate(-30px, 51px) rotate(-38deg); } #snowman.broken .smbot { transform: translate(3px, 5px) scale(1.07, .9); }
-  #snowman.broken .smarms { transform: translate(2px, 68px) rotate(5deg); } #snowman .smholes { transition: opacity .25s; } #snowman.broken .smholes { opacity: 0; }
+  #snowman.broken .smarms { transform: translate(2px, 68px) rotate(5deg); } #snowman .smholes { transition: opacity .2s; } #snowman.broken .smholes { opacity: 0; }
+  #snowman.nohat .smhat { transform: translate(-50px, 119px) rotate(-104deg); transition: transform .65s cubic-bezier(.55, 0, .9, .55); animation: none; }
   @keyframes smwob { 15% { transform: rotate(-9deg); } 35% { transform: rotate(7deg); } 55% { transform: rotate(-4deg); } 75% { transform: rotate(2deg); } }
   @keyframes smhat { 20% { transform: translate(7px, -6px) rotate(24deg); } 60% { transform: translate(3px, 1px) rotate(13deg); } }
   .viewsw #snowsnd, .viewsw #snowball { display: none; font-size: 16px; line-height: 18px; border-left: 1px solid var(--line); background: none; } html.snow .viewsw #snowsnd, html.snow .viewsw #snowball { display: block; }
@@ -2077,7 +2078,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1540</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1600</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -4556,19 +4557,33 @@ document.querySelectorAll('.tglnk').forEach(a => {
     const splat = (x, y, r) => { const n = 12 + Math.round(r); for (let i = 0; i < n; i++) { const a = Math.random() * 6.2832, v = 40 + Math.random() * (60 + r * 7); bit(x, y, Math.cos(a) * v, Math.sin(a) * v - 40); }
       sfx.thud(r); if (window.bayanPile?.hit?.(x, y, r)) return;   // it struck Qorbobo: he answers for himself (last script block)
       const man = document.getElementById('snowman'), b = man?.classList.contains('on') && man.getBoundingClientRect();
-      // On the snowman the ball bursts, rocks him and leaves a hole where it struck (Alex: «buziladigan yoki teshilib qolsin»); the third
-      // one knocks him to pieces, and seven seconds later he springs back together, whole again. Anywhere else it leaves a splash that fades.
-      if (b && x > b.left - 6 && x < b.right + 6 && y > b.top - 6 && y < b.bottom + 6) { if (man.classList.contains('broken')) return;
-        const holes = man.querySelector('.smholes'), NS = 'http://www.w3.org/2000/svg'; let lx = (x - b.left) / b.width * 120, ly = (y - b.top) / b.height * 160, best = null;
-        for (const [cx, cy, cr] of [[60, 43, 19.5], [60, 77, 27], [60, 119, 37]]) { const d = Math.hypot(lx - cx, ly - cy) - cr; if (!best || d < best[3]) best = [cx, cy, cr, d]; }
-        const hr = 4.5 + Math.min(4, r / 8) + Math.random() * 1.5, lim = Math.max(1, best[2] - hr - 2), dc = Math.hypot(lx - best[0], ly - best[1]); if (dc > lim) { lx = best[0] + (lx - best[0]) * lim / dc; ly = best[1] + (ly - best[1]) * lim / dc; }
-        const g = document.createElementNS(NS, 'g'), put = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); g.append(e); };
-        put('circle', { cx: lx, cy: ly, r: hr, fill: '#24157a', stroke: 'rgba(150,175,220,.95)', 'stroke-width': 1.3 }); put('circle', { cx: lx + hr * .12, cy: ly + hr * .15, r: hr * .72, fill: '#170c56' });
-        let cracks = ''; for (let i = 0; i < 4; i++) { const t = Math.random() * 6.2832, q = hr + 2.5 + Math.random() * 4; cracks += `M${(lx + Math.cos(t) * hr).toFixed(1)} ${(ly + Math.sin(t) * hr).toFixed(1)} L${(lx + Math.cos(t + .25) * q).toFixed(1)} ${(ly + Math.sin(t + .25) * q).toFixed(1)} `; }
-        put('path', { d: cracks, fill: 'none', stroke: 'rgba(120,148,200,.85)', 'stroke-width': .8, 'stroke-linecap': 'round' }); holes.append(g);
-        if (holes.childElementCount >= 3) { man.classList.remove('hit'); man.classList.add('broken'); sfx.thud(40); for (let i = 0; i < 26; i++) bit(b.left + Math.random() * b.width, b.top + b.height * (.2 + Math.random() * .7), (Math.random() - .5) * 220, -60 - Math.random() * 90);
-          setTimeout(() => { holes.replaceChildren(); man.classList.remove('broken'); }, 7000); return; }
-        man.classList.remove('hit'); void man.getBoundingClientRect(); man.classList.add('hit'); setTimeout(() => man.classList.remove('hit'), 950); return; }
+      // On the snowman the ball bursts and bites out a piece as big as itself (Alex: «qor kattaligi bo'yicha tegib shuncha joyda iz qolsin va
+      // buzilsin»): the bite is a real hole (SVG mask on every body part, so it stays in the piece when the piece falls), ragged at the edge.
+      // What is left decides the rest: with most of the head gone the bucket drops; with half of the bottom ball, most of the belly or most of
+      // him gone he falls to pieces and springs back whole 7 s later. A wounded one heals 12 s after the last hit.
+      if (b && x > b.left - 6 && x < b.right + 6 && y > b.top - 6 && y < b.bottom + 6) { if (man.classList.contains('broken') || man._dying) return;
+        const holes = man.querySelector('.smholes'), cut = man.querySelector('.smcut'), NS = 'http://www.w3.org/2000/svg', sc = 120 / b.width, PARTS = [[60, 43, 19.5], [60, 77, 27], [60, 119, 37]];
+        let lx = (x - b.left) * sc, ly = (y - b.top) * sc, best = null; for (const [cx, cy, cr] of PARTS) { const d = Math.hypot(lx - cx, ly - cy) - cr; if (!best || d < best[3]) best = [cx, cy, cr, d]; }
+        // The bite is the ball's own size where it struck. A ball bigger than the part it struck takes that whole part and no more
+        // (otherwise the largest ball, wider than the snowman himself, would simply wipe him off the page).
+        let hr = Math.max(3.5, r * sc); const dc = Math.hypot(lx - best[0], ly - best[1]);
+        if (hr >= best[2] * .9) { hr = best[2] * 1.08; lx = best[0]; ly = best[1]; } else if (dc > best[2]) { lx = best[0] + (lx - best[0]) * best[2] / dc; ly = best[1] + (ly - best[1]) * best[2] / dc; }
+        const mk = (to, tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, typeof at[k] === 'number' ? at[k].toFixed(1) : at[k]); to.append(e); };
+        const c = document.createElementNS(NS, 'g'), g = document.createElementNS(NS, 'g'); mk(c, 'circle', { cx: lx, cy: ly, r: hr });
+        for (let i = 0, n = 7 + Math.round(hr / 4); i < n; i++) { const t = i / n * 6.2832 + Math.random() * .5, q = hr * (.82 + Math.random() * .22); mk(c, 'circle', { cx: lx + Math.cos(t) * q, cy: ly + Math.sin(t) * q, r: hr * (.16 + Math.random() * .2) }); }
+        mk(g, 'circle', { cx: lx, cy: ly, r: hr + 1.4, fill: 'none', stroke: 'rgba(96,126,186,.6)', 'stroke-width': 3.2 });
+        let cracks = ''; for (let i = 0; i < 5; i++) { const t = Math.random() * 6.2832, q0 = hr * 1.15, q = q0 + 2.5 + Math.random() * (3 + hr * .3); cracks += `M${(lx + Math.cos(t) * q0).toFixed(1)} ${(ly + Math.sin(t) * q0).toFixed(1)} L${(lx + Math.cos(t + .2) * q).toFixed(1)} ${(ly + Math.sin(t + .2) * q).toFixed(1)} `; }
+        mk(g, 'path', { d: cracks, fill: 'none', stroke: 'rgba(120,148,200,.85)', 'stroke-width': .8, 'stroke-linecap': 'round' }); cut.append(c); holes.append(g); (man._bites ||= []).push([lx, ly, hr]);
+        // how much of each ball of his is gone: points of a grid inside it that fall into a bite
+        const gone = PARTS.map(([cx, cy, cr]) => { let n = 0, k = 0; for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) { const px = cx + i * cr / 6.5, py = cy + j * cr / 6.5; if (Math.hypot(px - cx, py - cy) > cr) continue; n++; if (man._bites.some(([bx, by, br]) => Math.hypot(px - bx, py - by) < br)) k++; } return k / n; });
+        const all = PARTS.reduce((q, [, , cr], i) => q + gone[i] * cr * cr, 0) / PARTS.reduce((q, [, , cr]) => q + cr * cr, 0);
+        const heal = () => { cut.replaceChildren(); holes.replaceChildren(); man._bites = []; man._dying = false; man.classList.remove('broken', 'nohat'); };
+        clearTimeout(man._heal); if (gone[0] >= .45) man.classList.add('nohat');
+        if (gone[2] >= .5 || gone[1] >= .6 || all >= .6 || man._bites.length >= 6) { man._dying = true; man.classList.remove('hit');
+          setTimeout(() => { man._dying = false; man.classList.add('broken'); sfx.thud(40); const q = man.getBoundingClientRect();
+            for (let i = 0; i < 26; i++) bit(q.left + Math.random() * q.width, q.top + q.height * (.2 + Math.random() * .7), (Math.random() - .5) * 220, -60 - Math.random() * 90);
+            man._heal = setTimeout(heal, 7000); }, 380); return; }
+        man._heal = setTimeout(heal, 12000); man.classList.remove('hit'); void man.getBoundingClientRect(); man.classList.add('hit'); setTimeout(() => man.classList.remove('hit'), 950); return; }
       marks.push({ x, y, r, l: 1.4, m: 1.4, lobes: Array.from({ length: 7 + Math.floor(Math.random() * 4) }, () => { const a = Math.random() * 6.2832, d = r * (.7 + Math.random() * .9); return [Math.cos(a) * d, Math.sin(a) * d, r * (.25 + Math.random() * .4)]; }) }); };
     const step = t => { raf = 0; size(); const dt = Math.min(.05, (t - (T || t)) / 1000); T = t; X.setTransform(dpr, 0, 0, dpr, 0, 0); X.clearRect(0, 0, W, Hh);
       const slow = Math.pow(.32, dt), bed = floor.live();
@@ -4595,7 +4610,7 @@ document.querySelectorAll('.tglnk').forEach(a => {
     addEventListener('pointerdown', e => { if (!ball || e.pointerType !== 'mouse' || e.button !== 0) return; const r = rad(ball.m); if (r < 5.5) return;
       const still = performance.now() - mt > 140, sp = still ? 0 : Math.hypot(vx, vy), d = sp < 90 ? 0 : Math.min(420, sp * .32); let x1 = d ? ball.x + vx / sp * d : e.clientX, y1 = d ? ball.y + vy / sp * d : e.clientY;
       const man = document.getElementById('snowman'), b = man?.classList.contains('on') && man.getBoundingClientRect();   // a near miss still counts
-      if (b && x1 > b.left - 60 && x1 < b.right + 60 && y1 > b.top - 60 && y1 < b.bottom + 40) { x1 = b.left + b.width * (.38 + Math.random() * .24); y1 = b.top + b.height * (.24 + Math.random() * .58); }
+      if (b && x1 > b.left - 60 && x1 < b.right + 60 && y1 > b.top - 60 && y1 < b.bottom + 40) { x1 = Math.max(b.left + b.width * .3, Math.min(b.left + b.width * .7, x1)); y1 = Math.max(b.top + b.height * .2, Math.min(b.top + b.height * .92, y1)); }   // the nearest point of him, so the bite is where it was aimed
       x1 = Math.max(8, Math.min(innerWidth - 8, x1)); y1 = Math.max(8, Math.min(innerHeight - 8, y1)); const far = Math.hypot(x1 - ball.x, y1 - ball.y);
       fly = { x0: ball.x, y0: ball.y, x1, y1, r, a: ball.a, t: 0, d: .12 + far / 1500, up: far * .16 }; ball = null; try { localStorage.setItem('bayan-snow-tip', tips() + 1); } catch {} go(); }, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && (bits.length || marks.length || ball || fly)) go(); });
@@ -4702,18 +4717,20 @@ document.querySelectorAll('.tglnk').forEach(a => {
       t.innerHTML = `<svg id="snowman" viewBox="0 0 120 160" aria-hidden="true"><defs>
         <radialGradient id="smB" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#eef4fc"/><stop offset="1" stop-color="#b1c6e6"/></radialGradient>
         <linearGradient id="smK" x1="0" x2="1"><stop offset="0" stop-color="#7f8c9f"/><stop offset=".3" stop-color="#e3e9f0"/><stop offset=".6" stop-color="#a7b3c2"/><stop offset="1" stop-color="#667386"/></linearGradient>
-        <linearGradient id="smC" x1="0" x2="1"><stop offset="0" stop-color="#ffa02f"/><stop offset="1" stop-color="#e2590a"/></linearGradient></defs>
-        <g class="smp smarms" stroke="#6b4423" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M38 86 L11 72 M21 77 L15 86 M19 76 L9 64"/><path d="M82 84 L109 58 M100 67 L111 69 M102 65 L100 52"/></g>
-        <g class="smp smbot"><circle cx="60" cy="119" r="37" fill="url(#smB)" stroke="rgba(118,148,198,.6)" stroke-width=".8"/><g fill="#20242d"><circle cx="60" cy="110" r="2.7"/><circle cx="60" cy="124" r="2.7"/></g></g>
-        <g class="smp smmid"><circle cx="60" cy="77" r="27" fill="url(#smB)" stroke="rgba(118,148,198,.6)" stroke-width=".8"/><g fill="#20242d"><circle cx="60" cy="80" r="2.4"/><circle cx="60" cy="92" r="2.4"/></g>
+        <linearGradient id="smC" x1="0" x2="1"><stop offset="0" stop-color="#ffa02f"/><stop offset="1" stop-color="#e2590a"/></linearGradient>
+        <mask id="smM" maskUnits="userSpaceOnUse" x="-90" y="-50" width="300" height="300"><rect x="-90" y="-50" width="300" height="300" fill="#fff"/><g class="smcut" fill="#000"></g></mask>
+        <clipPath id="smO"><circle cx="60" cy="43" r="19.5"/><circle cx="60" cy="77" r="27"/><circle cx="60" cy="119" r="37"/></clipPath></defs>
+        <g class="smp smarms" mask="url(#smM)" stroke="#6b4423" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M38 86 L11 72 M21 77 L15 86 M19 76 L9 64"/><path d="M82 84 L109 58 M100 67 L111 69 M102 65 L100 52"/></g>
+        <g class="smp smbot" mask="url(#smM)"><circle cx="60" cy="119" r="37" fill="url(#smB)" stroke="rgba(118,148,198,.6)" stroke-width=".8"/><g fill="#20242d"><circle cx="60" cy="110" r="2.7"/><circle cx="60" cy="124" r="2.7"/></g></g>
+        <g class="smp smmid" mask="url(#smM)"><circle cx="60" cy="77" r="27" fill="url(#smB)" stroke="rgba(118,148,198,.6)" stroke-width=".8"/><g fill="#20242d"><circle cx="60" cy="80" r="2.4"/><circle cx="60" cy="92" r="2.4"/></g>
           <path d="M41 57 Q60 67 79 57 L81 63.5 Q60 75 39 63.5 Z" fill="#c41d3a"/><path d="M69 66 L78 63 L83 85 L80 82 L78 87 L75 83 L73 88 Z" fill="#a5142e"/></g>
-        <g class="smp smhead"><circle cx="60" cy="43" r="19.5" fill="url(#smB)" stroke="rgba(118,148,198,.6)" stroke-width=".8"/>
+        <g class="smp smhead" mask="url(#smM)"><circle cx="60" cy="43" r="19.5" fill="url(#smB)" stroke="rgba(118,148,198,.6)" stroke-width=".8"/>
           <g fill="#20242d"><circle cx="52.5" cy="39" r="2.5"/><circle cx="67" cy="38" r="2.5"/><circle cx="50.5" cy="49.5" r="1.15"/><circle cx="54.5" cy="52" r="1.15"/><circle cx="59.5" cy="53" r="1.15"/><circle cx="64.5" cy="52" r="1.15"/><circle cx="68.5" cy="49.5" r="1.15"/></g>
           <path d="M58 41.5 L59.5 47.5 L88 48.5 Z" fill="url(#smC)" stroke="#c44f08" stroke-width=".5" stroke-linejoin="round"/><path d="M66 43.2 L66.6 46 M72 44.7 L72.5 46.9 M78 46.2 L78.3 47.6" stroke="#c44f08" stroke-width=".6"/></g>
         <g class="smp smhat"><g transform="rotate(-11 60 26)"><path d="M41 27 L46.5 3 L73.5 3 L79 27 Z" fill="url(#smK)" stroke="#5a6779" stroke-width=".8" stroke-linejoin="round"/><path d="M44.3 12 H75.7 M42.8 19 H77.2" stroke="rgba(60,72,90,.45)" stroke-width=".8"/>
           <rect x="39" y="25" width="42" height="5" rx="2.2" fill="#74819a" stroke="#56637a" stroke-width=".6"/><path d="M79.5 26 Q93 17 76.5 6" fill="none" stroke="#56637a" stroke-width="1.3" stroke-linecap="round"/>
           <path d="M45 4.5 Q46 -2 53 0 Q59 -4 65 0 Q72 -2 75 4.5 Q60 7 45 4.5 Z" fill="#fff" stroke="rgba(118,148,198,.6)" stroke-width=".6"/></g></g>
-        <g class="smholes"></g></svg>`;
+        <g class="smholes" clip-path="url(#smO)" mask="url(#smM)"></g></svg>`;
       man = t.content.firstElementChild; }
     if (man.parentNode !== hero) hero.append(man);
     const h = hero.getBoundingClientRect(), c = card.getBoundingClientRect(), m = hero.querySelector('.motto')?.getBoundingClientRect(), a = hero.querySelector('.hero3d')?.getBoundingClientRect(), wide = m?.width > 0 && a?.width > 0;
