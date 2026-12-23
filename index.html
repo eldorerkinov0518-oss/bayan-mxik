@@ -2060,7 +2060,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1310</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1340</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -9515,20 +9515,8 @@ document.addEventListener('click', e => {
     x.fillStyle = '#c41d3a'; x.fillRect(-4, -12, 7, 24); dot(x, 0, 12, 3, '#ffd54a');
     x.restore();
   };
-  // Drawn facing right; x runs from about −120 (sack) to +285 (lead reindeer's nose).
-  const sleighDraw = (x, s, t) => {
-    x.save(); x.translate(s.x, s.y); x.scale(s.k, s.k); x.rotate(-.03 + (s.rot || 0));
-    for (let i = 0; i < 26; i++) { const k = i / 26; dot(x, -120 - i * 14, 30 + Math.sin(t * 6 + i * .7) * 6 + i * .8, (1 - k) * 4 + .6, `rgba(255,${210 + Math.floor(i * 1.5)},120,${(1 - k) * .8})`); }
-    x.strokeStyle = '#ffd54a'; x.lineWidth = 2; x.beginPath(); x.moveTo(-10, -4); x.quadraticCurveTo(60, 8, 112, -4); x.moveTo(108, -4); x.lineTo(210, -6); x.stroke();
-    deer(x, 130, t, false); deer(x, 230, t, true);
-    x.strokeStyle = '#ffc93c'; x.lineWidth = 5; x.beginPath(); x.moveTo(-110, 34); x.lineTo(20, 34); x.quadraticCurveTo(48, 34, 44, 14); x.stroke();
-    x.lineWidth = 3; x.beginPath(); x.moveTo(-80, 34); x.lineTo(-80, 22); x.moveTo(0, 34); x.lineTo(0, 22); x.stroke();
-    // Sack and gifts sit behind the body of the sleigh.
-    oval(x, -84, -26, 27, 25, -.2, '#7a4b2a');
-    x.fillStyle = '#2fbf71'; rr(x, -104, -62, 16, 16, 2); x.fill(); x.fillStyle = '#5ee0ff'; rr(x, -88, -66, 18, 18, 2); x.fill();
-    x.fillStyle = '#ffd54a'; x.fillRect(-97, -62, 3, 16); x.fillRect(-80, -66, 3, 18);
-    // Qorbobo: coat, waving arm, face, beard, moustache, hat.
-    const wave = Math.sin(t * 5) * .25;
+  // Qorbobo from the waist up, in the sleigh's own coordinates (he sits at x −42): coat, arm, face, beard, moustache, hat.
+  const santaBody = (x, wave) => {
     oval(x, -42, -26, 24, 26, 0, '#c41d3a'); x.fillStyle = '#fff'; x.fillRect(-46, -50, 8, 46);
     x.save(); x.translate(-28, -34); x.rotate(-.35 + wave); x.fillStyle = '#c41d3a'; x.beginPath(); x.moveTo(0, -4); x.quadraticCurveTo(20, -8, 30, 14); x.lineTo(22, 20); x.quadraticCurveTo(14, 6, -2, 10); x.fill(); dot(x, 28, 19, 5.5, '#fff'); x.restore();
     dot(x, -40, -62, 14, '#ffd9b8');
@@ -9536,6 +9524,31 @@ document.addEventListener('click', e => {
     oval(x, -34, -57, 7, 3.5, 0, '#fff'); dot(x, -32, -62, 3, '#f39a8f'); dot(x, -35, -66, 1.7, '#222');
     x.fillStyle = '#c41d3a'; x.beginPath(); x.moveTo(-56, -70); x.quadraticCurveTo(-44, -100, -18, -86); x.quadraticCurveTo(-30, -84, -26, -72); x.fill();
     x.fillStyle = '#fff'; rr(x, -57, -76, 32, 8, 4); x.fill(); dot(x, -16, -86, 5, '#fff');
+  };
+  // Qorbobo on foot beside the sleigh: o.x = where his body is, o.y = the ground, face 1 right / −1 left, step = walk phase, lift = hop height, gift = what he carries.
+  const santaWalk = (x, o, t) => {
+    x.save(); x.translate(o.x, o.y - o.lift - (20 + Math.abs(Math.sin(o.step)) * 1.5) * o.k); x.scale(o.k * o.face, o.k); x.translate(42, 0);
+    const sw = Math.sin(o.step) * 7;
+    x.strokeStyle = '#8f1226'; x.lineWidth = 10; x.lineCap = 'round'; x.beginPath(); x.moveTo(-48, -6); x.lineTo(-48 + sw, 11); x.moveTo(-36, -6); x.lineTo(-36 - sw, 11); x.stroke();
+    x.fillStyle = '#1d1512'; rr(x, -55 + sw, 9, 17, 10, 4); x.fill(); rr(x, -43 - sw, 9, 17, 10, 4); x.fill();
+    santaBody(x, o.gift ? .15 : Math.sin(t * 5) * .25);
+    if (o.gift) { x.fillStyle = o.gift.c; rr(x, -18, -30, 28, 28, 3); x.fill(); x.fillStyle = o.gift.rib; x.fillRect(-6.5, -30, 5, 28); x.fillRect(-18, -18.5, 28, 5); dot(x, -1, -14, 5.5, '#fff'); }
+    x.restore();
+  };
+  // Drawn facing right; x runs from about −120 (sack) to +285 (lead reindeer's nose). s.gr = 1 on the ground (level, reindeer hooves on the road),
+  // s.mv = share of full speed (the spark trail fades when it stops), s.gt = running time of the reindeer's legs, s.empty = Qorbobo is out.
+  const sleighDraw = (x, s, t) => {
+    const gr = s.gr || 0, mv = s.mv ?? 1; x.save(); x.translate(s.x, s.y); x.scale(s.k, s.k); x.rotate(-.03 * (1 - gr) + (s.rot || 0));
+    if (mv > .02) for (let i = 0; i < 26; i++) { const k = i / 26; dot(x, -120 - i * 14, 30 + Math.sin(t * 6 + i * .7) * 6 + i * .8, (1 - k) * 4 + .6, `rgba(255,${210 + Math.floor(i * 1.5)},120,${(1 - k) * .8 * mv})`); }
+    x.strokeStyle = '#ffd54a'; x.lineWidth = 2; x.beginPath(); x.moveTo(-10, -4); x.quadraticCurveTo(60, 8, 112, -4); x.moveTo(108, -4); x.lineTo(210, -6); x.stroke();
+    x.save(); x.translate(0, 8 * gr); deer(x, 130, s.gt ?? t, false); deer(x, 230, s.gt ?? t, true); x.restore();
+    x.strokeStyle = '#ffc93c'; x.lineWidth = 5; x.beginPath(); x.moveTo(-110, 34); x.lineTo(20, 34); x.quadraticCurveTo(48, 34, 44, 14); x.stroke();
+    x.lineWidth = 3; x.beginPath(); x.moveTo(-80, 34); x.lineTo(-80, 22); x.moveTo(0, 34); x.lineTo(0, 22); x.stroke();
+    // Sack and gifts sit behind the body of the sleigh.
+    oval(x, -84, -26, 27, 25, -.2, '#7a4b2a');
+    x.fillStyle = '#2fbf71'; rr(x, -104, -62, 16, 16, 2); x.fill(); x.fillStyle = '#5ee0ff'; rr(x, -88, -66, 18, 18, 2); x.fill();
+    x.fillStyle = '#ffd54a'; x.fillRect(-97, -62, 3, 16); x.fillRect(-80, -66, 3, 18);
+    if (!s.empty) santaBody(x, Math.sin(t * 5) * .25);
     const g = x.createLinearGradient(0, -30, 0, 24); g.addColorStop(0, '#e8283f'); g.addColorStop(1, '#9e1028'); x.fillStyle = g;
     x.beginPath(); x.moveTo(-118, -26); x.quadraticCurveTo(-112, 22, -80, 24); x.lineTo(10, 24); x.quadraticCurveTo(34, 22, 32, -2); x.lineTo(14, -2); x.quadraticCurveTo(-6, 4, -30, -8); x.lineTo(-96, -12); x.quadraticCurveTo(-104, -28, -118, -26); x.fill();
     x.strokeStyle = '#ffd54a'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(-106, 8); x.quadraticCurveTo(-60, 16, 18, 10); x.stroke();
@@ -9583,8 +9596,9 @@ document.addEventListener('click', e => {
   const play = show => {
     stop(true);
     const W = innerWidth, mob = W < 760, hero = document.querySelector('.hero')?.getBoundingClientRect(), bar = document.querySelector('.topbar')?.getBoundingClientRect();
-    // The small sleigh comes down from the top left, lands on the top edge of the search field, slides along it sweeping the snow drift off,
-    // leaves a gift there and takes off to the top right. With the field off screen it keeps to the top bar.
+    // The small sleigh comes down from the top left and lands on the top edge of the search field as on a road: nothing dips below the edge.
+    // It slides along sweeping the snow drift off and stops in the middle; Qorbobo steps out, sets three gifts on the ground, climbs back in,
+    // and the sleigh runs on to the end of the field and takes off to the top right. With the field off screen it keeps to the top bar.
     const fEl = show ? null : document.querySelector('#f .field'), fb = fEl?.getBoundingClientRect(), over = !!fb && fb.width > 0 && fb.top > 70 && fb.top < innerHeight - 40;
     if (!show && !over && (!hero || !bar || bar.bottom < 30 || hero.bottom < 80)) return false;   // the header is scrolled away
     const HT = show ? innerHeight : over ? Math.min(innerHeight, fb.bottom + 120) : Math.min(innerHeight, Math.max(160, hero.bottom + 30));
@@ -9592,14 +9606,14 @@ document.addEventListener('click', e => {
     cv.id = 'nyfx'; cv.className = show ? 'show' : ''; cv.setAttribute('aria-hidden', 'true'); cv.width = W * dpr; cv.height = HT * dpr; cv.style.height = HT + 'px';
     document.body.append(cv); x.scale(dpr, dpr); requestAnimationFrame(() => { if (run?.cv === cv) cv.style.opacity = '1'; });
     const k = show ? (mob ? .62 : 1.1) : mob ? .34 : .52, x0 = -300 * k, x1 = W + 520 * k, v = mob ? 70 : 135, path = [], len = [0]; let dur = show ? 9.5 : (x1 - x0) / v;
-    const yF = over ? fb.top - 42 * k : 0;   // sleigh height while its runners are on the field
+    const yF = over ? fb.top - 1 - 36.5 * k : 0, T = .8, P = 4.8; let dMid = 0, tA = 0;   // sleigh height with its runners on the field; braking time, length of the stop
     if (over) { const yT = Math.max(46 * k + 8, Math.min(yF - 120 * k, bar && bar.bottom > 30 ? bar.top + bar.height * .5 : 60)), xL = fb.left + 112 * k, xR = Math.max(xL + 20, fb.right - 46 * k);
       const bez = (a, b, c, d) => { for (let i = 0; i <= 28; i++) { const u = i / 28, w = 1 - u; path.push([w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]); } };
-      bez([x0, yT], [x0 + (xL - x0) * .5, yT], [xL - (xL - x0) * .42, yF], [xL, yF]);
+      bez([x0, yT], [x0 + (xL - x0) * .45, yT], [xL - (xL - x0) * .62, yF], [xL, yF]);
       bez([xR, yF], [xR + (x1 - xR) * .4, yF], [x1 - (x1 - xR) * .45, yT - 30 * k], [x1, Math.max(30 * k, yT - 50 * k)]);
       for (let i = 1; i < path.length; i++) len[i] = len[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
-      dur = len[len.length - 1] / v; }
-    const s = { x: x0, y: 0, k, rot: 0 }, pileApi = window.bayanPile, base = show ? HT * .27 : over ? 0 : Math.max(48 * k + 24, bar.top + bar.height * .58); let swept = null, flung = [], pi = 0, left = null;
+      dMid = len[28] + (len[29] - len[28]) * .5; tA = dMid / v - T / 2; dur = tA + T + P + T + (len[len.length - 1] - dMid - v * T / 2) / v; }
+    const s = { x: x0, y: 0, k, rot: 0, gr: 0 }, pileApi = window.bayanPile, base = show ? HT * .27 : over ? 0 : Math.max(48 * k + 24, bar.top + bar.height * .58); let swept = null, flung = [], pi = 0, left = [], walk = null; const tS = tA + T, tB = tS + P, lot = [0, 1, 2].map(() => ({ c: pick(GIFTS), rib: Math.random() < .35 ? '#c41d3a' : '#fff3b0' }));
     let t = 0, prev = 0, nextFw = show ? .3 : 1, drop = .5, sparks = [], rockets = [], gifts = [];
     const year = new Date(Date.now() + 5 * 3600e3), yr = year.getUTCFullYear() + (year.getUTCMonth() === 11 ? 1 : 0), hello = L('Янги йилингиз муборак!', 'С Новым годом!', 'Happy New Year!');
     const burst = r => { const n = show ? (mob ? 70 : 110) : 40, v = show ? (mob ? 140 : 230) : 85, c = pick(COLS), c2 = pick(COLS);
@@ -9615,17 +9629,29 @@ document.addEventListener('click', e => {
       for (const p of sparks) { p.tr.push(p.x, p.y); if (p.tr.length > 14) p.tr.splice(0, 2); p.vx *= drag; p.vy = p.vy * drag + 60 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += dt; }
       sparks = sparks.filter(p => p.a < p.l);
       if (over) {
-        const d = Math.min(len[len.length - 1], t * v); while (pi < path.length - 2 && len[pi + 1] < d) pi++;
-        const a = path[pi], b = path[pi + 1], u = (d - len[pi]) / (len[pi + 1] - len[pi] || 1), py = a[1] + (b[1] - a[1]) * u, alt = Math.max(0, yF - py), fy = fEl.getBoundingClientRect().top;
-        s.x = a[0] + (b[0] - a[0]) * u; s.y = py + fy - fb.top + Math.sin(t * 2) * Math.min(8 * k, alt * .15);   // follows the field if the page scrolls; no bobbing while the runners are on the snow
-        s.rot += (Math.max(-.5, Math.min(.5, Math.atan2(b[1] - a[1], b[0] - a[0]))) - s.rot) * Math.min(1, dt * 6);
+        // Distance along the route: full speed, braking to a stop in the middle of the field, the stop, then away again.
+        const u1 = t - tA, u2 = t - tB, mv = u1 < 0 ? 1 : u1 < T ? 1 - u1 / T : u2 < 0 ? 0 : u2 < T ? u2 / T : 1;
+        const d = Math.min(len[len.length - 1], u1 < 0 ? v * t : u1 < T ? v * tA + v * u1 - v * u1 * u1 / (2 * T) : u2 < 0 ? dMid : u2 < T ? dMid + v * u2 * u2 / (2 * T) : dMid + v * T / 2 + v * (u2 - T));
+        while (pi < path.length - 2 && len[pi + 1] < d) pi++;
+        const a = path[pi], b = path[pi + 1], u = (d - len[pi]) / (len[pi + 1] - len[pi] || 1), py = a[1] + (b[1] - a[1]) * u, alt = Math.max(0, yF - py), fy = fEl.getBoundingClientRect().top, ground = fy - 1;
+        s.mv = mv; s.gt = (s.gt || 0) + dt * mv; s.gr = Math.max(0, 1 - alt / (40 * k));
+        s.rot += (Math.max(-.3, Math.min(.3, Math.atan2(b[1] - a[1], b[0] - a[0]) * .7)) - s.rot) * Math.min(1, dt * 6);
+        // Follows the field if the page scrolls; like wheels on a road, neither the runners nor the hooves go below the field's edge.
+        const th = s.rot - .03 * (1 - s.gr), low = Math.max(-110 * Math.sin(th), 254 * Math.sin(th)) + 36.5 * Math.cos(th);
+        s.x = a[0] + (b[0] - a[0]) * u; s.y = Math.min(py + fy - fb.top + Math.sin(t * 2) * Math.min(8 * k, alt * .15), ground - low * k);
         if (alt < 1.5) { const front = s.x + 46 * k; if (swept === null) swept = s.x - 112 * k;   // on the field: the runners push the snow off
           if (pileApi) for (const [px, qy, q] of pileApi.sweep(swept, front)) { let n = q / 1.5 + Math.random();
-            while (n-- > 0 && flung.length < 600) flung.push({ x: px + rand(-2, 6), y: qy - rand(0, q), vx: v * rand(.5, 1.7) + rand(-25, 25), vy: -rand(25, 150), s: Math.floor(rand(0, 3)), a: 0, l: rand(1.5, 2.6) }); }
+            while (n-- > 0 && flung.length < 600) flung.push({ x: px + rand(-2, 6), y: qy - rand(0, q), vx: v * mv * rand(.5, 1.7) + rand(-25, 25), vy: -rand(25, 150), s: Math.floor(rand(0, 3)), a: 0, l: rand(1.5, 2.6) }); }
           swept = front;
-          if (!left && s.x > fb.left + fb.width * .72) left = { x: s.x - 84 * k, y: s.y - 30 * k, vx: -v * .25, vy: -150 * k - 60, s: mob ? 13 : 19, c: pick(GIFTS), rib: Math.random() < .35 ? '#c41d3a' : '#fff3b0', ph: 0, o: 1, rest: false, tilt: 0 };   // the gift Qorbobo leaves behind
         } else swept = null;
-        if (left) { if (!left.rest) { left.vy += 420 * dt; left.x += left.vx * dt; left.y += left.vy * dt; left.tilt += dt * 5; if (left.y >= fy - left.s / 2 - 1 && left.vy > 0) { left.y = fy - left.s / 2 - 1; left.rest = true; left.tilt = rand(-.12, .12); } } else left.y = fy - left.s / 2 - 1; left.o = Math.max(0, Math.min(1, (dur + .3 - t) * 1.5)); }
+        // The stop: out of the sleigh (a small hop), a gift set down at each of three places behind it, back and in again.
+        const q = t - tS; walk = null; s.empty = q > .2 && q < 4.3;
+        if (s.empty) { const seat = [s.x - 42 * k, s.y + 20 * k], KEY = [[.8, -138], [1.1, -138], [1.7, -174], [1.9, -174], [2.5, -210], [2.7, -210], [3.7, -138]];
+          let gx = -138, moving = false; for (let i = 1; i < KEY.length; i++) if (q >= KEY[i - 1][0]) { const w = Math.min(1, (q - KEY[i - 1][0]) / (KEY[i][0] - KEY[i - 1][0])); gx = KEY[i - 1][1] + (KEY[i][1] - KEY[i - 1][1]) * w; moving = w < 1 && KEY[i][1] !== KEY[i - 1][1]; }
+          const hop = q < .8 ? (q - .2) / .6 : q > 3.7 ? 1 - (q - 3.7) / .6 : 1, e = hop * hop * (3 - 2 * hop), n = q < 1.1 ? 0 : q < 1.9 ? 1 : q < 2.7 ? 2 : 3;
+          walk = { x: seat[0] + (s.x + gx * k - seat[0]) * e, y: seat[1] + (ground - seat[1]) * e, lift: Math.sin(Math.PI * hop) * 20 * k * (hop < 1 ? 1 : 0), k, face: q < 2.7 ? -1 : 1, step: moving ? q * 12 : 0, gift: n < 3 ? lot[n] : null };
+          while (left.length < n) { const g = lot[left.length]; left.push({ x: s.x + (-160 - 36 * left.length) * k, y: 0, s: 30 * k, c: g.c, rib: g.rib, ph: 0, o: 1, rest: true, tilt: rand(-.1, .1), t0: t }); } }
+        for (const g of left) { g.y = ground - g.s / 2 + Math.max(0, 1 - (t - g.t0) * 5) * -8 * k; g.o = Math.max(0, Math.min(1, (dur + .3 - t) * 1.5)); }
         const slow = Math.pow(.32, dt); for (const p of flung) { p.vx *= slow; p.vy += 340 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += dt; }
         flung = flung.filter(p => p.a < p.l && p.y < HT + 8);
       } else { s.x = x0 + (x1 - x0) * Math.min(1, t / dur); s.y = base + Math.sin(t * 2) * 10 * k; }
@@ -9645,8 +9671,9 @@ document.addEventListener('click', e => {
       for (const p of sparks) { const a = 1 - (p.a / p.l) ** 2; x.globalAlpha = a * .7; x.strokeStyle = p.c; x.beginPath(); x.moveTo(p.tr[0], p.tr[1]); for (let i = 2; i < p.tr.length; i += 2) x.lineTo(p.tr[i], p.tr[i + 1]); x.lineTo(p.x, p.y); x.stroke(); x.globalAlpha = a; dot(x, p.x, p.y, show ? 2.1 : 1.5, p.c); }
       x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
       for (const g of gifts) giftDraw(x, g, t, !show);
-      if (left) { const g = left; if (!g.rest) { const r0 = g.tilt; g.rest = true; giftDraw(x, g, t, false); g.rest = false; g.tilt = r0; } else giftDraw(x, g, t, false); }
+      for (const g of left) giftDraw(x, g, t, false);
       sleighDraw(x, s, t);
+      if (walk) santaWalk(x, walk, t);
       if (flung.length && pileApi) { for (const p of flung) { const sp = pileApi.spk[p.s], h = sp.width / 4; x.globalAlpha = Math.min(1, (p.l - p.a) * 2.5); x.drawImage(sp, p.x - h, p.y - h, h * 2, h * 2); } x.globalAlpha = 1; }
       if (show && t > 1.2) {
         x.save(); x.globalAlpha = Math.min(1, (t - 1.2) * 1.5) * veil; x.textAlign = 'center'; x.fillStyle = '#fff'; x.shadowColor = 'rgba(255,190,60,.95)';
