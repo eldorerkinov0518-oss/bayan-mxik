@@ -1036,10 +1036,18 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   /* Winter snow (settings/snow, admin switch): one canvas BEHIND the page content (z-index -1), so cards and text stay clear; never takes clicks. */
   #snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; display: none; }
   html.snow #snow { display: block; }
+  /* The same snow again inside the blue header band, which would otherwise hide it: above the band's background, below its title and pictures. */
+  #snowh { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: none; }
+  html.snow #snowh { display: block; }
   /* The snow drift on the search field's top edge: sits over the field, never takes clicks. */
-  #spile { position: absolute; left: 0; top: -56px; width: 100%; height: 70px; pointer-events: none; z-index: 3; display: none; }
+  #spile { position: absolute; left: 0; top: -56px; width: 100%; height: 176px; pointer-events: none; z-index: 3; display: none; }
   html.snow #spile { display: block; }
-  @media print { #snow, #spile { display: none !important; } }
+  /* The drift along the bottom of the screen: like the falling snow it stays behind the cards and buttons, so it covers nothing. */
+  #sfloor { position: fixed; left: 0; bottom: 0; width: 100vw; height: 150px; pointer-events: none; z-index: -1; display: none; }
+  html.snow #sfloor { display: block; }
+  /* A little more room above the search field in the season, for the drift and for the sleigh that skims it. */
+  html.snow #f, html.nyx #f { margin-top: 22px; } html.mob.snow #f, html.mob.nyx #f { margin-top: 14px; }
+  @media print { #snow, #snowh, #spile, #sfloor { display: none !important; } }
   /* New Year fireworks and Qorbobo's sleigh (settings/nyfx): over the page, never takes clicks; .show is the once-a-day full-screen part. */
   #nyfx { position: fixed; left: 0; top: 0; width: 100vw; z-index: 25; pointer-events: none; opacity: 0; transition: opacity .4s; } #nyfx.show { z-index: 9990; }
   #nysnd { position: fixed; left: 50%; top: 68%; transform: translateX(-50%); z-index: 9991; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 9px 18px; background: rgba(20,14,70,.75); color: #fff; font: 600 14px var(--font), sans-serif; cursor: pointer; }
@@ -1699,7 +1707,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 <script>/* Russian words after a number: 1 код, 2 кода, 5 кодов */ window.ruN = (n, one, few, many) => { const v = Math.abs(Math.round(+n || 0)) % 100, d = v % 10; return v > 10 && v < 20 ? many : d === 1 ? one : d >= 2 && d <= 4 ? few : many; };</script>
 </head>
 <body>
-<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="snow" aria-hidden="true"></canvas><canvas id="sfloor" aria-hidden="true"></canvas>
 <div id="whtop" data-noi18n><b>🏬 Омбор · BAYAN MEDICAL</b><span class="nr" id="whtopn"></span><a href="asl.html" target="bayan-asl" id="whasl">📦 Маҳсулот ҳаракати</a><a href="./" id="whback" target="bayan-main">← Асосий сайт</a></div>
 <div id="gate"><div class="gbox">
   <div class="glogo"><img id="glogo" alt="BAYAN MEDICAL"><div class="gcodes" id="gcodes" aria-hidden="true"><i class="gbeam"></i></div></div>
@@ -1943,6 +1951,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
 </div>
 <header class="hero">
   <div class="floaters" id="floaters" aria-hidden="true"></div>
+  <canvas id="snowh" aria-hidden="true"></canvas>
   <div class="hero-in">
     <h1 style="margin-top:6px">Маҳсулот кодлари маркази</h1>
     <div class="herodm" aria-hidden="true">
@@ -2051,7 +2060,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1300</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1310</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -4440,7 +4449,7 @@ document.querySelectorAll('.tglnk').forEach(a => {
   // Flakes are pre-drawn sprites with a soft blue-grey edge so they show on light pages too; paused when effects are frozen,
   // the tab is hidden or the device asks for reduced motion; fewer flakes on phones.
   let snow = document.documentElement.classList.contains('snow');
-  const snowB = document.getElementById('snowbtn'), snowC = document.getElementById('snow'), snowX = snowC.getContext('2d');
+  const snowB = document.getElementById('snowbtn'), snowC = document.getElementById('snow'), snowX = snowC.getContext('2d'), heroC = document.getElementById('snowh'), heroX = heroC.getContext('2d');
   // Six-armed snowflake sprites (3 designs × 4 sizes), drawn once at double resolution: white arms with a soft blue-grey edge.
   const SPR = [];
   [9, 13, 18, 25].forEach((R, s) => { SPR[s] = [0, 1, 2].map(kind => { const q = 2, d = Math.ceil(R * 2 + 10), c = document.createElement('canvas'), x = c.getContext('2d');
@@ -4469,16 +4478,24 @@ document.querySelectorAll('.tglnk').forEach(a => {
   const snowSize = () => { const dpr = Math.min(devicePixelRatio || 1, 2); snowW = innerWidth; snowH = innerHeight; snowC.width = snowW * dpr; snowC.height = snowH * dpr; snowX.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = Math.round(Math.min(150, Math.max(45, snowW * snowH / 9000))); while (flakes.length < n) flakes.push(flake(false)); flakes.length = n; };
   const snowLay = document.documentElement.dataset.lay === 'c';   // layout C always snows
+  // One flake on a canvas: q = that canvas's pixel scale, (px, py) = where on it.
+  const flakePut = (X, q, px, py, f) => { X.globalAlpha = f.o;
+    if (f.dot) { const sp = SPK[f.s], h = sp.width / 4; X.setTransform(q / 2, 0, 0, q / 2 * f.sy, q * px, q * py); X.drawImage(sp, -h * 2, -h * 2); return; }
+    const sp = SPR[f.s][f.k], h = sp.width / 4, sx = .3 + .7 * Math.abs(Math.cos(f.t)), c = Math.cos(f.r) / 2, n = Math.sin(f.r) / 2;
+    X.setTransform(q * c * sx, q * n * sx, -q * n, q * c, q * px, q * py); X.drawImage(sp, -h * 2, -h * 2); };
   const snowStep = t => { snowRaf = 0; if (!snow && !snowLay) return; const dt = Math.min(.05, (t - (snowT || t)) / 1000); snowT = t;
     const frozen = document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dpr = snowC.width / (snowW || 1); snowX.setTransform(dpr, 0, 0, dpr, 0, 0); snowX.clearRect(0, 0, snowW, snowH);
-    const ts = t / 1000; wind = Math.sin(ts * .11) * 14 + Math.sin(ts * .37 + 1) * 6;
+    const hb = heroC.offsetWidth ? heroC.getBoundingClientRect() : null;   // the header band's own copy of the snow
+    if (hb) { const w = Math.round(hb.width * dpr), h = Math.round(hb.height * dpr); if (heroC.width !== w || heroC.height !== h) { heroC.width = w; heroC.height = h; } heroX.setTransform(1, 0, 0, 1, 0, 0); heroX.clearRect(0, 0, w, h); }
+    const ts = t / 1000, fl = floor.live(); wind = Math.sin(ts * .11) * 14 + Math.sin(ts * .37 + 1) * 6;
     for (const f of flakes) { if (!frozen) { f.y += f.v * dt; f.x += wind * f.z * dt; f.a += f.w * dt; f.r += f.rv * dt; f.t += f.tv * dt;
-        if (f.y > snowH + 30) Object.assign(f, flake(true)); if (f.x < -40) f.x += snowW + 80; else if (f.x > snowW + 40) f.x -= snowW + 80; }
-      const px = f.x + Math.sin(f.a) * f.sw; snowX.globalAlpha = f.o;
-      if (f.dot) { const sp = SPK[f.s], h = sp.width / 4; snowX.setTransform(dpr / 2, 0, 0, dpr / 2 * f.sy, dpr * px, dpr * f.y); snowX.drawImage(sp, -h * 2, -h * 2); continue; }
-      const sp = SPR[f.s][f.k], h = sp.width / 4, sx = .3 + .7 * Math.abs(Math.cos(f.t)), c = Math.cos(f.r) / 2, n = Math.sin(f.r) / 2;
-      snowX.setTransform(dpr * c * sx, dpr * n * sx, -dpr * n, dpr * c, dpr * px, dpr * f.y); snowX.drawImage(sp, -h * 2, -h * 2); }
+        if (f.y > snowH + 30) Object.assign(f, flake(true));
+        else if (f.y > snowH - 70 && fl && f.y >= snowH - floor.h(f.x + Math.sin(f.a) * f.sw) - 2) { floor.add(f.x + Math.sin(f.a) * f.sw, f.dot ? 14 + f.s * 6 : 34 + f.s * 12); Object.assign(f, flake(true)); }   // lands on the drift at the bottom
+        if (f.x < -40) f.x += snowW + 80; else if (f.x > snowW + 40) f.x -= snowW + 80; }
+      const px = f.x + Math.sin(f.a) * f.sw; flakePut(snowX, dpr, px, f.y, f);
+      if (hb && f.y > hb.top - 30 && f.y < hb.bottom + 30) flakePut(heroX, dpr, px - hb.left, f.y - hb.top, f); }
+    if (hb) { heroX.globalAlpha = 1; heroX.setTransform(1, 0, 0, 1, 0, 0); }
     snowX.globalAlpha = 1; snowX.setTransform(dpr, 0, 0, dpr, 0, 0); if (!frozen && !document.hidden) snowRaf = requestAnimationFrame(snowStep); else snowT = 0; };
   // (the drift on the search field, pileGo below, follows the same switches)
   const snowGo = () => { if ((snow || snowLay) && !snowRaf) snowRaf = requestAnimationFrame(snowStep); };
@@ -4486,56 +4503,74 @@ document.querySelectorAll('.tglnk').forEach(a => {
     snowB.textContent = snow ? '❄ Қор: ёқиқ' : '❄ Қор: ўчиқ'; snowB.classList.toggle('on', snow); i18nApply(snowB.parentNode);
     document.documentElement.classList.toggle('snow', snow || snowLay);
     if (snow || snowLay) { snowSize(); snowGo(); pileGo(); } else { cancelAnimationFrame(snowRaf); snowRaf = 0; flakes = []; snowX.clearRect(0, 0, snowW, snowH); } };
-  // Snow settling on the search field's top edge, like on a windowsill: small flakes land on it and the drift slowly grows;
-  // the mouse (or a finger) moving along the edge brushes it off in little puffs, and it builds up again afterwards.
-  const pileC = document.getElementById('spile'), pileX = pileC.getContext('2d'), PCOL = 2, PEDGE = 14;   // column width; how far the canvas reaches below the edge (rounded corners)
-  let pile = new Float32Array(0), pileCap = pile, pileBase = pile, pileW = 0, pileH = 0, pileDpr = 1, pileFall = [], puffs = [], pileRaf = 0, pileT = 0, pileDue = 0, brush = null;
-  const pileOn = () => (snow || snowLay) && pileC.offsetParent !== null;
-  const pileSize = () => { const w = pileC.offsetWidth, h = pileC.offsetHeight; if (!w) return false;
-    if (w === pileW && h === pileH) return true;
-    const n = Math.ceil(w / PCOL) + 1, old = pile, r = 12, max = w < 480 ? 11 : 16; pileW = w; pileH = h; pileDpr = Math.min(devicePixelRatio || 1, 2);
-    pileC.width = w * pileDpr; pileC.height = h * pileDpr;
-    pileCap = new Float32Array(n); pileBase = new Float32Array(n); pile = new Float32Array(n);
-    for (let i = 0; i < n; i++) { const d = Math.max(0, Math.min(i * PCOL, w - i * PCOL)), e = Math.min(1, d / (r * 2.2));
-      pileBase[i] = h - PEDGE + (d < r ? r - Math.sqrt(r * r - (r - d) * (r - d)) : 0);
-      pileCap[i] = max * Math.sin(e * Math.PI / 2) * (.72 + .17 * Math.sin(i * .047 + 1) + .11 * Math.sin(i * .13 + 2));   // gentle mounds, not a flat strip
-      pile[i] = old.length ? Math.min(pileCap[i], old[Math.round(i * (old.length - 1) / (n - 1))]) : pileCap[i] * .5; }
-    return true; };
-  // Loose snow slides down where the drift gets too steep, so bumps and brushed gaps keep soft slopes.
-  const pileSlide = () => { for (let i = 1; i < pile.length; i++) { const d = pile[i] - pile[i - 1], m = Math.abs(d) - .9; if (m > 0) { const q = m * .25 * Math.sign(d); pile[i] -= q; pile[i - 1] += q; } }
-    for (let i = 0; i < pile.length; i++) if (pile[i] > pileCap[i]) pile[i] += (pileCap[i] - pile[i]) * .1;
-    for (let i = 1, p = pile[0]; i < pile.length - 1; i++) { const c = pile[i]; pile[i] += ((p + pile[i + 1]) / 2 - c) * .12; p = c; } };
-  const pileDraw = () => { const X = pileX, n = pile.length; X.setTransform(pileDpr, 0, 0, pileDpr, 0, 0); X.clearRect(0, 0, pileW, pileH);
-    X.shadowColor = 'rgba(30,60,115,.5)'; X.shadowBlur = 3.5 * pileDpr; X.shadowOffsetY = pileDpr * .6; X.strokeStyle = 'rgba(125,160,205,.4)'; X.lineWidth = .7;
-    const g = X.createLinearGradient(0, pileH - PEDGE - 15, 0, pileH - PEDGE + 3); g.addColorStop(0, '#fff'); g.addColorStop(.5, '#f1f6fd'); g.addColorStop(1, '#c2d5ee'); X.fillStyle = g;
-    for (let i = 0; i < n;) { if (pile[i] < .25) { i++; continue; } let j = i; while (j < n && pile[j] >= .25) j++;   // each unbroken stretch of snow is its own shape
-      const x0 = i * PCOL, x1 = (j - 1) * PCOL; X.beginPath(); X.moveTo(x0 - 1.5, pileBase[i] + .8);
-      for (let k = i; k < j; k++) { const x = k * PCOL, y = pileBase[k] - pile[k]; if (k + 1 < j) X.quadraticCurveTo(x, y, x + PCOL / 2, (y + pileBase[k + 1] - pile[k + 1]) / 2); else X.lineTo(x, y); }
-      X.lineTo(x1 + 1.5, pileBase[j - 1] + .8); for (let k = j - 1; k >= i; k--) X.lineTo(k * PCOL, pileBase[k] + 1); X.closePath(); X.fill(); X.shadowColor = 'transparent'; X.stroke(); X.shadowColor = 'rgba(30,60,115,.5)'; i = j; }
-    X.shadowColor = 'transparent'; X.shadowBlur = 0; X.shadowOffsetY = 0;
-    for (const f of pileFall) { const sp = SPK[f.s], h = sp.width / 4; X.globalAlpha = Math.min(1, f.y / 14) * .95; X.drawImage(sp, f.x + Math.sin(f.a) * 3 - h, f.y - h, h * 2, h * 2); }
-    for (const p of puffs) { const sp = SPK[p.s], h = sp.width / 4; X.globalAlpha = Math.min(1, p.l / p.m * 1.6); X.drawImage(sp, p.x - h, p.y - h, h * 2, h * 2); }
-    X.globalAlpha = 1; };
-  const pileStep = t => { pileRaf = 0; if (!pileOn() || !pileSize()) { pileT = 0; return; }
-    const dt = Math.min(.05, (t - (pileT || t)) / 1000), frozen = document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches; pileT = t;
-    if (!frozen) { pileDue += dt * pileW / 60; while (pileDue > 1) { pileDue--; pileFall.push({ x: 6 + Math.random() * (pileW - 12), y: 0, v: 20 + Math.random() * 16, a: Math.random() * 6.3, s: Math.floor(Math.random() * 3) }); }
-      pileFall = pileFall.filter(f => { f.y += f.v * dt; f.a += dt * 1.6; f.x += wind * .3 * dt; const i = Math.round((f.x + Math.sin(f.a) * 3) / PCOL); if (i < 0 || i >= pile.length) return f.y < pileH - PEDGE;
-        if (f.y < pileBase[i] - pile[i]) return true; const m = 3 + f.s * 1.5; [.04, .08, .12, .16, .2, .16, .12, .08, .04].forEach((k, d) => { const j = i + d - 4; if (pile[j] !== undefined && pileCap[j] > .5) pile[j] += m * k * Math.max(0, 1 - pile[j] / pileCap[j]); }); return false; }); }
-    puffs = puffs.filter(p => { p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; });
-    pileSlide(); pileDraw(); if (!document.hidden && (!frozen || puffs.length)) pileRaf = requestAnimationFrame(pileStep); else pileT = 0; };
-  const pileGo = () => { if (!pileRaf && pileOn()) pileRaf = requestAnimationFrame(pileStep); };
-  addEventListener('pointermove', e => { if (!pileOn() || !pileW) { brush = null; return; }
-    const b = pileC.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, edge = pileH - PEDGE, was = brush; brush = { x, y };
-    if (!was || x < -20 || x > pileW + 20 || Math.max(y, was.y) < edge - 26 || Math.min(y, was.y) > edge + 18) return;
-    // Sweep the whole way since the last event, so a fast move leaves no gaps.
-    const R = 15, dx = x - was.x, a = Math.min(x, was.x) - R, z = Math.max(x, was.x) + R, go = Math.sign(dx) || 1, sp = Math.min(130, 25 + Math.abs(dx) * 5); let off = 0;
-    for (let i = Math.max(0, Math.floor(a / PCOL)); i <= Math.min(pile.length - 1, Math.ceil(z / PCOL)); i++) { const c = i * PCOL, d = c < Math.min(x, was.x) ? Math.min(x, was.x) - c : c > Math.max(x, was.x) ? c - Math.max(x, was.x) : 0;
-      const q = pile[i] * Math.max(0, 1 - (d / R) ** 2) * .85; if (q < .05) continue; pile[i] -= q; off += q;
-      while (off > 2.2 && puffs.length < 160) { off -= 2.2; const m = .45 + Math.random() * .5; puffs.push({ x: c, y: pileBase[i] - pile[i] - Math.random() * 3, vx: go * sp * (.3 + Math.random()) + (Math.random() - .5) * 40, vy: -30 - Math.random() * 75, s: Math.floor(Math.random() * 3), l: m, m }); } }
-    pileGo(); }, { passive: true });
-  new ResizeObserver(pileGo).observe(pileC);
+  // Snow drifts. One lies on the search field's top edge like on a windowsill, one along the bottom of the screen, behind the cards
+  // and buttons. Flakes land on them and they slowly grow; the mouse (or a finger) moving along a drift brushes the snow off in
+  // little puffs that scatter and fall, and it builds up again afterwards.
+  const PCOL = 2, SILL = 56;   // drift column width; the field's top edge sits this far below its canvas top (the rest is room for brushed snow to fall)
+  // o: edge(h) = y of the surface the snow lies on, r = that surface's corner radius, max(w) = tallest drift, lump(i) = its mounds,
+  //    start = share of it there at once, spread = how wide one flake settles, own = has its own falling flakes, up/down = how near the pointer brushes
+  const mkDrift = (cv, o) => {
+    const X = cv.getContext('2d'); let pile = new Float32Array(0), cap = pile, base = pile, W = 0, Hh = 0, dpr = 1, edge = 0, mx = 0, fall = [], puffs = [], raf = 0, T = 0, due = 0, brush = null, dirty = true, drawn = 0;
+    const on = () => (snow || snowLay) && cv.offsetWidth > 0;
+    const size = () => { const w = cv.offsetWidth, h = cv.offsetHeight; if (!w) return false; if (w === W && h === Hh) return true;
+      const n = Math.ceil(w / PCOL) + 1, old = pile, r = o.r; W = w; Hh = h; dpr = Math.min(devicePixelRatio || 1, 2); edge = o.edge(h); mx = o.max(w);
+      cv.width = w * dpr; cv.height = h * dpr; cap = new Float32Array(n); base = new Float32Array(n); pile = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const d = Math.max(0, Math.min(i * PCOL, w - i * PCOL)), e = r ? Math.min(1, d / (r * 2.2)) : 1;
+        base[i] = edge + (d < r ? r - Math.sqrt(r * r - (r - d) * (r - d)) : 0);
+        cap[i] = mx * Math.sin(e * Math.PI / 2) * o.lump(i);
+        pile[i] = old.length ? Math.min(cap[i], old[Math.round(i * (old.length - 1) / (n - 1))]) : cap[i] * o.start; }
+      dirty = true; return true; };
+    // Loose snow slides down where the drift gets too steep, so bumps and brushed gaps keep soft slopes.
+    const slide = () => { let moved = false; for (let i = 1; i < pile.length; i++) { const d = pile[i] - pile[i - 1], m = Math.abs(d) - .9; if (m > 0) { const q = m * .25 * Math.sign(d); pile[i] -= q; pile[i - 1] += q; if (m > .3) moved = true; } }
+      for (let i = 0; i < pile.length; i++) if (pile[i] > cap[i]) pile[i] += (cap[i] - pile[i]) * .1;
+      for (let i = 1, p = pile[0]; i < pile.length - 1; i++) { const c = pile[i]; pile[i] += ((p + pile[i + 1]) / 2 - c) * .12; p = c; } return moved; };
+    // One flake settles over a few columns, less where the drift is already near its full height.
+    const add = (x, m) => { const i = Math.round(x / PCOL), K = o.spread; for (let d = -K; d <= K; d++) { const j = i + d; if (pile[j] !== undefined && cap[j] > .5) pile[j] += m * (K + 1 - Math.abs(d)) / ((K + 1) * (K + 1)) * Math.max(0, 1 - pile[j] / cap[j]); } dirty = true; };
+    const draw = () => { const n = pile.length; X.setTransform(dpr, 0, 0, dpr, 0, 0); X.clearRect(0, 0, W, Hh);
+      const sh = o.shadow ? 'rgba(30,60,115,.5)' : 'transparent'; X.shadowColor = sh; X.shadowBlur = 3.5 * dpr; X.shadowOffsetY = dpr * .6; X.strokeStyle = o.shadow ? 'rgba(125,160,205,.4)' : 'rgba(125,160,205,.8)'; X.lineWidth = o.shadow ? .7 : 1;
+      const g = X.createLinearGradient(0, edge - mx, 0, edge + 3); g.addColorStop(0, '#fff'); g.addColorStop(.5, '#f1f6fd'); g.addColorStop(1, '#c2d5ee'); X.fillStyle = g;
+      for (let i = 0; i < n;) { if (pile[i] < .25) { i++; continue; } let j = i; while (j < n && pile[j] >= .25) j++;   // each unbroken stretch of snow is its own shape
+        const x0 = i * PCOL, x1 = (j - 1) * PCOL; X.beginPath(); X.moveTo(x0 - 1.5, base[i] + .8);
+        for (let k = i; k < j; k++) { const x = k * PCOL, y = base[k] - pile[k]; if (k + 1 < j) X.quadraticCurveTo(x, y, x + PCOL / 2, (y + base[k + 1] - pile[k + 1]) / 2); else X.lineTo(x, y); }
+        X.lineTo(x1 + 1.5, base[j - 1] + .8); for (let k = j - 1; k >= i; k--) X.lineTo(k * PCOL, base[k] + 1); X.closePath(); X.fill(); X.shadowColor = 'transparent'; X.stroke(); X.shadowColor = sh; i = j; }
+      X.shadowColor = 'transparent'; X.shadowBlur = 0; X.shadowOffsetY = 0;
+      for (const f of fall) { const sp = SPK[f.s], h = sp.width / 4; X.globalAlpha = Math.min(1, f.y / 14) * .95; X.drawImage(sp, f.x + Math.sin(f.a) * 3 - h, f.y - h, h * 2, h * 2); }
+      for (const p of puffs) { const sp = SPK[p.s], h = sp.width / 4; X.globalAlpha = Math.min(1, p.l / p.m * 2.2); X.drawImage(sp, p.x - h, p.y - h, h * 2, h * 2); }
+      X.globalAlpha = 1; };
+    const step = t => { raf = 0; if (!on() || !size()) { T = 0; return; }
+      const dt = Math.min(.05, (t - (T || t)) / 1000), frozen = document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches; T = t;
+      if (!frozen && o.own) { dirty = true; due += dt * W / 60; while (due > 1) { due--; fall.push({ x: 6 + Math.random() * (W - 12), y: 0, v: 20 + Math.random() * 16, a: Math.random() * 6.3, s: Math.floor(Math.random() * 3) }); }
+        fall = fall.filter(f => { f.y += f.v * dt; f.a += dt * 1.6; f.x += wind * .3 * dt; const x = f.x + Math.sin(f.a) * 3, i = Math.round(x / PCOL); if (i < 0 || i >= pile.length) return f.y < edge;
+          if (f.y < base[i] - pile[i]) return true; add(x, 3 + f.s * 1.5); return false; }); }
+      if (puffs.length) { dirty = true; const slow = Math.pow(.3, dt); puffs = puffs.filter(p => { p.vy += 330 * dt; p.vx *= slow; p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; }); }
+      if (slide()) dirty = true;
+      if (dirty && (o.own || puffs.length || t - drawn > 150)) { draw(); dirty = false; drawn = t; }   // the wide bottom drift is redrawn only when it changed
+      if (!document.hidden && (!frozen || puffs.length || dirty)) raf = requestAnimationFrame(step); else T = 0; };
+    const go = () => { if (!raf && on()) raf = requestAnimationFrame(step); };
+    const sweepAt = e => { if (!on() || !W) { brush = null; return; }
+      const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, was = brush; brush = { x, y };
+      if (!was || x < -20 || x > W + 20 || Math.max(y, was.y) < edge - o.up || Math.min(y, was.y) > edge + o.down) return;
+      // Sweep the whole way since the last event, so a fast move leaves no gaps.
+      const R = 15, dx = x - was.x, a = Math.min(x, was.x) - R, z = Math.max(x, was.x) + R, dir = Math.sign(dx) || 1, sp = Math.min(130, 25 + Math.abs(dx) * 5); let off = 0;
+      for (let i = Math.max(0, Math.floor(a / PCOL)); i <= Math.min(pile.length - 1, Math.ceil(z / PCOL)); i++) { const c = i * PCOL, d = c < Math.min(x, was.x) ? Math.min(x, was.x) - c : c > Math.max(x, was.x) ? c - Math.max(x, was.x) : 0;
+        const q = pile[i] * Math.max(0, 1 - (d / R) ** 2) * .85; if (q < .05) continue; pile[i] -= q; off += q;
+        while (off > 2.2 && puffs.length < 220) { off -= 2.2; const m = .8 + Math.random() * .6; puffs.push({ x: c, y: base[i] - pile[i] - Math.random() * Math.min(q, 12), vx: dir * sp * (.3 + Math.random()) + (Math.random() - .5) * 40, vy: -30 - Math.random() * 75, s: Math.floor(Math.random() * 3), l: m, m }); } }
+      dirty = true; go(); };
+    // For Qorbobo's sleigh: takes all the snow between two screen x positions and says what it took as [x, y, amount].
+    const sweep = (xa, xb) => { const out = []; if (!on() || !W) return out; const b = cv.getBoundingClientRect();
+      for (let i = Math.max(0, Math.floor((Math.min(xa, xb) - b.left) / PCOL)), z = Math.min(pile.length - 1, Math.ceil((Math.max(xa, xb) - b.left) / PCOL)); i <= z; i++) {
+        const q = pile[i]; if (q < .1) continue; pile[i] = 0; out.push([b.left + i * PCOL, b.top + base[i], q]); }
+      if (out.length) { dirty = true; go(); } return out; };
+    return { cv, go, add, sweep, sweepAt, live: () => W > 0 && on(), h: x => pile[Math.round(x / PCOL)] || 0 };
+  };
+  const sill = mkDrift(document.getElementById('spile'), { edge: () => SILL, r: 12, max: w => w < 480 ? 11 : 16, lump: i => .72 + .17 * Math.sin(i * .047 + 1) + .11 * Math.sin(i * .13 + 2), start: .5, spread: 4, own: true, shadow: true, up: 26, down: 18 });
+  const floor = mkDrift(document.getElementById('sfloor'), { edge: h => h, r: 0, max: w => w < 760 ? 36 : 60, lump: i => .6 + .25 * Math.sin(i * .013 + 1) + .15 * Math.sin(i * .037 + 2), start: .3, spread: 10, own: false, shadow: false, up: 70, down: 4 });
+  const pileGo = () => { sill.go(); floor.go(); };
+  addEventListener('pointermove', e => { sill.sweepAt(e); floor.sweepAt(e); }, { passive: true });
+  new ResizeObserver(pileGo).observe(sill.cv);
+  window.bayanPile = { spk: SPK, sweep: sill.sweep };   // used by the sleigh in the last script block
   showSnow();
-  addEventListener('resize', () => { if (snow || snowLay) { snowSize(); snowGo(); } });
+  addEventListener('resize', () => { if (snow || snowLay) { snowSize(); snowGo(); pileGo(); } });
   document.addEventListener('visibilitychange', () => { snowGo(); pileGo(); });
   new MutationObserver(() => { snowGo(); pileGo(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   const readSnow = () => fetch(`${CHAT_DB}/settings/snow.json`).then(r => r.ok ? r.json() : undefined).then(v => { if (v !== undefined && !!v !== snow) { snow = !!v; showSnow(); } }).catch(() => {});
@@ -9482,7 +9517,7 @@ document.addEventListener('click', e => {
   };
   // Drawn facing right; x runs from about −120 (sack) to +285 (lead reindeer's nose).
   const sleighDraw = (x, s, t) => {
-    x.save(); x.translate(s.x, s.y); x.scale(s.k, s.k); x.rotate(-.03);
+    x.save(); x.translate(s.x, s.y); x.scale(s.k, s.k); x.rotate(-.03 + (s.rot || 0));
     for (let i = 0; i < 26; i++) { const k = i / 26; dot(x, -120 - i * 14, 30 + Math.sin(t * 6 + i * .7) * 6 + i * .8, (1 - k) * 4 + .6, `rgba(255,${210 + Math.floor(i * 1.5)},120,${(1 - k) * .8})`); }
     x.strokeStyle = '#ffd54a'; x.lineWidth = 2; x.beginPath(); x.moveTo(-10, -4); x.quadraticCurveTo(60, 8, 112, -4); x.moveTo(108, -4); x.lineTo(210, -6); x.stroke();
     deer(x, 130, t, false); deer(x, 230, t, true);
@@ -9507,7 +9542,7 @@ document.addEventListener('click', e => {
     x.restore();
   };
   const giftDraw = (x, g, t, chute) => {
-    const s = g.s; x.save(); x.translate(g.x, g.y); x.rotate(Math.sin(t * 2 + g.ph) * .25); x.globalAlpha = g.o;
+    const s = g.s; x.save(); x.translate(g.x, g.y); x.rotate(g.rest ? g.tilt : Math.sin(t * 2 + g.ph) * .25); x.globalAlpha = g.o;
     if (chute) {
       x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1; x.beginPath(); x.moveTo(-s * .5, -s * .5); x.lineTo(-s * .9, -s * 1.6); x.moveTo(s * .5, -s * .5); x.lineTo(s * .9, -s * 1.6); x.stroke();
       for (const [w, c] of [[1.05, '#fff'], [.4, g.c]]) { x.fillStyle = c; x.beginPath(); x.ellipse(0, -s * 1.6, s * w, s * .6, 0, Math.PI, 0); x.fill(); }
@@ -9548,20 +9583,30 @@ document.addEventListener('click', e => {
   const play = show => {
     stop(true);
     const W = innerWidth, mob = W < 760, hero = document.querySelector('.hero')?.getBoundingClientRect(), bar = document.querySelector('.topbar')?.getBoundingClientRect();
-    if (!show && (!hero || !bar || bar.bottom < 30 || hero.bottom < 80)) return false;   // the header is scrolled away
-    const HT = show ? innerHeight : Math.min(innerHeight, Math.max(160, hero.bottom + 30));
+    // The small sleigh comes down from the top left, lands on the top edge of the search field, slides along it sweeping the snow drift off,
+    // leaves a gift there and takes off to the top right. With the field off screen it keeps to the top bar.
+    const fEl = show ? null : document.querySelector('#f .field'), fb = fEl?.getBoundingClientRect(), over = !!fb && fb.width > 0 && fb.top > 70 && fb.top < innerHeight - 40;
+    if (!show && !over && (!hero || !bar || bar.bottom < 30 || hero.bottom < 80)) return false;   // the header is scrolled away
+    const HT = show ? innerHeight : over ? Math.min(innerHeight, fb.bottom + 120) : Math.min(innerHeight, Math.max(160, hero.bottom + 30));
     const cv = document.createElement('canvas'), x = cv.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, show ? 1.5 : 2);
     cv.id = 'nyfx'; cv.className = show ? 'show' : ''; cv.setAttribute('aria-hidden', 'true'); cv.width = W * dpr; cv.height = HT * dpr; cv.style.height = HT + 'px';
     document.body.append(cv); x.scale(dpr, dpr); requestAnimationFrame(() => { if (run?.cv === cv) cv.style.opacity = '1'; });
-    const k = show ? (mob ? .62 : 1.1) : mob ? .34 : .52, x0 = -300 * k, x1 = W + 520 * k, dur = show ? 9.5 : (x1 - x0) / (mob ? 70 : 135);
-    const s = { x: x0, y: 0, k }, base = show ? HT * .27 : Math.max(48 * k + 24, bar.top + bar.height * .58);
+    const k = show ? (mob ? .62 : 1.1) : mob ? .34 : .52, x0 = -300 * k, x1 = W + 520 * k, v = mob ? 70 : 135, path = [], len = [0]; let dur = show ? 9.5 : (x1 - x0) / v;
+    const yF = over ? fb.top - 42 * k : 0;   // sleigh height while its runners are on the field
+    if (over) { const yT = Math.max(46 * k + 8, Math.min(yF - 120 * k, bar && bar.bottom > 30 ? bar.top + bar.height * .5 : 60)), xL = fb.left + 112 * k, xR = Math.max(xL + 20, fb.right - 46 * k);
+      const bez = (a, b, c, d) => { for (let i = 0; i <= 28; i++) { const u = i / 28, w = 1 - u; path.push([w * w * w * a[0] + 3 * w * w * u * b[0] + 3 * w * u * u * c[0] + u * u * u * d[0], w * w * w * a[1] + 3 * w * w * u * b[1] + 3 * w * u * u * c[1] + u * u * u * d[1]]); } };
+      bez([x0, yT], [x0 + (xL - x0) * .5, yT], [xL - (xL - x0) * .42, yF], [xL, yF]);
+      bez([xR, yF], [xR + (x1 - xR) * .4, yF], [x1 - (x1 - xR) * .45, yT - 30 * k], [x1, Math.max(30 * k, yT - 50 * k)]);
+      for (let i = 1; i < path.length; i++) len[i] = len[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+      dur = len[len.length - 1] / v; }
+    const s = { x: x0, y: 0, k, rot: 0 }, pileApi = window.bayanPile, base = show ? HT * .27 : over ? 0 : Math.max(48 * k + 24, bar.top + bar.height * .58); let swept = null, flung = [], pi = 0, left = null;
     let t = 0, prev = 0, nextFw = show ? .3 : 1, drop = .5, sparks = [], rockets = [], gifts = [];
     const year = new Date(Date.now() + 5 * 3600e3), yr = year.getUTCFullYear() + (year.getUTCMonth() === 11 ? 1 : 0), hello = L('Янги йилингиз муборак!', 'С Новым годом!', 'Happy New Year!');
     const burst = r => { const n = show ? (mob ? 70 : 110) : 40, v = show ? (mob ? 140 : 230) : 85, c = pick(COLS), c2 = pick(COLS);
       for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(0, .1), sp = v * rand(.55, 1.05); sparks.push({ x: r.x, y: r.ty, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, a: 0, l: show ? rand(1.2, 2) : rand(.9, 1.4), c: i % 3 ? c : c2, tr: [] }); } };
     const step = dt => {
       t += dt;
-      if (t > nextFw && t < dur - 1.2) {
+      if (t > nextFw && t < dur - 1.2 && (show || hero)) {
         const tx = show ? rand(W * .06, W * .94) : pick([rand(W * .02, W * .3), rand(W * .7, W * .98)]), ty = show ? rand(HT * .1, HT * .55) : rand(hero.top + 25, Math.max(hero.top + 30, hero.bottom - 90));
         rockets.push({ x: tx, y: show ? HT : Math.min(HT, ty + 80), ty, v: show ? HT * .85 : 160 }); nextFw = t + (show ? rand(.25, .55) : rand(2.5, 4));
       }
@@ -9569,9 +9614,23 @@ document.addEventListener('click', e => {
       const drag = Math.pow(.4, dt);
       for (const p of sparks) { p.tr.push(p.x, p.y); if (p.tr.length > 14) p.tr.splice(0, 2); p.vx *= drag; p.vy = p.vy * drag + 60 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += dt; }
       sparks = sparks.filter(p => p.a < p.l);
-      s.x = x0 + (x1 - x0) * Math.min(1, t / dur); s.y = base + Math.sin(t * 2) * 10 * k;
+      if (over) {
+        const d = Math.min(len[len.length - 1], t * v); while (pi < path.length - 2 && len[pi + 1] < d) pi++;
+        const a = path[pi], b = path[pi + 1], u = (d - len[pi]) / (len[pi + 1] - len[pi] || 1), py = a[1] + (b[1] - a[1]) * u, alt = Math.max(0, yF - py), fy = fEl.getBoundingClientRect().top;
+        s.x = a[0] + (b[0] - a[0]) * u; s.y = py + fy - fb.top + Math.sin(t * 2) * Math.min(8 * k, alt * .15);   // follows the field if the page scrolls; no bobbing while the runners are on the snow
+        s.rot += (Math.max(-.5, Math.min(.5, Math.atan2(b[1] - a[1], b[0] - a[0]))) - s.rot) * Math.min(1, dt * 6);
+        if (alt < 1.5) { const front = s.x + 46 * k; if (swept === null) swept = s.x - 112 * k;   // on the field: the runners push the snow off
+          if (pileApi) for (const [px, qy, q] of pileApi.sweep(swept, front)) { let n = q / 1.5 + Math.random();
+            while (n-- > 0 && flung.length < 600) flung.push({ x: px + rand(-2, 6), y: qy - rand(0, q), vx: v * rand(.5, 1.7) + rand(-25, 25), vy: -rand(25, 150), s: Math.floor(rand(0, 3)), a: 0, l: rand(1.5, 2.6) }); }
+          swept = front;
+          if (!left && s.x > fb.left + fb.width * .72) left = { x: s.x - 84 * k, y: s.y - 30 * k, vx: -v * .25, vy: -150 * k - 60, s: mob ? 13 : 19, c: pick(GIFTS), rib: Math.random() < .35 ? '#c41d3a' : '#fff3b0', ph: 0, o: 1, rest: false, tilt: 0 };   // the gift Qorbobo leaves behind
+        } else swept = null;
+        if (left) { if (!left.rest) { left.vy += 420 * dt; left.x += left.vx * dt; left.y += left.vy * dt; left.tilt += dt * 5; if (left.y >= fy - left.s / 2 - 1 && left.vy > 0) { left.y = fy - left.s / 2 - 1; left.rest = true; left.tilt = rand(-.12, .12); } } else left.y = fy - left.s / 2 - 1; left.o = Math.max(0, Math.min(1, (dur + .3 - t) * 1.5)); }
+        const slow = Math.pow(.32, dt); for (const p of flung) { p.vx *= slow; p.vy += 340 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += dt; }
+        flung = flung.filter(p => p.a < p.l && p.y < HT + 8);
+      } else { s.x = x0 + (x1 - x0) * Math.min(1, t / dur); s.y = base + Math.sin(t * 2) * 10 * k; }
       drop -= dt;
-      if (drop <= 0 && s.x > 40 && s.x < W + 60 * k) { drop = show ? .45 : 1.5; gifts.push({ x: s.x - 80 * k, y: s.y + 20 * k, v: 20, s: (show ? (mob ? 18 : 26) : mob ? 10 : 14) * rand(.85, 1.25), c: pick(GIFTS), rib: Math.random() < .35 ? '#c41d3a' : '#fff3b0', ph: rand(0, 6), o: 1 }); }
+      if (drop <= 0 && !over && s.x > 40 && s.x < W + 60 * k) { drop = show ? .45 : 1.5; gifts.push({ x: s.x - 80 * k, y: s.y + 20 * k, v: 20, s: (show ? (mob ? 18 : 26) : mob ? 10 : 14) * rand(.85, 1.25), c: pick(GIFTS), rib: Math.random() < .35 ? '#c41d3a' : '#fff3b0', ph: rand(0, 6), o: 1 }); }
       const floor = show ? HT + 40 : HT - 60;
       for (const g of gifts) { g.v = Math.min(g.v + 160 * dt, show ? 230 : 55); g.y += g.v * dt; g.x += Math.sin(t * 2 + g.ph) * 22 * dt; if (g.y > floor) g.o = Math.max(0, g.o - dt * 1.6); }
       gifts = gifts.filter(g => g.o > 0);
@@ -9586,7 +9645,9 @@ document.addEventListener('click', e => {
       for (const p of sparks) { const a = 1 - (p.a / p.l) ** 2; x.globalAlpha = a * .7; x.strokeStyle = p.c; x.beginPath(); x.moveTo(p.tr[0], p.tr[1]); for (let i = 2; i < p.tr.length; i += 2) x.lineTo(p.tr[i], p.tr[i + 1]); x.lineTo(p.x, p.y); x.stroke(); x.globalAlpha = a; dot(x, p.x, p.y, show ? 2.1 : 1.5, p.c); }
       x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
       for (const g of gifts) giftDraw(x, g, t, !show);
+      if (left) { const g = left; if (!g.rest) { const r0 = g.tilt; g.rest = true; giftDraw(x, g, t, false); g.rest = false; g.tilt = r0; } else giftDraw(x, g, t, false); }
       sleighDraw(x, s, t);
+      if (flung.length && pileApi) { for (const p of flung) { const sp = pileApi.spk[p.s], h = sp.width / 4; x.globalAlpha = Math.min(1, (p.l - p.a) * 2.5); x.drawImage(sp, p.x - h, p.y - h, h * 2, h * 2); } x.globalAlpha = 1; }
       if (show && t > 1.2) {
         x.save(); x.globalAlpha = Math.min(1, (t - 1.2) * 1.5) * veil; x.textAlign = 'center'; x.fillStyle = '#fff'; x.shadowColor = 'rgba(255,190,60,.95)';
         const fs = Math.min(60, W / 13.5); x.font = `800 ${fs}px Inter, system-ui, sans-serif`; x.shadowBlur = 24 * dpr; x.fillText(hello, W / 2, HT * .56);
@@ -9636,7 +9697,7 @@ document.addEventListener('click', e => {
   const row = document.querySelector('.arow[data-slot="snowbtn"]');
   if (row) {
     const r = document.createElement('div'); r.className = 'arow'; r.id = 'nyrow';
-    r.innerHTML = `<span><b>${L('Салют ва Қорбобо', 'Салют и Дед Мороз', 'Fireworks and Santa')}</b><small>${L('1 декабрдан 14 январгача: саҳифа очилганда ҳамда соат 10:00, 14:00 ва 17:00 да катта томоша, тепадан доим ўтиб турадиган кичик чана. Ҳамма учун ёқилади ёки ўчирилади.', 'С 1 декабря по 14 января: большое представление при открытии страницы и в 10:00, 14:00 и 17:00, в верхней строке всё время проезжают маленькие сани. Включается или выключается для всех.', '1 December to 14 January: a big show when the page opens and at 10:00, 14:00 and 17:00, and a small sleigh that keeps passing along the top bar. Turned on or off for everyone.')}</small></span>`;
+    r.innerHTML = `<span><b>${L('Салют ва Қорбобо', 'Салют и Дед Мороз', 'Fireworks and Santa')}</b><small>${L('1 декабрдан 14 январгача: саҳифа очилганда ҳамда соат 10:00, 14:00 ва 17:00 да катта томоша, излаш майдони тепасидан ўтиб, йиғилган қорни суриб кетадиган кичик чана. Ҳамма учун ёқилади ёки ўчирилади.', 'С 1 декабря по 14 января: большое представление при открытии страницы и в 10:00, 14:00 и 17:00, над строкой поиска время от времени проезжают маленькие сани и сметают с неё снег. Включается или выключается для всех.', '1 December to 14 January: a big show when the page opens and at 10:00, 14:00 and 17:00, and a small sleigh that keeps passing over the search field, sweeping its snow off. Turned on or off for everyone.')}</small></span>`;
     nyBtn.type = seeBtn.type = 'button'; nyBtn.id = 'nybtn'; seeBtn.id = 'nysee'; seeBtn.textContent = L('▶ Кўриш', '▶ Посмотреть', '▶ Preview');
     r.append(seeBtn, nyBtn); row.after(r); paint();
     seeBtn.addEventListener('click', again);
