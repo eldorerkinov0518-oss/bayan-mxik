@@ -1036,7 +1036,10 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   /* Winter snow (settings/snow, admin switch): one canvas BEHIND the page content (z-index -1), so cards and text stay clear; never takes clicks. */
   #snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: -1; display: none; }
   html.snow #snow { display: block; }
-  @media print { #snow { display: none !important; } }
+  /* The snow drift on the search field's top edge: sits over the field, never takes clicks. */
+  #spile { position: absolute; left: 0; top: -56px; width: 100%; height: 70px; pointer-events: none; z-index: 3; display: none; }
+  html.snow #spile { display: block; }
+  @media print { #snow, #spile { display: none !important; } }
   /* New Year fireworks and Qorbobo's sleigh (settings/nyfx): over the page, never takes clicks; .show is the once-a-day full-screen part. */
   #nyfx { position: fixed; left: 0; top: 0; width: 100vw; z-index: 25; pointer-events: none; opacity: 0; transition: opacity .4s; } #nyfx.show { z-index: 9990; }
   #nysnd { position: fixed; left: 50%; top: 68%; transform: translateX(-50%); z-index: 9991; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 9px 18px; background: rgba(20,14,70,.75); color: #fff; font: 600 14px var(--font), sans-serif; cursor: pointer; }
@@ -1961,6 +1964,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   <section class="search">
     <form id="f">
       <div class="field">
+        <canvas id="spile" aria-hidden="true"></canvas>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Номи, штрих код ёки МХИК коди" autofocus>
         <button type="button" class="qx" id="qx" title="Тозалаш" hidden>✕</button>
@@ -2047,7 +2051,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1200</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1300</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -4450,29 +4454,90 @@ document.querySelectorAll('.tglnk').forEach(a => {
     const w = Math.max(1.1, R / 9);
     x.shadowColor = 'rgba(40,80,140,.45)'; x.shadowBlur = 3; paint('rgba(110,150,200,.75)', w + 1.6); x.shadowBlur = 0; paint('#fff', w);
     return c; }); });
-  let flakes = [], snowW = 0, snowH = 0, snowRaf = 0, snowT = 0;
-  const flake = top => { const k = Math.random(), s = k < .45 ? 0 : k < .75 ? 1 : k < .93 ? 2 : 3;
-    return { x: Math.random() * snowW, y: top ? -30 : Math.random() * snowH, s, k: Math.floor(Math.random() * 3), v: 22 + s * 12 + Math.random() * 18, a: Math.random() * 6.3, w: .4 + Math.random() * 1.1, sw: 10 + Math.random() * 25,
-      r: Math.random() * 6.3, rv: (Math.random() - .5) * 1.4, o: .75 + Math.random() * .25 }; };
+  // Real-looking snow in depth: most flakes are tiny soft specks far away (slow, faint), fewer six-armed crystals near
+  // (bigger, faster, tumbling in 3D); a gentle shared wind sways them all, the near ones more.
+  const SPK = [1.4, 2, 2.8, 3.8].map(R => { const q = 2, d = Math.ceil(R * 2 + 4), c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = c.height = d * q; x.scale(q, q); const g = x.createRadialGradient(d / 2, d / 2, 0, d / 2, d / 2, R);
+    g.addColorStop(0, 'rgba(205,222,246,1)'); g.addColorStop(.45, 'rgba(205,222,246,.9)'); g.addColorStop(1, 'rgba(205,222,246,0)');   // one pale blue that only fades out: a soft flake on white and on dark, never a ring
+    x.fillStyle = g; x.beginPath(); x.arc(d / 2, d / 2, R, 0, 7); x.fill(); return c; });
+  let flakes = [], snowW = 0, snowH = 0, snowRaf = 0, snowT = 0, wind = 0;
+  const flake = top => { const k = Math.random(), dot = k < .68;
+    const s = dot ? (k < .3 ? 0 : k < .5 ? 1 : k < .62 ? 2 : 3) : (k < .84 ? 0 : k < .93 ? 1 : k < .98 ? 2 : 3), z = dot ? .25 + s * .12 + Math.random() * .1 : .55 + s * .13 + Math.random() * .1;
+    return { dot, x: Math.random() * snowW, y: top ? -30 : Math.random() * snowH, s, z, k: Math.floor(Math.random() * 3), v: (dot ? 14 : 26) + z * 38 + Math.random() * 12,
+      a: Math.random() * 6.3, w: .4 + Math.random() * 1.1, sw: (dot ? 6 : 10) + Math.random() * 22 * z, r: Math.random() * 6.3, rv: (Math.random() - .5) * 1.6,
+      t: Math.random() * 6.3, tv: .6 + Math.random() * 1.8, sy: .75 + Math.random() * .4, o: dot ? .45 + z * .5 : .7 + Math.random() * .3 }; };
   const snowSize = () => { const dpr = Math.min(devicePixelRatio || 1, 2); snowW = innerWidth; snowH = innerHeight; snowC.width = snowW * dpr; snowC.height = snowH * dpr; snowX.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(70, Math.max(20, snowW * snowH / 19000))); while (flakes.length < n) flakes.push(flake(false)); flakes.length = n; };
+    const n = Math.round(Math.min(150, Math.max(45, snowW * snowH / 9000))); while (flakes.length < n) flakes.push(flake(false)); flakes.length = n; };
   const snowLay = document.documentElement.dataset.lay === 'c';   // layout C always snows
   const snowStep = t => { snowRaf = 0; if (!snow && !snowLay) return; const dt = Math.min(.05, (t - (snowT || t)) / 1000); snowT = t;
     const frozen = document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dpr = snowC.width / (snowW || 1); snowX.setTransform(dpr, 0, 0, dpr, 0, 0); snowX.clearRect(0, 0, snowW, snowH);
-    for (const f of flakes) { if (!frozen) { f.y += f.v * dt; f.a += f.w * dt; f.r += f.rv * dt; if (f.y > snowH + 30) Object.assign(f, flake(true)); }
-      const sp = SPR[f.s][f.k], h = sp.width / 4, c = Math.cos(f.r) / 2, n = Math.sin(f.r) / 2;
-      snowX.setTransform(dpr * c, dpr * n, -dpr * n, dpr * c, dpr * (f.x + Math.sin(f.a) * f.sw), dpr * f.y); snowX.globalAlpha = f.o; snowX.drawImage(sp, -h * 2, -h * 2); }
+    const ts = t / 1000; wind = Math.sin(ts * .11) * 14 + Math.sin(ts * .37 + 1) * 6;
+    for (const f of flakes) { if (!frozen) { f.y += f.v * dt; f.x += wind * f.z * dt; f.a += f.w * dt; f.r += f.rv * dt; f.t += f.tv * dt;
+        if (f.y > snowH + 30) Object.assign(f, flake(true)); if (f.x < -40) f.x += snowW + 80; else if (f.x > snowW + 40) f.x -= snowW + 80; }
+      const px = f.x + Math.sin(f.a) * f.sw; snowX.globalAlpha = f.o;
+      if (f.dot) { const sp = SPK[f.s], h = sp.width / 4; snowX.setTransform(dpr / 2, 0, 0, dpr / 2 * f.sy, dpr * px, dpr * f.y); snowX.drawImage(sp, -h * 2, -h * 2); continue; }
+      const sp = SPR[f.s][f.k], h = sp.width / 4, sx = .3 + .7 * Math.abs(Math.cos(f.t)), c = Math.cos(f.r) / 2, n = Math.sin(f.r) / 2;
+      snowX.setTransform(dpr * c * sx, dpr * n * sx, -dpr * n, dpr * c, dpr * px, dpr * f.y); snowX.drawImage(sp, -h * 2, -h * 2); }
     snowX.globalAlpha = 1; snowX.setTransform(dpr, 0, 0, dpr, 0, 0); if (!frozen && !document.hidden) snowRaf = requestAnimationFrame(snowStep); else snowT = 0; };
+  // (the drift on the search field, pileGo below, follows the same switches)
   const snowGo = () => { if ((snow || snowLay) && !snowRaf) snowRaf = requestAnimationFrame(snowStep); };
   const showSnow = () => { document.documentElement.classList.toggle('snow', snow); try { localStorage.setItem('bayan-snow', snow ? '1' : ''); } catch {}
     snowB.textContent = snow ? '❄ Қор: ёқиқ' : '❄ Қор: ўчиқ'; snowB.classList.toggle('on', snow); i18nApply(snowB.parentNode);
     document.documentElement.classList.toggle('snow', snow || snowLay);
-    if (snow || snowLay) { snowSize(); snowGo(); } else { cancelAnimationFrame(snowRaf); snowRaf = 0; flakes = []; snowX.clearRect(0, 0, snowW, snowH); } };
+    if (snow || snowLay) { snowSize(); snowGo(); pileGo(); } else { cancelAnimationFrame(snowRaf); snowRaf = 0; flakes = []; snowX.clearRect(0, 0, snowW, snowH); } };
+  // Snow settling on the search field's top edge, like on a windowsill: small flakes land on it and the drift slowly grows;
+  // the mouse (or a finger) moving along the edge brushes it off in little puffs, and it builds up again afterwards.
+  const pileC = document.getElementById('spile'), pileX = pileC.getContext('2d'), PCOL = 2, PEDGE = 14;   // column width; how far the canvas reaches below the edge (rounded corners)
+  let pile = new Float32Array(0), pileCap = pile, pileBase = pile, pileW = 0, pileH = 0, pileDpr = 1, pileFall = [], puffs = [], pileRaf = 0, pileT = 0, pileDue = 0, brush = null;
+  const pileOn = () => (snow || snowLay) && pileC.offsetParent !== null;
+  const pileSize = () => { const w = pileC.offsetWidth, h = pileC.offsetHeight; if (!w) return false;
+    if (w === pileW && h === pileH) return true;
+    const n = Math.ceil(w / PCOL) + 1, old = pile, r = 12, max = w < 480 ? 11 : 16; pileW = w; pileH = h; pileDpr = Math.min(devicePixelRatio || 1, 2);
+    pileC.width = w * pileDpr; pileC.height = h * pileDpr;
+    pileCap = new Float32Array(n); pileBase = new Float32Array(n); pile = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const d = Math.max(0, Math.min(i * PCOL, w - i * PCOL)), e = Math.min(1, d / (r * 2.2));
+      pileBase[i] = h - PEDGE + (d < r ? r - Math.sqrt(r * r - (r - d) * (r - d)) : 0);
+      pileCap[i] = max * Math.sin(e * Math.PI / 2) * (.72 + .17 * Math.sin(i * .047 + 1) + .11 * Math.sin(i * .13 + 2));   // gentle mounds, not a flat strip
+      pile[i] = old.length ? Math.min(pileCap[i], old[Math.round(i * (old.length - 1) / (n - 1))]) : pileCap[i] * .5; }
+    return true; };
+  // Loose snow slides down where the drift gets too steep, so bumps and brushed gaps keep soft slopes.
+  const pileSlide = () => { for (let i = 1; i < pile.length; i++) { const d = pile[i] - pile[i - 1], m = Math.abs(d) - .9; if (m > 0) { const q = m * .25 * Math.sign(d); pile[i] -= q; pile[i - 1] += q; } }
+    for (let i = 0; i < pile.length; i++) if (pile[i] > pileCap[i]) pile[i] += (pileCap[i] - pile[i]) * .1;
+    for (let i = 1, p = pile[0]; i < pile.length - 1; i++) { const c = pile[i]; pile[i] += ((p + pile[i + 1]) / 2 - c) * .12; p = c; } };
+  const pileDraw = () => { const X = pileX, n = pile.length; X.setTransform(pileDpr, 0, 0, pileDpr, 0, 0); X.clearRect(0, 0, pileW, pileH);
+    X.shadowColor = 'rgba(30,60,115,.5)'; X.shadowBlur = 3.5 * pileDpr; X.shadowOffsetY = pileDpr * .6; X.strokeStyle = 'rgba(125,160,205,.4)'; X.lineWidth = .7;
+    const g = X.createLinearGradient(0, pileH - PEDGE - 15, 0, pileH - PEDGE + 3); g.addColorStop(0, '#fff'); g.addColorStop(.5, '#f1f6fd'); g.addColorStop(1, '#c2d5ee'); X.fillStyle = g;
+    for (let i = 0; i < n;) { if (pile[i] < .25) { i++; continue; } let j = i; while (j < n && pile[j] >= .25) j++;   // each unbroken stretch of snow is its own shape
+      const x0 = i * PCOL, x1 = (j - 1) * PCOL; X.beginPath(); X.moveTo(x0 - 1.5, pileBase[i] + .8);
+      for (let k = i; k < j; k++) { const x = k * PCOL, y = pileBase[k] - pile[k]; if (k + 1 < j) X.quadraticCurveTo(x, y, x + PCOL / 2, (y + pileBase[k + 1] - pile[k + 1]) / 2); else X.lineTo(x, y); }
+      X.lineTo(x1 + 1.5, pileBase[j - 1] + .8); for (let k = j - 1; k >= i; k--) X.lineTo(k * PCOL, pileBase[k] + 1); X.closePath(); X.fill(); X.shadowColor = 'transparent'; X.stroke(); X.shadowColor = 'rgba(30,60,115,.5)'; i = j; }
+    X.shadowColor = 'transparent'; X.shadowBlur = 0; X.shadowOffsetY = 0;
+    for (const f of pileFall) { const sp = SPK[f.s], h = sp.width / 4; X.globalAlpha = Math.min(1, f.y / 14) * .95; X.drawImage(sp, f.x + Math.sin(f.a) * 3 - h, f.y - h, h * 2, h * 2); }
+    for (const p of puffs) { const sp = SPK[p.s], h = sp.width / 4; X.globalAlpha = Math.min(1, p.l / p.m * 1.6); X.drawImage(sp, p.x - h, p.y - h, h * 2, h * 2); }
+    X.globalAlpha = 1; };
+  const pileStep = t => { pileRaf = 0; if (!pileOn() || !pileSize()) { pileT = 0; return; }
+    const dt = Math.min(.05, (t - (pileT || t)) / 1000), frozen = document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches; pileT = t;
+    if (!frozen) { pileDue += dt * pileW / 60; while (pileDue > 1) { pileDue--; pileFall.push({ x: 6 + Math.random() * (pileW - 12), y: 0, v: 20 + Math.random() * 16, a: Math.random() * 6.3, s: Math.floor(Math.random() * 3) }); }
+      pileFall = pileFall.filter(f => { f.y += f.v * dt; f.a += dt * 1.6; f.x += wind * .3 * dt; const i = Math.round((f.x + Math.sin(f.a) * 3) / PCOL); if (i < 0 || i >= pile.length) return f.y < pileH - PEDGE;
+        if (f.y < pileBase[i] - pile[i]) return true; const m = 3 + f.s * 1.5; [.04, .08, .12, .16, .2, .16, .12, .08, .04].forEach((k, d) => { const j = i + d - 4; if (pile[j] !== undefined && pileCap[j] > .5) pile[j] += m * k * Math.max(0, 1 - pile[j] / pileCap[j]); }); return false; }); }
+    puffs = puffs.filter(p => { p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; });
+    pileSlide(); pileDraw(); if (!document.hidden && (!frozen || puffs.length)) pileRaf = requestAnimationFrame(pileStep); else pileT = 0; };
+  const pileGo = () => { if (!pileRaf && pileOn()) pileRaf = requestAnimationFrame(pileStep); };
+  addEventListener('pointermove', e => { if (!pileOn() || !pileW) { brush = null; return; }
+    const b = pileC.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, edge = pileH - PEDGE, was = brush; brush = { x, y };
+    if (!was || x < -20 || x > pileW + 20 || Math.max(y, was.y) < edge - 26 || Math.min(y, was.y) > edge + 18) return;
+    // Sweep the whole way since the last event, so a fast move leaves no gaps.
+    const R = 15, dx = x - was.x, a = Math.min(x, was.x) - R, z = Math.max(x, was.x) + R, go = Math.sign(dx) || 1, sp = Math.min(130, 25 + Math.abs(dx) * 5); let off = 0;
+    for (let i = Math.max(0, Math.floor(a / PCOL)); i <= Math.min(pile.length - 1, Math.ceil(z / PCOL)); i++) { const c = i * PCOL, d = c < Math.min(x, was.x) ? Math.min(x, was.x) - c : c > Math.max(x, was.x) ? c - Math.max(x, was.x) : 0;
+      const q = pile[i] * Math.max(0, 1 - (d / R) ** 2) * .85; if (q < .05) continue; pile[i] -= q; off += q;
+      while (off > 2.2 && puffs.length < 160) { off -= 2.2; const m = .45 + Math.random() * .5; puffs.push({ x: c, y: pileBase[i] - pile[i] - Math.random() * 3, vx: go * sp * (.3 + Math.random()) + (Math.random() - .5) * 40, vy: -30 - Math.random() * 75, s: Math.floor(Math.random() * 3), l: m, m }); } }
+    pileGo(); }, { passive: true });
+  new ResizeObserver(pileGo).observe(pileC);
   showSnow();
   addEventListener('resize', () => { if (snow || snowLay) { snowSize(); snowGo(); } });
-  document.addEventListener('visibilitychange', snowGo);
-  new MutationObserver(snowGo).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', () => { snowGo(); pileGo(); });
+  new MutationObserver(() => { snowGo(); pileGo(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   const readSnow = () => fetch(`${CHAT_DB}/settings/snow.json`).then(r => r.ok ? r.json() : undefined).then(v => { if (v !== undefined && !!v !== snow) { snow = !!v; showSnow(); } }).catch(() => {});
   readSnow(); setInterval(() => { if (!document.hidden) readSnow(); }, 60000);
   snowB.addEventListener('click', async () => {
