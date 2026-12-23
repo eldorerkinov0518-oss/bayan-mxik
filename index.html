@@ -2077,7 +2077,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1540</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1550</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -7101,20 +7101,40 @@ document.addEventListener('click', e => {
   // A slow or broken connection is not «no access»: without the account (token) or an answer from the database the
   // check is tried again a few times, and only then the person is told it is the connection (Alex 21.12: staff with
   // access saw «нет доступа»).
-  let roleTry = 0;
+  let roleTry = 0, gateT = 0;
+  // The warehouse-only window has nothing else to show, so instead of an empty card it always says why it is not open yet:
+  // checking, no connection, or no access and for which account. It looks again by itself, so access given while the window
+  // is open works without a reload (Alex 23.12: a person with access given saw an empty window).
+  const gate = st => {
+    clearTimeout(gateT); if (!only || open) return;
+    const nm = me(), acc = [nm, myMail].filter(Boolean).join(', ');
+    const again = `<button type="button" class="copy" data-gate="again">↻ ${H(L('Қайта текшириш', 'Проверить снова', 'Check again'))}</button>`;
+    const h = st === 'wait' ? `<p class="s">${H(L('Омборга рухсатингиз текширилмоқда…', 'Проверяется доступ к складу…', 'Checking your warehouse access…'))}</p>`
+      : st === 'net' ? `<p class="er">${H(L('Сервер билан боғланиб бўлмади, омбор рухсатини текшириб бўлмади. Интернетни текширинг.', 'Не удалось связаться с сервером и проверить доступ к складу. Проверьте интернет.', 'Could not reach the server to check warehouse access. Check the connection.'))}</p><p>${again}</p>`
+      : `<p class="er"><b>🔒 ${H(L('Бу ҳисобга омбор рухсати берилмаган.', 'Этому аккаунту не выдан доступ к складу.', 'This account has no access to the warehouse.'))}</b></p>`
+        + (acc ? `<p>${H(L('Сиз кирган ҳисоб:', 'Вы вошли как:', 'Signed in as:'))} <b>${H(acc)}</b></p>` : '')
+        + `<p class="s">${H(L('Админ рухсатни айнан шу ҳисобга беради: Омбор → 👷 Ходимлар. «Маҳсулот ҳаракати» рухсати алоҳида, у омборни очмайди. Рухсат берилгач, ойна ўзи очилади.', 'Администратор выдаёт доступ именно этому аккаунту: Склад → 👷 Сотрудники. Доступ к «Движению продукции» отдельный, склад он не открывает. После выдачи доступа окно откроется само.', 'The admin gives access to this very account: Warehouse → 👷 Staff. Access to «Product movement» is separate and does not open the warehouse. Once access is given, the window opens by itself.'))}</p>`
+        + `<p>${again} <button type="button" class="copy" data-gate="out">⎋ ${H(L('Бошқа ҳисоб билан кириш', 'Войти под другим аккаунтом', 'Sign in with another account'))}</button></p>`;
+    box.innerHTML = `<div class="invh"><b>🏬 ${H(L('Омбор', 'Склад', 'Warehouse'))}</b></div>${h}`; box.hidden = false;
+    if (st !== 'wait') gateT = setTimeout(function look() { if (document.hidden) { gateT = setTimeout(look, 20000); return; } checkRole(); }, 20000);
+  };
   const checkRole = async () => {
+    clearTimeout(gateT);
     if (ADM()) return showBtn();
+    if (only && !open && !box.innerHTML) gate('wait');
     let fail = false;
     try { await myUid(); if (!uid) fail = true; const v = uid ? await db(`whUsers/${uid}`) : null; if (uid) role = ROLES[v] ? v : ''; }
     catch (e) { if (e.status) role = ''; else fail = true; }
     if (fail && document.documentElement.classList.contains('locked')) return;
     if (fail && roleTry < 4) { roleTry++; showBtn(); setTimeout(checkRole, 1500 * roleTry); return; }
+    if (fail && only && !open) return gate('net');
     if (fail && want && btn.hidden) { want = false; alert(L('Сервер билан боғланиб бўлмади, омбор рухсатини текшириб бўлмади. Интернетни текшириб, саҳифани янгиланг.', 'Не удалось связаться с сервером и проверить доступ к складу. Проверьте интернет и обновите страницу.', 'Could not reach the server to check warehouse access. Check the connection and reload.')); return; }
     roleTry = 0;
     try { invOk = uid ? (await db(`settings/whInvOut/${uid}`)) === true : false; } catch { invOk = false; }
     try { localStorage.setItem('bayan-wh-role', role); } catch {}
     if (tabAuto && tab !== tab0()) { tab = tab0(); if (tab === 'okk') loadAsl(); }
     showBtn(); draw();
+    if (only && btn.hidden) { want = true; return gate('no'); }
     if (want && btn.hidden) { want = false;
       // The account is named, so the admin sees at once when the access was given to another account of the same person.
       const nm = (() => { try { return JSON.parse(localStorage.getItem('bayan-user-name') || 'null') || ''; } catch { return ''; } })(), acc = [nm, myMail].filter(Boolean).join(', ');
@@ -8583,6 +8603,8 @@ document.addEventListener('click', e => {
   };
   box.addEventListener('click', async e => {
     const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.gate === 'again') { roleTry = 0; gate('wait'); return checkRole(); }
+    if (t.dataset.gate === 'out') return document.getElementById('logout')?.click();
     if (t.dataset.tab) { tab = t.dataset.tab; tabAuto = false; view = null; where = null; med = null; if (tab === 'cert' || tab === 'okk') loadAsl(); if (tab === 'rep') { log = null; draw(); return loadLog(); } if (tab === 'staff') { staff = null; draw(); return loadStaff(); } return draw(); }
     if (t.dataset.mode) { mode = t.dataset.mode; sessionStorage.setItem('bayan-wh-mode', mode); res = null; ask = null; where = null; if (!['lab', 'brak', 'exp', 'bad', 'ship', 'dest'].includes(mode)) fromBox = null; form = { act: '', why: mode === 'lab' || OUTM(mode) ? WHY[mode][0] : '', note: '' }; draw(); return focusIn(); }
     if (t.dataset.v) { view = JSON.parse(t.dataset.v); where = null; return draw(); }
