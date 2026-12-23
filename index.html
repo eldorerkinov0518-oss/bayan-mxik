@@ -2078,7 +2078,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1730</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1745</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -4538,6 +4538,12 @@ document.querySelectorAll('.tglnk').forEach(a => {
       crunch: q => { const t = performance.now(); if (t - last < 60) return; last = t; burst('bandpass', 700 + Math.random() * 900, 1.1, .07 + Math.random() * .05, Math.min(.07, .018 + q * .0012)); },
       thud: r => burst('lowpass', 420, .7, .2, Math.min(.2, .07 + r * .005)) }; })();
   const air = (() => { let cv = null, X = null, W = 0, Hh = 0, dpr = 1, raf = 0, T = 0, bits = [], balls = [], drops = [], held = null, mx = 0, my = 0, vx = 0, vy = 0, mt = 0;
+    // On a light page pale specks and white glints are lost against the white cards, so there the scattered snow is drawn in a stronger
+    // blue (Alex liked the scatter he saw on the dark «New Year night» look and asked for it to show as well on the light ones).
+    const SPB = [1.4, 2, 2.8, 3.8].map(R => { const q = 2, d = Math.ceil(R * 2 + 4), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = d * q; x.scale(q, q);
+      const g = x.createRadialGradient(d / 2, d / 2, 0, d / 2, d / 2, R); g.addColorStop(0, 'rgba(112,160,236,1)'); g.addColorStop(.45, 'rgba(112,160,236,.9)'); g.addColorStop(1, 'rgba(112,160,236,0)'); x.fillStyle = g; x.beginPath(); x.arc(d / 2, d / 2, R, 0, 7); x.fill(); return c; });
+    let lite = true, liteT = -1e9; const light = t => { if (t - liteT < 1500) return lite; liteT = t; const m = /(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(getComputedStyle(document.querySelector('main .search') || document.body).backgroundColor);
+      return lite = !m || (.299 * m[1] + .587 * m[2] + .114 * m[3]) > 150; };
     const size = () => { if (!cv) { cv = document.createElement('canvas'); cv.id = 'sair'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv); X = cv.getContext('2d'); W = 0; }
       if (W !== innerWidth || Hh !== innerHeight) { W = innerWidth; Hh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = Hh * dpr; } };
     const rad = m => Math.min(38, 3 + Math.sqrt(m) * .9), GAIN = .13;   // it grows with every bit of snow it gathers, from any drift or cap
@@ -4591,16 +4597,16 @@ document.querySelectorAll('.tglnk').forEach(a => {
             man._heal = setTimeout(heal, 7000); }, 380); return; }
         man._heal = setTimeout(heal, 12000); man.classList.remove('hit'); void man.getBoundingClientRect(); man.classList.add('hit'); setTimeout(() => man.classList.remove('hit'), 950); } };
     const step = t => { raf = 0; size(); const dt = Math.min(.05, (t - (T || t)) / 1000); T = t; X.setTransform(dpr, 0, 0, dpr, 0, 0); X.clearRect(0, 0, W, Hh);
-      const slow = Math.pow(.32, dt), bed = floor.live();
+      const slow = Math.pow(.32, dt), bed = floor.live(), day = light(t), SP = day ? SPB : SPK;
       bits = bits.filter(p => { p.vy += 230 * dt; p.vx = p.vx * slow + wind * .12 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if ((p.l -= dt) <= 0 || p.y > Hh + 6) return false;
         if (bed && p.y > Hh - floor.h(p.x) - 2) { floor.add(p.x, 5); floor.go(); return false; }
-        const a = Math.min(1, p.l / p.m * 2.2), sp = SPK[p.s], h = sp.width / 4; X.globalAlpha = a; X.drawImage(sp, p.x - h, p.y - h, h * 2, h * 2);
-        if (p.g) { const k = a * (.45 + .55 * Math.sin(t / 70 + p.g)), q = 2.6 + p.s; X.globalAlpha = Math.max(0, k); X.strokeStyle = '#fff'; X.lineWidth = .9; X.beginPath(); X.moveTo(p.x - q, p.y); X.lineTo(p.x + q, p.y); X.moveTo(p.x, p.y - q); X.lineTo(p.x, p.y + q); X.stroke(); }
+        const a = Math.min(1, p.l / p.m * 2.2), sp = SP[p.s], h = sp.width / 4; X.globalAlpha = a; X.drawImage(sp, p.x - h, p.y - h, h * 2, h * 2);
+        if (p.g) { const k = a * (.45 + .55 * Math.sin(t / 70 + p.g)), q = 2.6 + p.s; X.globalAlpha = Math.max(0, k); X.strokeStyle = day ? '#3f86ea' : '#fff'; X.lineWidth = day ? 1.1 : .9; X.beginPath(); X.moveTo(p.x - q, p.y); X.lineTo(p.x + q, p.y); X.moveTo(p.x, p.y - q); X.lineTo(p.x, p.y + q); X.stroke(); }
         return true; });
       if (document.documentElement.classList.contains('locked') || !ballOn()) { balls = []; drops = []; held = null; }
       const now = performance.now(); let tip = null;
       balls = balls.filter(b => { if (!b.d.live() || !b.d.cv.isConnected) return false; const free = now - b.t > 70;
-        if (free && b.v) { b.x += b.v * dt; b.v *= Math.exp(-1.1 * dt); if (Math.abs(b.v) < 5) b.v = 0; }
+        if (free && b.v) { b.x += b.v * dt; b.v *= Math.exp(-6 * dt); if (Math.abs(b.v) < 14) b.v = 0; }   // it rolls on only a little and stops (Alex: it ran away and was hard to catch)
         let [x, y, r] = at(b); if (b.v || !free) { const got = b.d.lift(x, y + r, Math.max(6, r * .9)); if (got) { b.m = Math.min(1500, b.m + got * GAIN); if (free) b.v /= 1 + got * .004; } }
         if (b.x < -1 || b.x > b.d.w() + 1) { if (r >= 4) drops.push({ x, y, vx: b.v || (b.x < 0 ? -30 : 30), vy: 0, r }); return false; }   // over the end of the edge: down it goes
         if ((b.v || !free) && r >= 5.5 && strike(x, y, r)) return false;
@@ -4620,13 +4626,13 @@ document.querySelectorAll('.tglnk').forEach(a => {
       if (e.pointerType !== 'mouse' || held) return;
       for (const b of balls) { const [x, y, r] = at(b), reach = r + 7; if (my < y - r - 12 || my > y + r + 12) continue; const over = (px - x) * (mx - x) < 0 && Math.abs(px - mx) < 400;   // a fast cursor may jump clean over it
         if (Math.abs(mx - x) >= reach && !over) continue; const dir = over ? Math.sign(mx - px) : Math.sign(x - mx) || Math.sign(vx) || 1;
-        b.x += mx + dir * reach - x; b.v = Math.sign(vx) === dir ? Math.max(-1400, Math.min(1400, vx)) : 0; b.t = t; go(); } }, { passive: true });
+        b.x += mx + dir * reach - x; b.v = Math.sign(vx) === dir ? Math.max(-160, Math.min(160, vx * .3)) : 0; b.t = t; go(); } }, { passive: true });
     // Left button down on a ball picks it up; it goes with the cursor until the button is let go, and then flies as the cursor was moving
     // (let go of it standing still and it simply drops). The press and the click that follows it do nothing else on the page.
     const noClick = e => { e.preventDefault(); e.stopPropagation(); };
     // A press on a button or a link is never taken, however near a ball lies (Alex: the balls got in the way of the corner buttons).
-    addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || held || e.target.closest?.('button, a, select, label, [role="button"]')) return; let best = null;
-      for (const b of balls) { const [x, y, r] = at(b), d = Math.hypot(e.clientX - x, e.clientY - y) - r; if (r >= 5.5 && d < 18 && (!best || d < best[1])) best = [b, d]; } if (!best) return;   // 18: the cursor that pushes a ball stands just beside it
+    addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || held || e.target.closest?.('button, a, select, label, [role="button"]')) return; let best = null; const near = e.target.matches?.('input, textarea') ? 10 : 36;   // a click into a field types there, unless it is right on the ball
+      for (const b of balls) { const [x, y, r] = at(b), d = Math.hypot(e.clientX - x, e.clientY - y) - r; if (r >= 4 && d < near && (!best || d < best[1])) best = [b, d]; } if (!best) return;   // 36: the cursor that pushes a ball stands just beside it, and a ball that rolled on a little is still in reach
       balls = balls.filter(b => b !== best[0]); held = { m: best[0].m, x: e.clientX, y: e.clientY }; mx = e.clientX; my = e.clientY; vx = vy = 0; e.preventDefault(); addEventListener('click', noClick, { capture: true, once: true });
       document.documentElement.classList.add('sbhold'); go(); }, { capture: true });
     const letGo = e => { if (!held) return; const r = rad(held.m), still = performance.now() - mt > 140, cap = v => Math.max(-1700, Math.min(1700, v * .85)); drops.push({ x: mx, y: my, vx: still ? 0 : cap(vx), vy: still ? 0 : cap(vy), r }); held = null;
