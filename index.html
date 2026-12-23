@@ -1048,10 +1048,10 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   /* A little more room above the search field in the season, for the drift and for the sleigh that skims it. */
   html.snow #f, html.nyx #f { margin-top: 22px; } html.mob.snow #f, html.mob.nyx #f { margin-top: 14px; }
   @media print { #snow, #snowh, #spile, #sfloor { display: none !important; } }
-  /* New Year fireworks and Qorbobo's sleigh (settings/nyfx): over the page, never takes clicks; .show is the once-a-day full-screen part. */
+  /* New Year fireworks greeting (settings/nyfx) and Qorbobo's sleigh (settings/nysl): over the page, never takes clicks; .show is the once-a-day full-screen part. */
   #nyfx { position: fixed; left: 0; top: 0; width: 100vw; z-index: 25; pointer-events: none; opacity: 0; transition: opacity .4s; } #nyfx.show { z-index: 9990; }
   #nysnd { position: fixed; left: 50%; top: 68%; transform: translateX(-50%); z-index: 9991; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 9px 18px; background: rgba(20,14,70,.75); color: #fff; font: 600 14px var(--font), sans-serif; cursor: pointer; }
-  .arow #nysee { margin-left: auto; } .viewsw #nyagain { font-size: 18px; line-height: 18px; border-left: 1px solid var(--line); } .viewsw #nyagain[hidden] { display: none; }
+  .arow #nysee, .arow #nyslsee { margin-left: auto; } .viewsw #nyagain { font-size: 18px; line-height: 18px; border-left: 1px solid var(--line); } .viewsw #nyagain[hidden] { display: none; }
   @media print { #nyfx, #nysnd { display: none !important; } }
   .list h2 span { color: var(--muted); font-weight: 500; font-size: 15px; }
   .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 10px; }
@@ -2060,7 +2060,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1350</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1410</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -6025,7 +6025,7 @@ document.addEventListener('click', e => {
       + `<section><h4>📦 ${esc(L('Хатлов', 'Инвентаризация', 'Inventory'))}</h4>${im ? `<p class="olive">🟢 ${esc(L('Ҳозир давом этмоқда', 'Идёт сейчас', 'Running now'))}: <b>${esc(im.wh || '')}</b> · ${esc(im.date || '')} · 👤 ${esc(im.who || '')}</p>` : `<p class="s">${esc(L('Ҳозир очиқ хатлов йўқ.', 'Сейчас открытой инвентаризации нет.', 'No count is open now.'))}</p>`}<div class="otls">${tile(sc, L('скан ҳозир', 'сканов сейчас', 'scans now'))}${tile(h.length, L('тугатилган хатлов', 'завершено', 'finished counts'))}${tile(h[0] ? esc(String(h[0].ended).slice(0, 10)) : '—', L('охиргиси', 'последняя', 'last one'), 'd')}</div><div class="obt">${go('inv', L('📦 Хатловни очиш', '📦 Открыть', '📦 Open the count'))}${go('hist', L('🕘 Тарих', '🕘 История', '🕘 History'))}</div></section>`
       + `<section><h4>🗄 ${esc(L('Базалар', 'Базы', 'Bases'))}</h4><div class="otls">${tile(ci?.n ?? 0, L('маркировка коди', 'кодов маркировки', 'marking codes'))}${tile(si?.n ?? 0, L('серия (Склад)', 'серий (склад)', 'series (warehouse)'))}${tile(si?.at ? esc(String(si.at).slice(0, 10)) : '—', L('Склад янгиланган', 'склад обновлён', 'warehouse updated'), 'd')}</div><div class="obt">${go('admA', L('📥 Базаларни бошқариш', '📥 Управление базами', '📥 Manage the bases'))}</div></section>`
       + `<section><h4>👥 ${esc(L('Ходимлар', 'Сотрудники', 'Staff'))}</h4><div class="otls">${tile(us.n ?? 0, L('жами', 'всего', 'total'))}${tile(us.on ?? 0, L('онлайн', 'онлайн', 'online'), 'g')}${tile(us.act ?? 0, L('бугун фаол', 'активны сегодня', 'active today'))}${tile(hm(us.min || 0), L('бугун жами', 'всего сегодня', 'today in all'), 'd')}</div><div class="obt">${go('admC', L('👥 Рўйхат', '👥 Список', '👥 The list'))}</div></section>`
-      + `<section><h4>🌐 ${esc(L('Сайт', 'Сайт', 'Site'))}</h4><p class="s">${esc(st('testbtn'))} · ${esc(st('stillbtn'))} · ${esc(st('snowbtn'))} · ${esc(st('nybtn'))} · ${esc(document.querySelector('.credit')?.textContent.split('·').pop().trim() || '')}</p><div class="obt">${go('admB', L('⚙ Сайт созламалари', '⚙ Настройки сайта', '⚙ Site settings'))}</div></section>`
+      + `<section><h4>🌐 ${esc(L('Сайт', 'Сайт', 'Site'))}</h4><p class="s">${esc(st('testbtn'))} · ${esc(st('stillbtn'))} · ${esc(st('snowbtn'))} · ${esc(st('nybtn'))} · ${esc(st('nyslbtn'))} · ${esc(document.querySelector('.credit')?.textContent.split('·').pop().trim() || '')}</p><div class="obt">${go('admB', L('⚙ Сайт созламалари', '⚙ Настройки сайта', '⚙ Site settings'))}</div></section>`
       + `</div>`;
     i18nApply(admO);
   };
@@ -9488,13 +9488,14 @@ document.addEventListener('click', e => {
   //  · show: at every page load and at 10:00, 14:00 and 17:00 Tashkent time while the page is open (Alex, 22.12.2026), ten seconds over the
   //    whole screen with a greeting; any click, key or scroll ends it at once;
   //  · pass: a small sleigh keeps crossing the top bar, with about half a minute between passes, and drops gifts that fade out in the header.
-  // The canvas never takes clicks and exists only while something is moving. Admin switch: settings/nyfx (missing = on), cached in bayan-nyfx.
+  // The canvas never takes clicks and exists only while something is moving. Two admin switches (Alex, 23.12.2026), each missing = on:
+  // settings/nyfx turns the show (greeting with fireworks) on or off, cached in bayan-nyfx; settings/nysl does the same for the sleigh pass, cached in bayan-nysl.
   // Frozen effects (settings/still), reduced motion, a hidden tab, the sign-in screen, the camera scanner and the warehouse window all keep it away.
   const H = document.documentElement, ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
   const L = (uz, ru, en) => UI === 'ru' ? ru : UI === 'en' ? en : uz;
   const TAU = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
   const COLS = ['#ffd54a', '#ff5d73', '#5ee0ff', '#9dff6a', '#ff9a3c', '#c58bff', '#ffffff'], GIFTS = COLS.slice(0, 6);
-  let on = ls('bayan-nyfx') !== '0', run = null, lastAct = 0;
+  let on = ls('bayan-nyfx') !== '0', sled = ls('bayan-nysl') !== '0', run = null, lastAct = 0;
 
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
   const dot = (x, a, b, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); };
@@ -9712,41 +9713,50 @@ document.addEventListener('click', e => {
 
   // The slot that is due now, such as '2026-12-22 14'; it stays due for 30 minutes, so it waits for a quiet moment but never comes hours late.
   const slot = () => { const d = new Date(Date.now() + 5 * 3600e3).toISOString(), h = +d.slice(11, 13); return [10, 14, 17].includes(h) && +d.slice(14, 16) < 30 ? d.slice(0, 10) + ' ' + h : ''; };
-  const nyBtn = document.createElement('button'), seeBtn = document.createElement('button');
-  const paint = () => { nyBtn.textContent = on ? L('🎅 Қорбобо: ёқиқ', '🎅 Дед Мороз: включён', '🎅 Santa: on') : L('🎅 Қорбобо: ўчиқ', '🎅 Дед Мороз: выключен', '🎅 Santa: off'); nyBtn.classList.toggle('on', on); };
-  const setOn = v => { on = v; ls('bayan-nyfx', v ? '' : '0'); paint(); if (!v) stop(); };
-  const read = () => fetch(`${CHAT_DB}/settings/nyfx.json`).then(r => r.ok ? r.json() : undefined).then(v => { if (v !== undefined && (v !== false) !== on) setOn(v !== false); }).catch(() => {});
+  const mk = () => document.createElement('button'), nyBtn = mk(), seeBtn = mk(), slBtn = mk(), slSee = mk();
+  const paint = () => {
+    nyBtn.textContent = on ? L('🎆 Табрик: ёқиқ', '🎆 Поздравление: включено', '🎆 Greeting: on') : L('🎆 Табрик: ўчиқ', '🎆 Поздравление: выключено', '🎆 Greeting: off'); nyBtn.classList.toggle('on', on);
+    slBtn.textContent = sled ? L('🎅 Қорбобо: ёқиқ', '🎅 Дед Мороз: включён', '🎅 Santa: on') : L('🎅 Қорбобо: ўчиқ', '🎅 Дед Мороз: выключен', '🎅 Santa: off'); slBtn.classList.toggle('on', sled);
+  };
+  // Turning one part off ends only that part if it is on the screen right now.
+  const setOn = v => { on = v; ls('bayan-nyfx', v ? '' : '0'); paint(); if (!v && run?.show) stop(); };
+  const setSl = v => { sled = v; ls('bayan-nysl', v ? '' : '0'); paint(); if (!v && run && !run.show) stop(); };
+  const get = (key, cur, set) => fetch(`${CHAT_DB}/settings/${key}.json`).then(r => r.ok ? r.json() : undefined).then(v => { if (v !== undefined && (v !== false) !== cur()) set(v !== false); }).catch(() => {});
+  const read = () => Promise.all([get('nyfx', () => on, setOn), get('nysl', () => sled, setSl)]);
   // The admin can play the show again at any time, on the admin's own screen only: 🎅 beside the phone/computer switch, and ▶ in the admin panel.
-  const again = () => {
+  const again = show => {
     if (H.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) { alert(L('Ҳаракатли эффектлар қотирилган. Аввал уларни ёқинг.', 'Движущиеся эффекты остановлены. Сначала включите их.', 'Moving effects are frozen. Turn them on first.')); return; }
-    play(true);
+    if (!play(show)) alert(L('Чанани кўриш учун саҳифанинг юқори қисмига қайтинг.', 'Чтобы увидеть сани, вернитесь к началу страницы.', 'Go back to the top of the page to see the sleigh.'));
   };
   const sw = document.getElementById('viewsw');
   if (sw && H.classList.contains('nyx')) {
     const b = document.createElement('button'); b.type = 'button'; b.id = 'nyagain'; b.hidden = true; b.textContent = '🎅';
     b.title = L('Салют ва Қорбобони яна кўрсатиш', 'Показать салют и Деда Мороза ещё раз', 'Play the fireworks and Santa again'); b.setAttribute('aria-label', b.title);
-    b.addEventListener('click', again); sw.append(b);
+    b.addEventListener('click', () => again(true)); sw.append(b);
     const see = () => { const h = !ls('bayan-admin-rt'); if (h !== b.hidden) { b.hidden = h; dispatchEvent(new Event('resize')); } };   // resize moves the install button along
     see(); setInterval(see, 2000);
   }
   const row = document.querySelector('.arow[data-slot="snowbtn"]');
   if (row) {
-    const r = document.createElement('div'); r.className = 'arow'; r.id = 'nyrow';
-    r.innerHTML = `<span><b>${L('Салют ва Қорбобо', 'Салют и Дед Мороз', 'Fireworks and Santa')}</b><small>${L('1 декабрдан 14 январгача: саҳифа очилганда ҳамда соат 10:00, 14:00 ва 17:00 да катта томоша, излаш майдони тепасидан ўтиб, йиғилган қорни суриб кетадиган кичик чана. Ҳамма учун ёқилади ёки ўчирилади.', 'С 1 декабря по 14 января: большое представление при открытии страницы и в 10:00, 14:00 и 17:00, над строкой поиска время от времени проезжают маленькие сани и сметают с неё снег. Включается или выключается для всех.', '1 December to 14 January: a big show when the page opens and at 10:00, 14:00 and 17:00, and a small sleigh that keeps passing over the search field, sweeping its snow off. Turned on or off for everyone.')}</small></span>`;
-    nyBtn.type = seeBtn.type = 'button'; nyBtn.id = 'nybtn'; seeBtn.id = 'nysee'; seeBtn.textContent = L('▶ Кўриш', '▶ Посмотреть', '▶ Preview');
-    r.append(seeBtn, nyBtn); row.after(r); paint();
-    seeBtn.addEventListener('click', again);
-    nyBtn.addEventListener('click', async () => { setOn(!on); try { await window.bayanAdminReq('settings/nyfx', 'PUT', on); } catch { setOn(!on); alert(L('Сақлаб бўлмади. Админ сифатида қайта киринг.', 'Не удалось сохранить. Войдите как админ ещё раз.', 'Could not save. Sign in as admin again.')); } });
+    const r = document.createElement('div'), r2 = document.createElement('div'); r.className = r2.className = 'arow'; r.id = 'nyrow'; r2.id = 'nyslrow';
+    r.innerHTML = `<span><b>${L('Салютли табрик', 'Поздравление с салютом', 'Fireworks greeting')}</b><small>${L('1 декабрдан 14 январгача: саҳифа очилганда ҳамда соат 10:00, 14:00 ва 17:00 да бутун экранда салют ва табрик кўрсатилади. Ҳамма учун ёқилади ёки ўчирилади.', 'С 1 декабря по 14 января: при открытии страницы и в 10:00, 14:00 и 17:00 на весь экран показываются салют и поздравление. Включается или выключается для всех.', '1 December to 14 January: fireworks and a greeting over the whole screen when the page opens and at 10:00, 14:00 and 17:00. Turned on or off for everyone.')}</small></span>`;
+    r2.innerHTML = `<span><b>${L('Чана ва Қорбобо', 'Сани и Дед Мороз', 'Sleigh and Santa')}</b><small>${L('1 декабрдан 14 январгача: кичик чана вақти-вақти билан излаш майдони тепасига қўнади ва қорни суриб ўтади, Қорбобо совға қўйиб табриклайди ва учиб кетади. Ҳамма учун ёқилади ёки ўчирилади.', 'С 1 декабря по 14 января: маленькие сани время от времени садятся на строку поиска и сметают с неё снег, Дед Мороз ставит подарки, поздравляет и улетает. Включается или выключается для всех.', '1 December to 14 January: a small sleigh lands on the search field from time to time and sweeps its snow off; Santa sets gifts down, greets and flies off. Turned on or off for everyone.')}</small></span>`;
+    for (const b of [nyBtn, seeBtn, slBtn, slSee]) b.type = 'button';
+    nyBtn.id = 'nybtn'; seeBtn.id = 'nysee'; slBtn.id = 'nyslbtn'; slSee.id = 'nyslsee'; seeBtn.textContent = slSee.textContent = L('▶ Кўриш', '▶ Посмотреть', '▶ Preview');
+    r.append(seeBtn, nyBtn); r2.append(slSee, slBtn); row.after(r); r.after(r2); paint();
+    seeBtn.addEventListener('click', () => again(true)); slSee.addEventListener('click', () => again(false));
+    const flip = async (key, cur, set) => { set(!cur()); try { await window.bayanAdminReq('settings/' + key, 'PUT', cur()); } catch { set(!cur()); alert(L('Сақлаб бўлмади. Админ сифатида қайта киринг.', 'Не удалось сохранить. Войдите как админ ещё раз.', 'Could not save. Sign in as admin again.')); } };
+    nyBtn.addEventListener('click', () => flip('nyfx', () => on, setOn)); slBtn.addEventListener('click', () => flip('nysl', () => sled, setSl));
   }
   if (H.classList.contains('nyx') && !H.classList.contains('whonly')) {
     let ready = false, loadShow = true, nextPass = Date.now() + 15000;
     read().finally(() => { ready = true; }); setInterval(() => { if (!document.hidden) read(); }, 60000);
     setInterval(() => {
-      if (!ready || !on || run || blocked()) return;
+      if (!ready || (!on && !sled) || run || blocked()) return;
       const now = Date.now(), up = performance.now(), sl = slot(), due = sl && ls('bayan-ny-slot') !== sl;
       if (loadShow && up > 60000) loadShow = false;   // busy since the page opened: leave the person alone
-      if ((loadShow && up > 1500 && now - lastAct > 3000) || (due && now - lastAct > 10000)) { loadShow = false; if (sl) ls('bayan-ny-slot', sl); play(true); nextPass = now + 13000; }
-      else if (now > nextPass) { nextPass = now + (play(false) ? 45000 : 5000); }
+      if (on && ((loadShow && up > 1500 && now - lastAct > 3000) || (due && now - lastAct > 10000))) { loadShow = false; if (sl) ls('bayan-ny-slot', sl); play(true); nextPass = now + 13000; }
+      else if (sled && now > nextPass) { nextPass = now + (play(false) ? 45000 : 5000); }
     }, 1000);
   } else if (row) read();
   window.bayanNy = play; play.jingle = jingle;
