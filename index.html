@@ -2078,7 +2078,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1745</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v23.12-1945</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -9739,39 +9739,66 @@ document.addEventListener('click', e => {
   const rr = (x, a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
   const dot = (x, a, b, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); };
   const oval = (x, a, b, rx, ry, rot, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, rx, ry, rot, 0, TAU); x.fill(); };
-  const deer = (x, dx, t, lead) => {
-    const lg = Math.sin(t * 9 + (lead ? 0 : 1.6)) * .5;
-    x.save(); x.translate(dx, 0); x.lineCap = 'round';
-    x.strokeStyle = '#6b3f1f'; x.lineWidth = 5;
-    for (const [lx, a] of [[-20, lg], [-12, -lg], [16, -lg], [24, lg]]) { x.beginPath(); x.moveTo(lx, 6); x.lineTo(lx + Math.sin(a) * 16, 26); x.stroke(); }
-    oval(x, 2, 0, 30, 13, -.05, '#8a5530'); oval(x, -26, 2, 6, 5, 0, '#f3e3c8');
-    x.fillStyle = '#8a5530'; x.beginPath(); x.moveTo(20, -6); x.lineTo(36, -24); x.lineTo(44, -18); x.lineTo(30, 2); x.fill();
-    oval(x, 44, -24, 12, 8, .35, '#8a5530'); oval(x, 40, -18, 7, 3, .3, '#f3e3c8');
-    if (lead) dot(x, 55, -21, 9, 'rgba(255,60,60,.35)');
-    dot(x, 55, -21, lead ? 4.5 : 3, lead ? '#ff2d3c' : '#2b1a10'); dot(x, 45, -27, 1.8, '#111');
-    x.strokeStyle = '#d7b37a'; x.lineWidth = 2.6; x.beginPath();
-    for (const [a, b, c, d] of [[38, -30, 32, -48], [34, -40, 26, -46], [33, -44, 38, -54], [44, -31, 48, -50], [47, -42, 55, -48]]) { x.moveTo(a, b); x.lineTo(c, d); }
-    x.stroke();
-    x.fillStyle = '#c41d3a'; x.fillRect(-4, -12, 7, 24); dot(x, 0, 12, 3, '#ffd54a');
+  // Reindeer, sleigh and Qorbobo in a «gingerbread cookie» look (Alex, 23.12.2026, after a picture he sent): warm biscuit colours, a pale
+  // baked rim round every figure, chunky shapes, icing dots and thin dark harness lines. All drawn here, nothing is taken from that picture.
+  const RIM = '#f0c896', TAN = '#f1bf85', TAN2 = '#d9a064', BRN = '#7b4a21', INK = '#3a2416', RED = '#d8283c';
+  const el = (a, b, rx, ry, rot = 0) => { const p = new Path2D(); p.ellipse(a, b, rx, ry, rot, 0, TAU); return p; };
+  const cap = (a, b, c, d, r) => { const p = new Path2D(), g = Math.atan2(d - b, c - a); p.arc(a, b, r, g + Math.PI / 2, g - Math.PI / 2); p.arc(c, d, r, g - Math.PI / 2, g + Math.PI / 2); p.closePath(); return p; };
+  const poly = (...q) => { const p = new Path2D(); p.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) p.lineTo(q[i], q[i + 1]); p.closePath(); return p; };
+  // The rim first, under all the parts of one figure, then the parts themselves: so the rim shows only round the outside.
+  const cookie = (x, parts, w = 4) => { x.lineJoin = 'round'; x.strokeStyle = RIM; x.lineWidth = w * 2; for (const [q] of parts) x.stroke(q); for (const [q, c] of parts) { x.fillStyle = c; x.fill(q); } };
+  const line = (x, c, w, f) => { x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); f(); x.stroke(); };
+  const star = (x, a, b, r, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(a, b - r); x.quadraticCurveTo(a, b, a + r, b); x.quadraticCurveTo(a, b, a, b + r); x.quadraticCurveTo(a, b, a - r, b); x.quadraticCurveTo(a, b, a, b - r); x.fill(); };
+  // One reindeer. g = its gallop clock (stands still with the sleigh), t = real time, run = share of full speed, gr = 1 on the ground.
+  // Galloping: front and hind legs reach out and gather in turn, the body bounds and rocks, the head nods, ears and bell swing, hooves kick up
+  // snow on the ground. Standing: it breathes, flicks an ear, wags its tail, blinks and now and then paws the ground.
+  const deer = (x, dx, g, t, lead, ph, run, gr) => {
+    const c = g * 9 + ph, sw = Math.sin(c), idle = 1 - run, paw = idle * Math.max(0, Math.sin(t * 1.1 + ph * 2.3) - .86) * 7 * Math.abs(Math.sin(t * 9));
+    const bound = (-Math.abs(Math.sin(c / 2 + .4)) * 5 * (1 - gr * .45)) * run + Math.sin(t * 2.2 + ph) * .7 * idle, rock = Math.sin(c + .9) * .07 * run;
+    const fa = sw * .95 * run + paw * .09, ha = -sw * .95 * run, legs = [[19, fa - .25 * run, 1], [-15, ha + .25 * run, 0], [13, fa + .12 * run + paw * .02, 1], [-21, ha - .12 * run, 0]].map(([lx, a, f]) => [lx, lx + Math.sin(a) * 17, 4 + Math.cos(a) * 17 - (f ? paw : 0) - Math.max(0, Math.sin(a) * (f ? 1 : -1)) * 4 * run]);
+    x.save(); x.translate(dx, bound); x.rotate(rock);
+    if (gr > .5 && run > .15) for (const o of [0, .5]) { const q = ((c / TAU + o) % 1 + 1) % 1; dot(x, -24 - q * 22, 22 - Math.sin(q * Math.PI) * 10 - bound, 1.2 + (1 - q) * 3.4, `rgba(255,255,255,${(1 - q) * .85 * run})`); dot(x, 10 - q * 16, 23 - Math.sin(q * Math.PI) * 7 - bound, 1 + (1 - q) * 2.6, `rgba(255,255,255,${(1 - q) * .7 * run})`); }
+    const nod = Math.sin(c + 1.7) * .1 * run + Math.sin(t * 1.5 + ph * 1.9) * .05 * idle - paw * .03, M = new DOMMatrix().translate(24, -6).rotate(nod * 180 / Math.PI).translate(-24, 6), hp = q => { const p2 = new Path2D(); p2.addPath(q, M); return p2; };
+    const ear = Math.sin(c + 2.6) * .3 * run + (Math.sin(t * 2.3 + ph * 3.1) > .9 ? .45 : 0) * idle, E = new DOMMatrix().translate(38, -30).rotate(ear * 180 / Math.PI).translate(-38, 30), tail = Math.sin(t * 8 + ph) * .35 + sw * .3 * run;
+    const earP = new Path2D(); earP.addPath(el(33, -34, 9, 4.2, -.75), E); const tailP = new Path2D(); tailP.addPath(el(-30, -7, 6.5, 4.2, -.5), new DOMMatrix().translate(-26, -4).rotate(tail * 180 / Math.PI).translate(26, 4));
+    const ant = () => { x.moveTo(40, -31); x.quadraticCurveTo(31, -40, 33, -55); x.moveTo(35, -43); x.lineTo(26, -49); x.moveTo(33, -50); x.lineTo(41, -58); x.moveTo(47, -32); x.quadraticCurveTo(50, -42, 47, -53); x.moveTo(49, -44); x.lineTo(57, -49); };
+    const head = f => { x.save(); x.translate(24, -6); x.rotate(nod); x.translate(-24, 6); f(); x.restore(); };
+    head(() => { line(x, RIM, 9.5, ant); line(x, BRN, 4.6, ant); });
+    cookie(x, [...legs.slice(0, 2).map(([lx, fx, fy]) => [cap(lx, 4, fx, fy, 4.4), TAN2]), [tailP, TAN2], [el(1, 0, 30, 14, -.05), TAN], [hp(poly(17, -9, 36, -30, 48, -22, 30, 4)), TAN],
+      [hp(earP), TAN2], [hp(el(45, -24, 13.5, 10.5, .3)), TAN], [hp(el(54, -19, 8.5, 6.5, .2)), TAN], ...legs.slice(2).map(([lx, fx, fy]) => [cap(lx, 4, fx, fy, 4.6), TAN])]);
+    for (const [, fx, fy] of legs) dot(x, fx, fy + 1.2, 4.3, BRN);   // hooves
+    oval(x, -4, 6, 17, 6, -.05, 'rgba(255,240,214,.75)');   // pale belly
+    for (const [a2, b2] of [[-19, -8], [-11, -10.5], [6, -10.5], [14, -8.5]]) dot(x, a2, b2, 1.9, '#fff');   // icing dots along the back
+    line(x, INK, 1.9, () => { x.moveTo(-3, -13.5); x.quadraticCurveTo(3, 0, -3, 13.5); });   // harness
+    head(() => { line(x, INK, 1.9, () => { x.moveTo(49, -29); x.quadraticCurveTo(52, -21, 49, -13); x.moveTo(50, -22); x.lineTo(36, -25); });
+      line(x, RED, 5.6, () => { x.moveTo(21, -15); x.lineTo(34, -4); }); const bx = 30 - Math.sin(c + 1) * 3 * run - Math.sin(t * 3 + ph) * .8 * idle; line(x, INK, 1, () => { x.moveTo(29, -7); x.lineTo(bx, -2); }); dot(x, bx, -1, 4, '#ffcf3f'); dot(x, bx, 0, 1.2, INK);   // collar and its swinging bell
+      oval(x, 47, -18, 3.6, 2.4, 0, 'rgba(240,110,100,.5)');
+      if (((t * .31 + ph * .37) % 1) < .035) line(x, INK, 1.6, () => { x.moveTo(42, -27); x.lineTo(46.5, -27); }); else { dot(x, 44, -27, 2.4, INK); dot(x, 44.8, -27.8, .9, '#fff'); }
+      if (lead) dot(x, 61, -19, 10 + Math.sin(t * 6) * 2.5, `rgba(255,60,60,${.28 + Math.sin(t * 6) * .1})`);
+      dot(x, 61, -19, lead ? 5 : 4.2, '#e5263a'); dot(x, 59.6, -20.6, 1.3, 'rgba(255,255,255,.85)'); });
     x.restore();
   };
   // Qorbobo from the waist up, in the sleigh's own coordinates (he sits at x −42): coat, arm, face, beard, moustache, hat.
-  const santaBody = (x, wave) => {
-    oval(x, -42, -26, 24, 26, 0, '#c41d3a'); x.fillStyle = '#fff'; x.fillRect(-46, -50, 8, 46);
-    x.save(); x.translate(-28, -34); x.rotate(-.35 + wave); x.fillStyle = '#c41d3a'; x.beginPath(); x.moveTo(0, -4); x.quadraticCurveTo(20, -8, 30, 14); x.lineTo(22, 20); x.quadraticCurveTo(14, 6, -2, 10); x.fill(); dot(x, 28, 19, 5.5, '#fff'); x.restore();
-    dot(x, -40, -62, 14, '#ffd9b8');
-    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-54, -60); x.quadraticCurveTo(-52, -26, -36, -28); x.quadraticCurveTo(-24, -34, -26, -58); x.quadraticCurveTo(-40, -50, -54, -60); x.fill();
-    oval(x, -34, -57, 7, 3.5, 0, '#fff'); dot(x, -32, -62, 3, '#f39a8f'); dot(x, -35, -66, 1.7, '#222');
-    x.fillStyle = '#c41d3a'; x.beginPath(); x.moveTo(-56, -70); x.quadraticCurveTo(-44, -100, -18, -86); x.quadraticCurveTo(-30, -84, -26, -72); x.fill();
-    x.fillStyle = '#fff'; rr(x, -57, -76, 32, 8, 4); x.fill(); dot(x, -16, -86, 5, '#fff');
+  const santaBody = (x, wave, t = 0, jog = 0) => {
+    const sway = Math.sin(t * 4.3) * (2 + jog * 4), bob = Math.sin(t * 8.6) * jog * 1.6; x.save(); x.translate(0, bob);
+    const beard = new Path2D(); beard.moveTo(-56, -62); beard.quadraticCurveTo(-56 - sway * .3, -22, -37 - sway * .5, -24); beard.quadraticCurveTo(-21 - sway * .3, -30, -24, -60); beard.quadraticCurveTo(-40, -50, -56, -62);
+    const hat = new Path2D(); hat.moveTo(-56, -70); hat.quadraticCurveTo(-44, -102, -16 - sway, -86 + Math.abs(sway) * .4); hat.quadraticCurveTo(-29 - sway * .5, -84, -25, -70); hat.closePath();
+    const brim = new Path2D(); brim.roundRect(-58, -77, 35, 9.5, 4.7);
+    cookie(x, [[el(-42, -26, 24, 26), RED], [el(-40, -62, 14.5, 14.5), '#ffd9b8'], [beard, '#fff'], [hat, RED], [brim, '#fff'], [el(-14 - sway * 1.15, -86 + Math.abs(sway) * .5, 6, 6), '#fff']]);
+    x.fillStyle = '#fff'; x.fillRect(-46, -40, 8, 36); dot(x, -42, -34, 2.2, INK); dot(x, -42, -22, 2.2, INK);
+    x.save(); x.translate(-28, -34); x.rotate(-.35 + wave); x.lineJoin = 'round'; x.beginPath(); x.moveTo(0, -4); x.quadraticCurveTo(20, -8, 30, 14); x.lineTo(22, 20); x.quadraticCurveTo(14, 6, -2, 10); x.closePath();
+    x.strokeStyle = '#a81a2e'; x.lineWidth = 2.4; x.stroke(); x.fillStyle = RED; x.fill(); dot(x, 28, 19, 6.6, RIM); dot(x, 28, 19, 5.4, '#fff'); x.restore();
+    oval(x, -33, -57, 8, 4, 0, '#fff'); dot(x, -30.5, -62.5, 3.4, '#f08a80'); oval(x, -39, -60, 3, 2, 0, 'rgba(240,110,100,.45)');
+    if ((t * .27 % 1) < .03) line(x, INK, 1.6, () => { x.moveTo(-37, -67); x.lineTo(-33, -67); }); else dot(x, -35, -67, 2, INK);
+    x.restore();
   };
   // Qorbobo on foot beside the sleigh: o.x = where his body is, o.y = the ground, face 1 right / −1 left, step = walk phase, lift = hop height, gift = what he carries.
   const santaWalk = (x, o, t) => {
     x.save(); x.translate(o.x, o.y - o.lift - (20 + Math.abs(Math.sin(o.step)) * 1.5) * o.k); x.scale(o.k * o.face, o.k); x.translate(42, 0);
     const sw = Math.sin(o.step) * 7;
-    x.strokeStyle = '#8f1226'; x.lineWidth = 10; x.lineCap = 'round'; x.beginPath(); x.moveTo(-48, -6); x.lineTo(-48 + sw, 11); x.moveTo(-36, -6); x.lineTo(-36 - sw, 11); x.stroke();
-    x.fillStyle = '#1d1512'; rr(x, -55 + sw, 9, 17, 10, 4); x.fill(); rr(x, -43 - sw, 9, 17, 10, 4); x.fill();
-    santaBody(x, o.ouch ? -1.2 + Math.sin(t * 24) * .1 : o.gift ? .15 : o.greet ? -.8 + Math.sin(t * 10) * .35 : Math.sin(t * 5) * .25);   // carrying, waving high with the greeting, or the usual small wave
+    const lgs = () => { x.moveTo(-48, -6); x.lineTo(-48 + sw, 11); x.moveTo(-36, -6); x.lineTo(-36 - sw, 11); }; line(x, RIM, 16, lgs); line(x, '#a81a2e', 10, lgs);
+    x.fillStyle = RIM; rr(x, -58 + sw, 6.5, 23, 15.5, 6); x.fill(); rr(x, -46 - sw, 6.5, 23, 15.5, 6); x.fill(); x.fillStyle = INK; rr(x, -55 + sw, 9, 17, 10, 4); x.fill(); rr(x, -43 - sw, 9, 17, 10, 4); x.fill();
+    santaBody(x, o.ouch ? -1.2 + Math.sin(t * 24) * .1 : o.gift ? .15 : o.greet ? -.8 + Math.sin(t * 10) * .35 : Math.sin(t * 5) * .25, t, o.step ? .5 : 0);   // carrying, waving high with the greeting, or the usual small wave
     if (o.gift) { x.fillStyle = o.gift.c; rr(x, -18, -30, 28, 28, 3); x.fill(); x.fillStyle = o.gift.rib; x.fillRect(-6.5, -30, 5, 28); x.fillRect(-18, -18.5, 28, 5); dot(x, -1, -14, 5.5, '#fff'); }
     x.restore();
   };
@@ -9779,19 +9806,24 @@ document.addEventListener('click', e => {
   // s.mv = share of full speed (the spark trail fades when it stops), s.gt = running time of the reindeer's legs, s.empty = Qorbobo is out.
   const sleighDraw = (x, s, t) => {
     const gr = s.gr || 0, mv = s.mv ?? 1; x.save(); x.translate(s.x, s.y); x.scale(s.k, s.k); x.rotate(-.03 * (1 - gr) + (s.rot || 0));
-    if (mv > .02) for (let i = 0; i < 26; i++) { const k = i / 26; dot(x, -120 - i * 14, 30 + Math.sin(t * 6 + i * .7) * 6 + i * .8, (1 - k) * 4 + .6, `rgba(255,${210 + Math.floor(i * 1.5)},120,${(1 - k) * .8 * mv})`); }
-    x.strokeStyle = '#ffd54a'; x.lineWidth = 2; x.beginPath(); x.moveTo(-10, -4); x.quadraticCurveTo(60, 8, 112, -4); x.moveTo(108, -4); x.lineTo(210, -6); x.stroke();
-    x.save(); x.translate(0, 8 * gr); deer(x, 130, s.gt ?? t, false); deer(x, 230, s.gt ?? t, true); x.restore();
-    x.strokeStyle = '#ffc93c'; x.lineWidth = 5; x.beginPath(); x.moveTo(-110, 34); x.lineTo(20, 34); x.quadraticCurveTo(48, 34, 44, 14); x.stroke();
-    x.lineWidth = 3; x.beginPath(); x.moveTo(-80, 34); x.lineTo(-80, 22); x.moveTo(0, 34); x.lineTo(0, 22); x.stroke();
+    const gt = s.gt ?? t, jolt = Math.sin(gt * 18) * 1.1 * gr * mv; x.translate(0, jolt);   // the runners rattle a little on the ground
+    if (mv > .02) for (let i = 0; i < 26; i++) { const k = i / 26, px = -120 - i * 14, py = 30 + Math.sin(t * 6 + i * .7) * 6 + i * .8, tw = .55 + .45 * Math.sin(t * 11 + i * 1.9);
+      x.globalAlpha = (1 - k) * .9 * mv; if (i % 3) dot(x, px, py, (1 - k) * 3.4 + .6, `rgb(255,${210 + Math.floor(i * 1.5)},120)`); else star(x, px, py - 3 * tw, ((1 - k) * 9 + 3) * tw, ['#fff', '#ffe07a', '#ff9aa8', '#a8efbd'][(i / 3) % 4]); } x.globalAlpha = 1;
+    if (gr > .5 && mv > .15) for (const o of [0, .33, .66]) { const q = ((gt * 2.2 + o) % 1 + 1) % 1; dot(x, -108 - q * 34, 33 - Math.sin(q * Math.PI) * 12, 1.5 + (1 - q) * 4.5, `rgba(255,255,255,${(1 - q) * .8 * mv})`); }   // snow off the runners
+    line(x, INK, 2, () => { x.moveTo(-10, -4); x.quadraticCurveTo(50, 12 + Math.sin(gt * 9) * 3 * mv, 148, -8); x.lineTo(348, -8); });   // reins, collar to collar
+    x.save(); x.translate(0, 8 * gr); deer(x, 125, gt, t, false, 2.2, mv, gr); deer(x, 223, gt, t, false, 1.1, mv, gr); deer(x, 321, gt, t, true, 0, mv, gr); x.restore();
+    const rnr = () => { x.moveTo(-110, 34); x.lineTo(20, 34); x.quadraticCurveTo(50, 34, 46, 10); x.quadraticCurveTo(43, 0, 35, 6); x.moveTo(-80, 33); x.lineTo(-80, 22); x.moveTo(0, 33); x.lineTo(0, 22); };
+    line(x, RIM, 11, rnr); line(x, '#5d3517', 5.5, rnr);
     // Sack and gifts sit behind the body of the sleigh.
-    oval(x, -84, -26, 27, 25, -.2, '#7a4b2a');
-    x.fillStyle = '#2fbf71'; rr(x, -104, -62, 16, 16, 2); x.fill(); x.fillStyle = '#5ee0ff'; rr(x, -88, -66, 18, 18, 2); x.fill();
-    x.fillStyle = '#ffd54a'; x.fillRect(-97, -62, 3, 16); x.fillRect(-80, -66, 3, 18);
-    if (!s.empty) santaBody(x, s.ouch ? -1.2 + Math.sin(t * 24) * .1 : Math.sin(t * 5) * .25);   // struck by a snowball: the hand goes up, «hey!»
-    const g = x.createLinearGradient(0, -30, 0, 24); g.addColorStop(0, '#e8283f'); g.addColorStop(1, '#9e1028'); x.fillStyle = g;
-    x.beginPath(); x.moveTo(-118, -26); x.quadraticCurveTo(-112, 22, -80, 24); x.lineTo(10, 24); x.quadraticCurveTo(34, 22, 32, -2); x.lineTo(14, -2); x.quadraticCurveTo(-6, 4, -30, -8); x.lineTo(-96, -12); x.quadraticCurveTo(-104, -28, -118, -26); x.fill();
-    x.strokeStyle = '#ffd54a'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(-106, 8); x.quadraticCurveTo(-60, 16, 18, 10); x.stroke();
+    const sq = Math.sin(gt * 9 + 1) * 1.6 * mv, sack = el(-86, -28 - sq * .5, 28 - sq * .5, 27 + sq, -.2), g1 = new Path2D(), g2 = new Path2D(); g1.roundRect(-106, -70, 17, 17, 3); g2.roundRect(-70, -64, 15, 15, 3);
+    cookie(x, [[g1, '#ffcf3f'], [g2, '#5ec8e8'], [sack, '#3e9b4f']]);
+    x.save(); x.clip(sack); line(x, RED, 4, () => { x.moveTo(-116, -50); x.lineTo(-58, -4); x.moveTo(-112, 0); x.lineTo(-62, -56); }); x.restore(); dot(x, -87, -28, 5, RED); dot(x, -87, -28, 2, '#ffcf3f');
+    x.fillStyle = RED; x.fillRect(-99.5, -70, 4, 17); x.fillStyle = '#fff'; x.fillRect(-64.5, -64, 4, 15);
+    if (!s.empty) santaBody(x, s.ouch ? -1.2 + Math.sin(t * 24) * .1 : Math.sin(t * 5) * .25, t, mv);   // struck by a snowball: the hand goes up, «hey!»
+    const body = new Path2D(); body.moveTo(-118, -26); body.quadraticCurveTo(-112, 22, -80, 24); body.lineTo(10, 24); body.quadraticCurveTo(34, 22, 32, -2); body.lineTo(14, -2); body.quadraticCurveTo(-6, 4, -30, -8); body.lineTo(-96, -12); body.quadraticCurveTo(-104, -28, -118, -26); body.closePath();
+    const g = x.createLinearGradient(0, -30, 0, 24); g.addColorStop(0, '#fdc652'); g.addColorStop(1, '#ee962a'); cookie(x, [[body, g]]);
+    x.save(); x.clip(body); line(x, 'rgba(176,96,20,.6)', 1.8, () => { for (let i = -150; i < 80; i += 14) { x.moveTo(i, -32); x.lineTo(i + 60, 28); x.moveTo(i + 60, -32); x.lineTo(i, 28); } }); x.restore();
+    line(x, '#fff3cf', 3.2, () => { x.moveTo(-116, -22); x.quadraticCurveTo(-104, -24, -96, -10); x.lineTo(-30, -6); x.quadraticCurveTo(-6, 6, 14, 0); x.lineTo(30, 0); });   // icing along the top edge
     x.restore();
   };
   const giftDraw = (x, g, t, chute) => {
@@ -9800,6 +9832,9 @@ document.addEventListener('click', e => {
       x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1; x.beginPath(); x.moveTo(-s * .5, -s * .5); x.lineTo(-s * .9, -s * 1.6); x.moveTo(s * .5, -s * .5); x.lineTo(s * .9, -s * 1.6); x.stroke();
       for (const [w, c] of [[1.05, '#fff'], [.4, g.c]]) { x.fillStyle = c; x.beginPath(); x.ellipse(0, -s * 1.6, s * w, s * .6, 0, Math.PI, 0); x.fill(); }
     }
+    if (g.rest) { const q = t - g.t0, sq = Math.max(0, 1 - q * 2.5) * Math.sin(q * 22) * .22; x.translate(0, s / 2); x.scale(1 + sq, 1 - sq); x.translate(0, -s / 2);   // set down: it squashes and springs back
+      if (q < .9) for (let i = 0; i < 5; i++) { const a = -Math.PI * (.1 + i * .2), d = s * (.7 + q * 1.3); star(x, Math.cos(a) * d, Math.sin(a) * d - s * .1, s * .3 * (1 - q / .9), i % 2 ? '#fff' : '#ffe07a'); } }
+    x.fillStyle = RIM; rr(x, -s / 2 - s * .1, -s / 2 - s * .1, s * 1.2, s * 1.2, 3 + s * .1); x.fill(); x.beginPath(); x.ellipse(-s * .2, -s * .58, s * .3, s * .22, -.5, 0, TAU); x.ellipse(s * .2, -s * .58, s * .3, s * .22, .5, 0, TAU); x.fill();
     x.fillStyle = g.c; rr(x, -s / 2, -s / 2, s, s, 3); x.fill(); x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(-s / 2, -s / 2, s / 2, s);
     x.fillStyle = g.rib; x.fillRect(-s * .09, -s / 2, s * .18, s); x.fillRect(-s / 2, -s * .09, s, s * .18);
     x.beginPath(); x.ellipse(-s * .2, -s * .58, s * .2, s * .12, -.5, 0, TAU); x.ellipse(s * .2, -s * .58, s * .2, s * .12, .5, 0, TAU); x.fill();
