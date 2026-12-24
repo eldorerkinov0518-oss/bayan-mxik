@@ -2091,7 +2091,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1530</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1540</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -8362,13 +8362,16 @@ document.addEventListener('click', e => {
   const matData = () => {
     const B = new Map(), key = (g, s) => `${strip0(g)}|${serKey(s)}`;
     const get = (g, s, n) => { const k = key(g, s); let b = B.get(k); if (!b) { const r = ownOf(g); b = { g: r ? r[0] : g, s: s || '', n: n || (r ? catName(r) : g), e: '', m: {} }; B.set(k, b); } return b; };
-    const add = (b, m, f, v) => { if (!m || !v) return; const o = b.m[m] ||= { mk: 0, rc: 0, back: 0, sold: 0, ship: 0, okk: 0, brak: 0, aout: 0, dest: 0 }; o[f] += v; };
+    const add = (b, m, f, v) => { if (!m || !v) return; const o = b.m[m] ||= { mk: 0, rc: 0, rx: 0, back: 0, sold: 0, ship: 0, okk: 0, brak: 0, aout: 0, dest: 0 }; o[f] += v; };
     const aN = a => { if (ownOf(a.gtin)) return ''; const n = a.name; return (n && typeof n === 'object' ? (UI === 'ru' ? n.ru || n.uz : n.uz || n.ru) : n) || a.gtin || L('Номи кўрсатилмаган', 'Без названия', 'No name'); };
     for (const a of aslS?.values() || []) { const b = get(a.gtin, a.series, aN(a)); b.e = a.exp ? String(a.exp).slice(0, 10) : b.e; b.a = a;
       for (const [m, v] of Object.entries(a.mon || {})) { add(b, m, 'mk', +v[0] || 0); add(b, m, 'sold', +v[1] || 0); add(b, m, 'back', +v[3] || 0); add(b, m, 'aout', +v[4] || 0); } }
     for (const x of recs.values()) {
       if (!x.g) continue; const b = get(x.g, x.s, x.n);
       if (x.rc && !inRecv(x)) add(b, ymOf(x.rc), 'rc', recQ(x));
+      // A code that went to ОКК, defects or out without being received first (Alex 24.12: 72 Необрайн samples taken straight
+      // to ОКК showed −72) was in the warehouse all the same: in the scan view it counts as received when it was marked.
+      else if (!x.in || !recs.get(x.in)?.rc) { if (['lab', 'used', 'brak', 'out'].includes(x.st)) add(b, ymOf(x.t), 'rx', recQ(x)); }
       if (x.st === 'lab' || x.st === 'used') add(b, ymOf(x.t), 'okk', recQ(x));
       else if (x.st === 'brak') add(b, ymOf(x.t), 'brak', recQ(x));
       else if (x.st === 'out') add(b, ymOf(x.t), x.ot === 'ship' ? 'ship' : 'dest', recQ(x));
@@ -8385,10 +8388,10 @@ document.addEventListener('click', e => {
       const A = src === 'mk';
       // Written off: Asl Belgisi's notice and the warehouse «🔥» scan describe the same packs, so the larger of the two counts
       // (as on the Series page); what the warehouse destroyed beyond Asl Belgisi's notices still waits for its notice there.
-      let op = 0, bk = 0, preA = 0, preD = 0, pA = 0, pD = 0, dAll = 0; const p = { inn: 0, sold: 0, okk: 0, out: 0 };
+      let op = 0, bk = 0, preA = 0, preD = 0, pA = 0, pD = 0, dAll = 0, rx = 0; const p = { inn: 0, sold: 0, okk: 0, out: 0 };
       for (const [m, o] of Object.entries(b.m)) {
-        const inn = A ? o.mk + o.back : o.rc, sold = A ? o.sold : o.ship;
-        dAll += o.dest; if (m <= t) bk += o.brak;
+        const inn = A ? o.mk + o.back : o.rc + o.rx, sold = A ? o.sold : o.ship;
+        dAll += o.dest; if (m <= t) bk += o.brak; if (!A && m >= f && m <= t) rx += o.rx;
         if (m < f) { op += inn - sold - o.okk; preA += A ? o.aout : 0; preD += o.dest; }
         else if (m <= t) { p.inn += inn; p.sold += sold; p.okk += o.okk; pA += A ? o.aout : 0; pD += o.dest; }
       }
@@ -8402,7 +8405,7 @@ document.addEventListener('click', e => {
       if (unk) { nUnk++; if (!p.inn && !outT) continue; rows.push({ ...b, op: null, ...p, outT, cl: null, brak, wait, ex: false, unk }); continue; }
       const cl = op + p.inn - outT;
       if (!op && !p.inn && !outT && !cl) continue;
-      rows.push({ ...b, op, ...p, outT, cl, brak, wait, ex: !!(b.e && b.e < today && cl > 0) });
+      rows.push({ ...b, op, ...p, outT, cl, brak, wait, rx, ex: !!(b.e && b.e < today && cl > 0) });
     }
     rows.unk = nUnk;
     return rows.sort((a, b) => String(a.n).localeCompare(String(b.n)) || String(a.s).localeCompare(String(b.s)));
@@ -8420,7 +8423,7 @@ document.addEventListener('click', e => {
     s += destBar() + okkBar();
     if (!R.length) return s + `<p class="s">${H(L('Бу даврда ҳаракат йўқ.', 'За этот период движения нет.', 'No movement in this period.'))}</p></div>`;
     const UT = L('Asl Belgisi’да бу сериянинг қўллаш (кодлаш) ҳисоботлари тўлиқ эмас: қолдиқ ҳисобланмайди', 'В Asl Belgisi отчёты о нанесении по этой серии неполные: остаток не считается', 'The utilisation reports of this batch are incomplete in Asl Belgisi: no balance'), n = v => v == null ? `<span class="z" title="${H(UT)}">—</span>` : v ? v : '<span class="z">0</span>';
-    const TR = r => `<tr class="${r.cl < 0 ? 'neg' : ''}"><td><button type="button" class="whn" data-med='${H(JSON.stringify([r.g, r.s]))}'>${H(r.n)}</button>${alt2(r.n)}</td><td>${H(r.s || '—')}</td><td>${r.ex ? `<span class="whtag ex">⌛ ${H(dmy(r.e) || r.e)}</span>` : H(dmy(r.e) || r.e || '')}</td><td class="n">${n(r.op)}</td><td class="n">${n(r.inn)}</td><td class="n">${n(r.sold)}</td><td class="n">${n(r.okk)}</td><td class="n">${n(r.out)}${r.wait && aslS ? ` <span class="whtag nx" title="${H(L('Омборда ҳисобдан чиқарилган, лекин Asl Belgisi’да хабарномаси ҳали йўқ', 'Списано на складе, но уведомления о списании в Asl Belgisi ещё нет', 'Written off in the warehouse, no write-off notice in Asl Belgisi yet'))}">🗑 ${r.wait}</span>` : ''}</td><td class="n b">${n(r.outT)}</td><td class="n b">${n(r.cl)}</td><td class="n">${r.brak ? `<span class="whtag br">🚫 ${r.brak}</span>` : n(0)}</td></tr>`;
+    const TR = r => `<tr class="${r.cl < 0 ? 'neg' : ''}"><td><button type="button" class="whn" data-med='${H(JSON.stringify([r.g, r.s]))}'>${H(r.n)}</button>${alt2(r.n)}</td><td>${H(r.s || '—')}</td><td>${r.ex ? `<span class="whtag ex">⌛ ${H(dmy(r.e) || r.e)}</span>` : H(dmy(r.e) || r.e || '')}</td><td class="n">${n(r.op)}</td><td class="n">${n(r.inn)}${r.rx ? `<br><small class="whtag nx" title="${H(L('Бу кодлар омборга қабул қилиниб сканер қилинмаган, тўғридан-тўғри ОКК, брак ёки ҳисобдан чиқаришга ёзилган; кирим шу ёзилган кун билан олинди.', 'Эти коды не сканировались при приёмке, их сразу отметили как ОКК, брак или списание; приход взят днём этой отметки.', 'These codes were not scanned on receipt; they went straight to QC, defects or write-off, so they count as received on that day.'))}">${H(L(`шундан ${r.rx} та қабулда сканер қилинмаган`, `из них ${r.rx} без скана приёмки`, `${r.rx} not scanned on receipt`))}</small>` : ''}</td><td class="n">${n(r.sold)}</td><td class="n">${n(r.okk)}</td><td class="n">${n(r.out)}${r.wait && aslS ? ` <span class="whtag nx" title="${H(L('Омборда ҳисобдан чиқарилган, лекин Asl Belgisi’да хабарномаси ҳали йўқ', 'Списано на складе, но уведомления о списании в Asl Belgisi ещё нет', 'Written off in the warehouse, no write-off notice in Asl Belgisi yet'))}">🗑 ${r.wait}</span>` : ''}</td><td class="n b">${n(r.outT)}</td><td class="n b">${n(r.cl)}</td><td class="n">${r.brak ? `<span class="whtag br">🚫 ${r.brak}</span>` : n(0)}</td></tr>`;
     s += `<div class="whtbl whmw"><table class="whmt"><thead><tr><th rowspan="2">${H(L('Дори', 'Препарат', 'Medicine'))}</th><th rowspan="2">${H(L('Серия', 'Серия', 'Series'))}</th><th rowspan="2">${H(L('Яроқли', 'Годен до', 'Expiry'))}</th><th rowspan="2" class="n">${H(L('Бошидаги қолдиқ', 'Остаток на начало', 'Opening'))}</th><th rowspan="2" class="n gi">${H(L('Кирим', 'Приход', 'In'))}</th><th colspan="4" class="go">${H(L('Чиқим', 'Расход', 'Out'))}</th><th rowspan="2" class="n">${H(L('Охиридаги қолдиқ', 'Остаток на конец', 'Closing'))}</th><th rowspan="2" class="n" title="${H(L('Қолдиқ ичида, брак деб белгиланган', 'В остатке, отмечено как брак', 'In the balance, marked defective'))}">${H(L('шундан брак', 'в т.ч. брак', 'of which defective'))}</th></tr>`
       + `<tr><th class="n">${H(L('Сотилди', 'Продано', 'Sold'))}</th><th class="n">${H(L('ОКК намуна', 'Отбор ОКК', 'QC samples'))}</th><th class="n">${H(L('Ҳисобдан чиқарилди', 'Списано', 'Written off'))}</th><th class="n">${H(L('Жами', 'Итого', 'Total'))}</th></tr></thead><tbody>`
       + RK.map(TR).join('')
