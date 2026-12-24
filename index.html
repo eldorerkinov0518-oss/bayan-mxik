@@ -1357,6 +1357,10 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .whform { display: grid; gap: 6px; margin: 6px 0; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); } .whform label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
   .whchips { display: flex; flex-wrap: wrap; gap: 5px; } .whchips button { border: 1px solid var(--line); background: var(--soft); color: var(--text); border-radius: 99px; padding: 6px 10px; font: 12.5px var(--font), sans-serif; cursor: pointer; } .whchips button.on { background: #fef3c7; border-color: #b45309; color: #92400e; font-weight: 700; }
   .whfrom { font-size: 13px; padding: 6px 8px; border-radius: 9px; background: #e0f2fe; color: #075985; display: flex; align-items: center; gap: 8px; } .whfrom .copy { margin-left: auto; }
+  .whimpb { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .whimpb label.copy { cursor: pointer; }
+  .whimp { margin: 8px 0; padding: 12px 14px; border: 2px solid var(--b1); border-radius: 14px; background: var(--card); display: grid; gap: 8px; font-size: 13.5px; } .whimp h4 { margin: 0; font-size: 15px; }
+  .whimp table { border-collapse: collapse; width: 100%; } .whimp td { padding: 4px 6px; border-top: 1px solid var(--line); } .whimp td:last-child { text-align: right; width: 80px; }
+  .whimp .bad { color: #c2410c; } .whimp details summary { cursor: pointer; } .whimp code { font-size: 11.5px; display: block; } .whimp .bt { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .whpaste { margin: 4px 0 8px; font-size: 13px; } .whpaste summary { cursor: pointer; color: var(--muted); } .whpaste textarea { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 8px; border: 1px solid var(--line); border-radius: 9px; font: 12.5px ui-monospace, monospace; background: var(--card); color: var(--text); }
   .chkres.lab { background: #6d28d9; } .whask { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; } .whask button { width: auto; padding: 9px 14px; font-size: 14px; }
   .whsum { margin: 10px 0 6px; font-size: 13.5px; color: var(--muted); } .whsum b { color: var(--text); }
@@ -2087,7 +2091,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1400</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1440</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -8124,7 +8128,8 @@ document.addEventListener('click', e => {
     }
     s += `<form class="chkin whin"><input name="c" autocomplete="off" spellcheck="false" placeholder="${H(needLoc(mode) ? L(`3. «${MODES[mode][1]}» учун кодни ўқитинг`, `3. Сканируйте код для «${MODES[mode][1]}»`, `3. Scan the code for «${MODES[mode][1]}»`) : L('Кодни ёки жой QR’ини ўқитинг', 'Сканируйте код или QR места', 'Scan a code or a place QR'))}"><button type="button" class="go" data-cam>📷</button><button type="submit" class="copy">${H(L('Қўшиш', 'Добавить', 'Add'))}</button></form>`;
     s += pickHtml();
-    if (!SM && can(mode) && mode !== 'where' && mode !== 'place') s += `<details class="whpaste"><summary>📋 ${H(L('Кодларни рўйхат билан киритиш', 'Ввести коды списком', 'Enter codes as a list'))}</summary><textarea rows="4" spellcheck="false" placeholder="0104780090865883217XlWGnGLwE4Ex&#10;147800908603816735"></textarea><button type="button" class="copy" data-paste>✓ ${H(L('Белгилаш', 'Отметить', 'Mark'))}</button></details>`;
+    if (!SM && can(mode) && mode !== 'where' && mode !== 'place') s += `<details class="whpaste"><summary>📋 ${H(L('Кодларни рўйхат, файл (Excel, PDF) ёки расмдан киритиш', 'Ввести коды списком, из файла (Excel, PDF) или фото', 'Enter codes as a list, from a file (Excel, PDF) or photos'))}</summary><textarea rows="4" spellcheck="false" placeholder="0104780090865883217XlWGnGLwE4Ex&#10;147800908603816735"></textarea><div class="whimpb"><label class="copy">📄 ${H(L('Файлдан (Excel, CSV, TXT, PDF)', 'Из файла (Excel, CSV, TXT, PDF)', 'From a file (Excel, CSV, TXT, PDF)'))}<input type="file" name="impf" accept=".xlsx,.xls,.csv,.txt,.pdf,text/plain,text/csv,application/pdf" multiple hidden></label><label class="copy">🖼 ${H(L('Расмдан (DataMatrix)', 'Из фото (DataMatrix)', 'From photos (DataMatrix)'))}<input type="file" name="impi" accept="image/*" multiple hidden></label><button type="button" class="go" data-paste>🔍 ${H(L('Кўриб чиқиш', 'Проверить', 'Review'))}</button></div>${impMsg ? `<p class="s w">${H(impMsg)}</p>` : ''}</details>`;
+    if (imp) s += impHtml();
     if (ask) s += `<div class="chkres warn"><b>📦 ${H(L('Бу қути', 'Это короб', 'This is a box'))}: ${H(recTxt({ ...ask.info, ...(ask.old || {}) }, ask.k))}</b><small>${H(L('Бутун қути белгилансинми ёки ундан қадоқлар олинадими?', 'Отметить весь короб или брать из него упаковки?', 'Mark the whole box, or take packs out of it?'))}</small><span class="whask"><button type="button" class="go" data-whole>${MODES[mode][0]} ${H(L('Бутун қути', 'Весь короб', 'Whole box'))}</button><button type="button" class="copy" data-from>▦ ${H(L('Ундан қадоқ оламан', 'Беру из него упаковки', 'Take packs from it'))}</button></span></div>`;
     else if (res) s += `<div class="chkres ${res.c}"><b>${H(res.t)}</b><small>${H(res.s || '')}</small>${res.put ? `<span class="whask"><button type="button" class="go" data-rcput="${H(res.put.k)}" data-to="${H(res.put.loc)}">📍 ${H(L(`Шу серия турган жойга қўйиш: ${locName(res.put.loc)}`, `Положить туда, где лежит эта серия: ${locName(res.put.loc)}`, `Put it where the series sits: ${locName(res.put.loc)}`))}</button></span>` : ''}${res.btn ? `<span class="whask"><button type="button" class="go" data-rcloc="${H(res.btn)}">📥 ${H(L(`${locName(res.btn)} га қабул қилиш`, `Принять на ${locName(res.btn)}`, `Receive at ${locName(res.btn)}`))}</button></span>` : ''}</div>`;
     if (mode && mode !== 'where' && mode !== 'pick' && undo.length && !ask) { const u = undo[0], x = recs.get(u.k);
@@ -8139,6 +8144,111 @@ document.addEventListener('click', e => {
     }
     return s;
   };
+  // Alex 24.12 «отборга олинган кодларни файлда ёки расмда ёки кўчириб олиб ўтказса осонлашмайдими»: codes come from pasted
+  // text, an Excel/CSV/TXT file (the column is found by itself: every cell is tried) or photos of DataMatrix codes (several
+  // photos, several codes in one photo). Nothing is written before the review list: medicine, series, count, repeats, codes
+  // already in this state, sold or written off ones, other medicine, unreadable lines; a box asks «whole box or its packs».
+  let imp = null, impMsg = '';
+  const codesIn = txt => { const out = [], bad = [];
+    for (const ln of String(txt || '').split(/\r?\n/)) { const l = ln.trim(); if (!l) continue;
+      const k0 = keyOf(l); if (k0) { out.push(k0); continue; }
+      const ks = l.split(/[\t;,]+|\s+/).map(keyOf).filter(Boolean); if (ks.length) out.push(...ks); else bad.push(l.slice(0, 60)); }
+    return { out, bad }; };
+  const fileText = async f => {
+    if (/\.xlsx?$/i.test(f.name)) { const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await f.arrayBuffer()); const rows = [];
+      wb.eachSheet(ws => ws.eachRow(r => r.eachCell(c => { const v = c.value; const t = v && typeof v === 'object' ? (v.text ?? v.result ?? (v.richText ? v.richText.map(x => x.text).join('') : '')) : v; if (t != null && String(t).trim()) rows.push(String(t).trim()); })));
+      return rows.join('\n'); }
+    return await f.text(); };
+  // DataMatrix photos: the browser's BarcodeDetector reads every code at once where it has DataMatrix; otherwise ZXing reads
+  // the whole photo and then its parts (2×2, 3×3, 4×4 with overlap), so a photo with several packs gives several codes.
+  const imgCodes = async f => {
+    const bm = f instanceof Blob ? await createImageBitmap(f) : f, found = new Set();
+    try {
+      const fm = 'BarcodeDetector' in window ? await BarcodeDetector.getSupportedFormats().catch(() => []) : [];
+      if (fm.includes('data_matrix')) { const r = await new BarcodeDetector({ formats: ['data_matrix', 'qr_code', 'code_128'] }).detect(bm); r.forEach(x => x.rawValue && found.add(x.rawValue)); if (found.size) return [...found]; }
+    } catch {}
+    const Z = window.ZXing; if (!Z) return [...found];
+    const hints = new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.DATA_MATRIX, Z.BarcodeFormat.QR_CODE, Z.BarcodeFormat.CODE_128]);
+    const rd = new Z.MultiFormatReader(); rd.setHints(hints);
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+    const tryPart = (sx, sy, sw, sh) => { const sc = Math.min(1, 1100 / Math.max(sw, sh)); cv.width = Math.max(1, Math.round(sw * sc)); cv.height = Math.max(1, Math.round(sh * sc));
+      cx.drawImage(bm, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+      try { const r = rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv))), hints); if (r?.getText()) found.add(r.getText()); } catch {} };
+    tryPart(0, 0, bm.width, bm.height);
+    // windows of 1/2, 1/3 and 1/4 of the photo, moved by half a window, so any code smaller than half a window lies whole in one
+    for (const n of [2, 3, 4]) { const w = bm.width / n, h = bm.height / n;
+      for (let i = 0; i <= 2 * n - 2; i++) for (let j = 0; j <= 2 * n - 2; j++) tryPart(i * w / 2, j * h / 2, w, h);
+      await new Promise(r => setTimeout(r)); }
+    return [...found]; };
+  const impAdd = (codes, note) => { const ta = box.querySelector('.whpaste textarea'); if (!ta) return;
+    ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + codes.join('\n'); impMsg = note; draw(); };
+  const impFiles = async (fl, pic) => {
+    if (pic) { let n = 0, none = 0; const all = [];
+      for (const f of fl) { impMsg = L(`Расм ўқилмоқда: ${++n} / ${fl.length}…`, `Читается фото: ${n} / ${fl.length}…`, `Reading photo ${n} / ${fl.length}…`); draw();
+        try { const c = await imgCodes(f); if (!c.length) none++; all.push(...c); } catch { none++; } }
+      return impAdd(all, L(`${fl.length} та расмдан ${all.length} та код ўқилди${none ? `, ${none} та расмдан ҳеч нарса ўқилмади (яқинроқдан, ёруғда, текис суратга олинг)` : ''}. Энди «Кўриб чиқиш»ни босинг.`, `Из ${fl.length} фото прочитано кодов: ${all.length}${none ? `; из ${none} фото ничего не прочитано (снимите ближе, при свете, ровно)` : ''}. Теперь нажмите «Проверить».`, `${all.length} codes read from ${fl.length} photos${none ? `; nothing read from ${none} (shoot closer, in light, straight)` : ''}. Now press «Review».`)); }
+    let txt = '', pdfPics = 0, pdfNone = 0;
+    for (const f of fl) if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') try {
+      // Alex 24.12 «пдф файлни ҳам қўш»: a PDF's text layer gives the codes; a page with no code text (a scan or a picture)
+      // is drawn and its DataMatrix codes are read like a photo.
+      if (!pdfjs) { const base = new URL('vendor/pdfjs/', location.href).href; pdfjs = await import(base + 'pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs'; }
+      const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise, N = Math.min(doc.numPages, 100);
+      for (let p = 1; p <= N; p++) { impMsg = L(`PDF ўқилмоқда: ${p} / ${N} бет…`, `Читается PDF: страница ${p} / ${N}…`, `Reading PDF page ${p} / ${N}…`); draw();
+        const pg = await doc.getPage(p), t = (await pg.getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : ' ')).join('');
+        if (codesIn(t.replace(/ +/g, '\n')).out.length) { txt += '\n' + t.replace(/ +/g, '\n'); continue; }
+        const vp = pg.getViewport({ scale: 3 }), cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+        await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; pdfPics++;
+        const c = await imgCodes(cv); if (!c.length) pdfNone++; txt += '\n' + c.join('\n'); }
+      doc.destroy?.();
+    } catch { impMsg = L(`«${f.name}» файлини ўқиб бўлмади.`, `Не удалось прочитать файл «${f.name}».`, `Could not read «${f.name}».`); }
+    else try { txt += '\n' + await fileText(f); } catch { impMsg = L(`«${f.name}» файлини ўқиб бўлмади.`, `Не удалось прочитать файл «${f.name}».`, `Could not read «${f.name}».`); }
+    const { out } = codesIn(txt);
+    const pn = pdfPics ? L(` PDF’нинг ${pdfPics} та расмли бетидан ўқилди${pdfNone ? `, ${pdfNone} тасидан код топилмади` : ''}.`, ` С ${pdfPics} страниц-картинок PDF прочитано${pdfNone ? `, на ${pdfNone} кодов не найдено` : ''}.`, ` ${pdfPics} picture pages of the PDF read${pdfNone ? `, no code on ${pdfNone}` : ''}.`) : '';
+    impAdd(out.map(show), L(`Файлдан ${out.length} та код олинди.${pn} Энди «Кўриб чиқиш»ни босинг.`, `Из файла взято кодов: ${out.length}.${pn} Теперь нажмите «Проверить».`, `${out.length} codes taken from the file.${pn} Now press «Review».`)); };
+  const impRun = async () => {
+    const ta = box.querySelector('.whpaste textarea'); const { out, bad } = codesIn(ta?.value);
+    if (!out.length) return alert(L('Рўйхатда код топилмади.', 'В списке нет кодов.', 'No codes in the list.'));
+    const seen = new Set(), dup = [], uniq = []; for (const k of out) (seen.has(k) ? dup : (seen.add(k), uniq)).push(k);
+    imp = { busy: L(`Текширилмоқда: 0 / ${uniq.length}…`, `Проверка: 0 / ${uniq.length}…`, `Checking 0 / ${uniq.length}…`), ok: [], have: [], gone: [], other: [], unk: [], dup, bad, bx: 'whole' }; draw();
+    let n = 0;
+    for (const k of uniq) { const old = recs.get(k); let i = null; try { i = await resolve(k); } catch {}
+      const e = { k, i, old };
+      if (!i || shipStop(k, i, old)) imp.unk.push(e); else if (curBad(i)) imp.other.push(e); else if (old?.st === stOf(mode)) imp.have.push(e); else if (old && ['out', 'used'].includes(old.st)) imp.gone.push(e); else imp.ok.push(e);
+      if (++n % 10 === 0) { imp.busy = L(`Текширилмоқда: ${n} / ${uniq.length}…`, `Проверка: ${n} / ${uniq.length}…`, `Checking ${n} / ${uniq.length}…`); draw(); } }
+    imp.busy = ''; draw(); };
+  const impHtml = () => { const m = imp;
+    let s = `<div class="whimp"><h4>🔍 ${H(L(`Кўриб чиқиш: «${MODES[mode][1]}»`, `Проверка: «${MODES[mode][1]}»`, `Review: «${MODES[mode][1]}»`))}</h4>`;
+    if (m.busy) return s + `<p class="s w">${H(m.busy)}</p></div>`;
+    const G = new Map(); for (const e of m.ok) { const id = sid(e.i.g, e.i.s); let g = G.get(id); if (!g) G.set(id, g = { n: e.i.n || e.i.g, s: e.i.s, c: 0, p: 0, b: 0 }); g.c++; g.p += e.k[0] === 'S' ? +e.i.q || 0 : 1; if (e.k[0] === 'S') g.b++; }
+    const boxes = m.ok.filter(e => e.k[0] === 'S').length;
+    s += G.size ? `<table><tbody>${[...G.values()].map(g => `<tr><td>${H(g.n)} <small>· ${H(L('серия', 'серия', 'series'))} ${H(g.s || '—')}${g.b ? ` · 📦 ${g.b} ${H(L('қути', 'кор.', 'boxes'))}` : ''}</small></td><td><b>${g.p}</b> ${H(L('та', 'шт', 'pcs'))}</td></tr>`).join('')}</tbody></table>` : `<p class="bad">${H(L('Ёзиладиган код йўқ.', 'Записывать нечего.', 'Nothing to write.'))}</p>`;
+    if (boxes) s += `<div class="bt"><b>📦 ${H(L(`${boxes} та қути коди бор:`, `Кодов коробов: ${boxes}.`, `${boxes} box codes:`))}</b><label><input type="radio" name="impbx" value="whole"${m.bx === 'whole' ? ' checked' : ''}> ${H(L('бутун қути', 'весь короб', 'whole box'))}</label><label><input type="radio" name="impbx" value="packs"${m.bx === 'packs' ? ' checked' : ''}> ${H(L('ичидаги қадоқлар (Asl Belgisi’дан)', 'упаковки внутри (из Asl Belgisi)', 'the packs inside (from Asl Belgisi)'))}</label></div>`;
+    const lst = (arr, t, f) => arr.length ? `<details><summary class="bad">${H(t)}: ${arr.length}</summary>${arr.slice(0, 200).map(e => `<code>${H(typeof e === 'string' ? e : show(e.k).slice(0, 40))}${f && typeof e !== 'string' ? ' · ' + H(f(e)) : ''}</code>`).join('')}</details>` : '';
+    s += lst(m.dup.map(show), L('Такрорланган (бир марта олинади)', 'Повторы (берутся один раз)', 'Repeats (taken once)'))
+      + lst(m.have, L('Аллақачон шу ҳолатда', 'Уже в этом статусе', 'Already in this state'), e => `${e.old.n || e.old.g} · ${e.old.s || '—'} · ${e.old.a ? '№ ' + e.old.a : ''}`)
+      + lst(m.gone, L('Сотилган ёки ҳисобдан чиқарилган', 'Проданы или списаны', 'Sold or written off'), e => `${ST[e.old.st]?.[1] || e.old.st} · ${e.old.n || ''}`)
+      + lst(m.other, L('Бошқа дори ёки серия (танланганга мос эмас)', 'Другой препарат или серия (не как выбрано)', 'Another medicine or series'), e => `${e.i.n || e.i.g} · ${e.i.s || '—'}`)
+      + lst(m.unk, L('Дори аниқланмади ёки сотиш тўхтатилган', 'Препарат не определён или отгрузка запрещена', 'Medicine unknown or blocked'))
+      + lst(m.bad, L('Код топилмаган қаторлар', 'Строки без кода', 'Lines without a code'));
+    s += `<div class="bt">${m.ok.length ? `<button type="button" class="go" data-impgo>✓ ${H(L(`${m.ok.length} та кодни ёзиш`, `Записать ${m.ok.length} ${ruN(m.ok.length, 'код', 'кода', 'кодов')}`, `Write ${m.ok.length} codes`))}</button>` : ''}<button type="button" class="copy" data-impx>✕ ${H(L('Ёпиш', 'Закрыть', 'Close'))}</button></div>`;
+    return s + `</div>`; };
+  const impWrite = async () => {
+    const m = imp; if (!m || m.busy) return;
+    let list = m.ok, ok = 0, fail = 0, noKids = 0;
+    m.busy = L('Ёзилмоқда…', 'Запись…', 'Writing…'); draw();
+    if (m.bx === 'packs' && list.some(e => e.k[0] === 'S')) { const nl = [];
+      for (const e of list) { if (e.k[0] !== 'S') { nl.push(e); continue; }
+        try { const t = await window.userToken?.(), r = await fetch(ASLB + '/asl/codes', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ codes: ['00' + e.k.slice(1)] }) });
+          const kids = r.ok ? ((await r.json()).codes?.[0]?.children || []).map(c => keyOf(c?.code || c)).filter(k => k && k[0] !== 'S') : [];
+          if (!kids.length) { noKids++; continue; }
+          for (const k of kids) { const old = recs.get(k); if (old?.st === stOf(mode) || (old && ['out', 'used'].includes(old.st))) continue; nl.push({ k, i: { ...e.i, q: 1, b: 0, sc: true }, old, inBox: e.k }); }
+        } catch { noKids++; } }
+      list = nl; }
+    for (const e of list) { const { k, i, old } = e;
+      try { await put(k, { ...(old || {}), ...i, st: stOf(mode), loc: mode === 'lab' ? 'OKK' : OUTM(mode) ? '' : old?.loc || loc || '', from: mode === 'lab' || OUTM(mode) ? old?.loc || loc || '' : '', r: form.why, a: form.act, no: form.note, ...(e.inBox ? { in: e.inBox } : {}), ...(OUTM(mode) ? { ot: mode } : {}) }, mode); ok++; } catch { fail++; } }
+    imp = null; impMsg = ''; const ta = box.querySelector('.whpaste textarea'); if (ta) ta.value = '';
+    res = R(ok ? 'ok' : 'err', `${MODES[mode][0]} ${MODES[mode][1]}: ${ok} ${L('та ёзилди', 'записано', 'written')}`, [fail && L(`${fail} та ёзилмади`, `${fail} не записано`, `${fail} failed`), noKids && L(`${noKids} та қутининг ичидагиси Asl Belgisi’дан олинмади`, `по ${noKids} коробам не получен состав из Asl Belgisi`, `${noKids} boxes: contents not received`)].filter(Boolean).join(' · '));
+    draw(); };
   // ОКК sample acts (Alex 24.12): samples may be scanned one after another without an act number; the site sorts them by
   // medicine and series, and an act is given afterwards by count («актга қараб сони бўйича аниқлаб олинади»). The count typed
   // is the act's total for that medicine and series; what is missing or extra is shown. When one series sits in two acts the
@@ -8788,7 +8898,7 @@ document.addEventListener('click', e => {
     if (t.dataset.gate === 'again') { roleTry = 0; gate('wait'); return checkRole(); }
     if (t.dataset.gate === 'out') return document.getElementById('logout')?.click();
     if (t.dataset.tab) { tab = t.dataset.tab; tabAuto = false; view = null; where = null; med = null; if (tab === 'cert' || tab === 'okk') loadAsl(); if (tab === 'rep') { log = null; draw(); return loadLog(); } if (tab === 'staff') { staff = null; draw(); return loadStaff(); } return draw(); }
-    if (t.dataset.mode) { mode = t.dataset.mode; noLoc = false; if (needLoc(mode)) { loc = ''; sessionStorage.removeItem('bayan-wh-loc'); } res = null; ask = null; where = null; if (!['lab', 'brak', 'exp', 'bad', 'ship', 'dest'].includes(mode)) fromBox = null; form = { act: '', why: mode === 'lab' || OUTM(mode) ? WHY[mode][0] : '', note: '' }; draw(); return focusIn(); }
+    if (t.dataset.mode) { mode = t.dataset.mode; noLoc = false; imp = null; impMsg = ''; if (needLoc(mode)) { loc = ''; sessionStorage.removeItem('bayan-wh-loc'); } res = null; ask = null; where = null; if (!['lab', 'brak', 'exp', 'bad', 'ship', 'dest'].includes(mode)) fromBox = null; form = { act: '', why: mode === 'lab' || OUTM(mode) ? WHY[mode][0] : '', note: '' }; draw(); return focusIn(); }
     if (t.dataset.v) { view = JSON.parse(t.dataset.v); where = null; return draw(); }
     if (t.matches('[data-back]')) { if (view || where) { view = null; where = null; } else med = null; return draw(); }
     if (t.dataset.med) { const [g, sr] = JSON.parse(t.dataset.med); return openMed(g, sr); }
@@ -8842,14 +8952,9 @@ document.addEventListener('click', e => {
       if (!a.old) { try { await put(a.k, { ...a.info, st: 'ok', loc: loc || '' }, 'place'); } catch {} }
       fromBox = a.k; res = R('ok', `📦 ${L('Энди шу қутидан олинган қадоқларни ўқитинг', 'Теперь сканируйте упаковки из этого короба', 'Now scan the packs taken from this box')}`, recTxt(recs.get(a.k) || a.info, a.k)); draw(); return focusIn(); }
     if (t.matches('[data-cam]')) return window.openCamTo?.(x => { scan(x).then(() => { const el = document.getElementById('scanlast'); if (el && res) { el.textContent = res.t + (res.s ? ' · ' + res.s : ''); el.style.color = res.c === 'err' ? '#fca5a5' : res.c === 'warn' ? '#fde68a' : '#86efac'; } }); return L('Сақланмоқда…', 'Сохранение…', 'Saving…'); });
-    if (t.matches('[data-paste]')) { if (!mode || noPlace()) return;
-      const ta = box.querySelector('.whpaste textarea'), ks = [...new Set(ta.value.split(/\r?\n/).map(keyOf).filter(Boolean))];
-      if (!ks.length) return alert(L('Рўйхатда код топилмади.', 'В списке нет кодов.', 'No codes in the list.'));
-      if (!confirm(L(`${ks.length} та код «${MODES[mode][1]}» деб белгилансинми?`, `Отметить ${ks.length} ${ruN(ks.length, 'код', 'кода', 'кодов')} как «${MODES[mode][1]}»?`, `Mark ${ks.length} codes as «${MODES[mode][1]}»?`))) return;
-      busy = true; let ok = 0, bad = 0, other = 0;
-      for (const k of ks) { try { const old = recs.get(k), i = await resolve(k); if (!i || old?.st === stOf(mode) || shipStop(k, i, old)) { bad++; continue; } if (curBad(i)) { other++; continue; } await put(k, { ...(old || {}), ...i, st: stOf(mode), loc: mode === 'lab' ? 'OKK' : OUTM(mode) ? '' : old?.loc || loc || '', from: mode === 'lab' || OUTM(mode) ? old?.loc || loc || '' : '', r: form.why, a: form.act, no: form.note, ...(OUTM(mode) ? { ot: mode } : {}) }, mode); ok++; } catch { bad++; } }
-      busy = false; ta.value = ''; res = R(ok ? 'warn' : 'err', `${MODES[mode][0]} ${MODES[mode][1]}: ${ok} ${L('та белгиланди', 'отмечено', 'marked')}`, bad ? L(`${bad} та ўтказиб юборилди (дори аниқланмади ёки аллақачон белгиланган)`, `${bad} пропущено (препарат не определён или уже отмечен)`, `${bad} skipped (medicine unknown or already marked)`) : '') ; if (other) res.s = (res.s ? res.s + ' · ' : '') + L(`${other} та бошқа дори ёки серия коди рад этилди (танланган: ${cur.n} · ${cur.s || '—'})`, `${other} отклонено: другой препарат или серия (выбрано: ${cur.n} · ${cur.s || '—'})`, `${other} refused: another medicine or series (chosen: ${cur.n} · ${cur.s || '—'})`); return draw();
-    }
+    if (t.matches('[data-paste]')) { if (!mode || noPlace() || imp?.busy) return; return impRun(); }
+    if (t.matches('[data-impgo]')) return impWrite();
+    if (t.matches('[data-impx]')) { imp = null; return draw(); }
     if (t.matches('[data-xl]')) { if (log == null) await loadLog(); return exportX(); }
     if (t.matches('[data-print]')) return printReport();
     if (t.matches('[data-rel]')) { await loadAll(); log = null; draw(); return loadLog(); }
@@ -8908,6 +9013,8 @@ document.addEventListener('click', e => {
     if (el.dataset?.pk && pick) { el.checked ? pick.sel.add(el.dataset.pk) : pick.sel.delete(el.dataset.pk); return draw(); }
     if (el.matches?.('[data-pl]') && pick) { pick.selLoose = el.checked; return draw(); }
     if (el.name === 'cert' && el.files[0]) return certFiles([...el.files].slice(0, 40));
+    if ((el.name === 'impf' || el.name === 'impi') && el.files[0]) { const fl = [...el.files].slice(0, 60); el.value = ''; return impFiles(fl, el.name === 'impi'); }
+    if (el.name === 'impbx' && imp) { imp.bx = el.value; return; }
     if (el.name === 'onec' && el.files[0]) {
       try { const o = await readOneC(el.files[0]); onec = o; draw(); try { await db('wh/onec', 'PUT', o); } catch { alert(L('Файл ўқилди, лекин умумий базага сақланмади: у фақат шу браузерда кўринади.', 'Файл прочитан, но не сохранён в общей базе: он виден только в этом браузере.', 'Read, but not saved to the shared base: only this browser sees it.')); } }
       catch (x) { alert(x.message || L('Файлни ўқиб бўлмади.', 'Не удалось прочитать файл.', 'Could not read the file.')); }
