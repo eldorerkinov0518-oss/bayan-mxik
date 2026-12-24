@@ -1343,6 +1343,8 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   .whmg .whmodes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; } .whmg .whmodes button { padding: 10px 12px; white-space: nowrap; }
   .whmodes .m-recv.on { border-color: #15803d; background: #dcfce7; color: #166534; } .whmodes .m-ship.on { border-color: #0369a1; background: #e0f2fe; color: #075985; } .whmodes .m-dest.on { border-color: #9a3412; background: #ffedd5; color: #9a3412; }
   html.mob .whmg { flex: 1 1 100%; min-width: 0; } html.mob .whmg .whmodes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } html.mob .whmg .whmodes button { flex: 1 0 auto; }
+  .whstep { display: grid; gap: 8px; padding: 14px 16px; margin-top: 10px; border: 2px dashed var(--b1); border-radius: 14px; background: var(--card); } .whstep b { font-size: 15px; color: var(--b1); } .whstep small { color: var(--muted); }
+  .whstepr { display: flex; gap: 8px; } .whstepr select { flex: 1; min-width: 0; font: 15px var(--font), sans-serif; padding: 11px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); }
   .whloc { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 13.5px; } .whloc b { color: var(--b1); } .whloc span { color: var(--muted); } .whloc .copy { margin-left: auto; }
   .whcur { margin: 6px 0; font-size: 13px; } .whcur summary { cursor: pointer; color: var(--muted); padding: 4px 2px; } .whcur summary b { color: var(--text); }
   .whcf { display: grid; grid-template-columns: 2fr 1fr 1fr auto auto; gap: 6px; margin-top: 6px; } html.mob .whcf { grid-template-columns: 1fr 1fr; } html.mob .whcf input[name=prod] { grid-column: 1 / -1; }
@@ -2080,7 +2082,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1145</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1210</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -7169,7 +7171,14 @@ document.addEventListener('click', e => {
   const btn = document.getElementById('whbtn'), box = document.getElementById('wh');
   const simple = () => { const v = localStorage.getItem('bayan-wh-simple'); return v ? v === '1' : !ADM() && role === 'staff'; };
   const tab0 = () => ADM() ? 'scan' : role === 'okk' ? 'okk' : role === 'view' ? 'rep' : 'scan';
-  let open = false, tab = tab0(), tabAuto = true, mode = sessionStorage.getItem('bayan-wh-mode') || 'place', loc = sessionStorage.getItem('bayan-wh-loc') || '';
+  let open = false, tab = tab0(), tabAuto = true, mode = '', loc = '', noLoc = false;
+  // Alex 24.12 «режим танланганда эмас, бўлим склад танлаб кейин скан чиқсин»: the window opens with no action and no place
+  // (nothing is carried over from an earlier visit), so a stray scan writes nothing. Order: 1) action, 2) warehouse place,
+  // 3) only then the scan field. «Где код?» only looks, «Йиғиш» has its own numbered steps, «Приёмка» may go without a place
+  // (Alex 18.12), so these three do not ask for the place.
+  const needLoc = m => !!m && !['where', 'pick', 'recv'].includes(m);
+  // Alex 24.12: packs already sitting with ОКК (or nowhere on a shelf) are moved by an explicit «жойи номаълум» choice.
+  const noPlace = () => needLoc(mode) && !loc && !noLoc;
   let locs = {}, recs = new Map(), lastT = 0, timer = 0, res = null, err = '', loading = false, busy = false;
   let cur = (() => { try { return JSON.parse(sessionStorage.getItem('bayan-wh-cur') || 'null'); } catch { return null; } })();
   let form = { act: '', why: '', note: '' }, fromBox = null, ask = null, view = null, where = null, med = null, certs = {}, certForm = null, aslS = null, aslFrom = '', aslSt = '', staff = null, staffErr = '', log = null, q = '', onec = null, locForm = false, locEdit = '', undo = [], locOpen = new Set(JSON.parse(sessionStorage.getItem('bayan-wh-lopen') || '[]'));
@@ -7291,15 +7300,17 @@ document.addEventListener('click', e => {
   const setLoc = async id => {
     if (!locs[id]) { try { const l = await db(`wh/locs/${id}`); if (l) locs[id] = l; } catch {} }
     if (!locs[id]) { res = R('err', L('✗ Бундай жой базада йўқ', '✗ Такого места нет в базе', '✗ No such place in the base'), id); return draw(); }
-    loc = id; sessionStorage.setItem('bayan-wh-loc', id); view = null; where = null; med = null; tab = 'scan';
-    res = R('ok', `📍 ${locName(id)}`, mode === 'place' || mode === 'recv' ? L('Энди шу жойдаги кодларни ўқитинг.', 'Теперь сканируйте коды на этом месте.', 'Now scan the codes on this place.') : '');
+    noLoc = false; loc = id; sessionStorage.setItem('bayan-wh-loc', id); view = null; where = null; med = null; tab = 'scan';
+    res = R('ok', `📍 ${locName(id)}`, mode === 'place' || mode === 'recv' ? L('Энди шу жойдаги кодларни ўқитинг.', 'Теперь сканируйте коды на этом месте.', 'Now scan the codes on this place.') : needLoc(mode) ? L(`3. Энди «${MODES[mode][1]}» учун кодни ўқитинг.`, `3. Теперь сканируйте код для «${MODES[mode][1]}».`, `3. Now scan the code for «${MODES[mode][1]}».`) : '');
     draw();
   };
 
   // One scan in the chosen mode.
   const scan = async raw => {
-    const lm = LOC_RE.exec(String(raw || '')); if (lm) return setLoc(lm[1].toUpperCase());
     const mm = MED_RE.exec(String(raw || '')); if (mm) return openMed(mm[1], decodeURIComponent(mm[2]));
+    if (!mode) { res = R('err', L('✗ Аввал амални танланг', '✗ Сначала выберите действие', '✗ Pick the action first'), L('Скан ҳеч нарса ёзмади.', 'Скан ничего не записал.', 'The scan wrote nothing.')); beep('err'); return draw(); }
+    const lm = LOC_RE.exec(String(raw || '')); if (lm) return setLoc(lm[1].toUpperCase());
+    if (noPlace()) { res = R('err', L('✗ Аввал омбор бўлими ва жойини танланг', '✗ Сначала выберите склад и место', '✗ Pick the warehouse place first'), L('Скан ҳеч нарса ёзмади. Рўйхатдан жойни танланг ёки полка QR кодини ўқитинг.', 'Скан ничего не записал. Выберите место из списка или отсканируйте QR полки.', 'The scan wrote nothing. Pick the place from the list or scan the shelf QR.')); beep('err'); return draw(); }
     const k = keyOf(raw);
     if (!k) { res = R('err', L('✗ Бу маркировка коди ёки қути коди (SSCC) эмас', '✗ Это не код маркировки и не код короба (SSCC)', '✗ Not a marking code or a box code (SSCC)'), String(raw).slice(0, 80)); beep('err'); return draw(); }
     if (mode === 'where') return showWhere(k);
@@ -8069,12 +8080,21 @@ document.addEventListener('click', e => {
     // Alex 18.12 «тушунарли содда булиши керак кунлик ишларда»: the simple mode (default for a storekeeper) shows the four
     // daily actions as big buttons; the rest sits behind «Бошқа амаллар» and the full mode is one tap away.
     const SM = simple(); box.classList.toggle('whsimple', SM);
-    if (SM && !['recv', 'pick', 'ship', 'place', 'where'].includes(mode)) mode = can('recv') ? 'recv' : 'where';
+    if (SM && mode && !['recv', 'pick', 'ship', 'place', 'where'].includes(mode)) mode = '';
     const MG2 = SM ? [['', ['recv', 'pick', 'ship', 'place', 'where']]] : MG;
     let s = `<div class="whsmp"><small>${H(SM ? L('Содда режим: кундалик амаллар', 'Простой режим: ежедневные действия', 'Simple mode: daily actions') : L('Тўлиқ режим: ҳамма амаллар', 'Полный режим: все действия', 'Full mode: all actions'))}</small><button type="button" class="copy" data-simple="${SM ? 0 : 1}">${SM ? '☰ ' + H(L('Ҳамма амаллар', 'Все действия', 'All actions')) : '🟢 ' + H(L('Содда режим', 'Простой режим', 'Simple mode'))}</button></div>`;
     s += `<div class="whmgs">${MG2.map(([cap, ms]) => { const b = ms.filter(m => m === 'where' || can(m)); return b.length ? `<div class="whmg"><small>${H(cap)}</small><div class="whmodes">${b.map(m => `<button type="button" data-mode="${m}" class="m-${m}${mode === m ? ' on' : ''}">${SM ? `<i>${MODES[m][0]}</i>` : MODES[m][0] + ' '}${H(MODES[m][1])}</button>`).join('')}</div></div>` : ''; }).join('')}</div>`;
+    const resBox = () => res ? `<div class="chkres ${res.c}"><b>${H(res.t)}</b><small>${H(res.s || '')}</small></div>` : '';
+    if (!mode) return s + `<div class="whstep"><b>1. ${H(L('Юқоридан амални танланг', 'Выберите действие выше', 'Pick the action above'))}</b><small>${H(L('Амал ва жой танланмагунча сканер ҳеч нарса ёзмайди.', 'Пока не выбраны действие и место, сканер ничего не записывает.', 'Until the action and the place are chosen, the scanner writes nothing.'))}</small></div>` + resBox();
     if (mode === 'pick') return s + zayHtml();
-    if (mode !== 'recv') s += `<div class="whloc">📍 ${loc ? `<b>${H(locName(loc))}</b>` : `<span>${H(L('Жой танланмаган. Полка ёрлиғидаги QR кодни ўқитинг.', 'Место не выбрано. Отсканируйте QR на этикетке полки.', 'No place yet. Scan the QR on the shelf label.'))}</span>`}${loc ? `<button type="button" class="copy" data-noloc>✕</button>` : ''}</div>`;
+    if (noPlace()) {
+      const ids = Object.keys(locs).filter(id => id !== 'OKK').sort((a, b) => locName(a).localeCompare(locName(b), undefined, { numeric: true })), GW = new Map();
+      for (const id of ids) { const w = locs[id]?.wh || '—'; if (!GW.has(w)) GW.set(w, []); GW.get(w).push(id); }
+      return s + `<div class="whstep"><b>${MODES[mode][0]} ${H(MODES[mode][1])} · 2. ${H(L('Омбор бўлими ва жойини танланг', 'Выберите склад и место', 'Pick the warehouse place'))}</b>`
+        + `<div class="whstepr"><select name="whlocsel" data-locsel><option value="">${H(L('— жойни танланг —', '— выберите место —', '— pick the place —'))}</option><option value="-">${H(L('❔ Жойи номаълум (полкада эмас, масалан аллақачон ОККда)', '❔ Место неизвестно (не на полке, например уже в ОКК)', '❔ Place unknown (not on a shelf, e.g. already with QC)'))}</option>${[...GW].map(([w, l]) => `<optgroup label="${H(w)}">${l.map(id => `<option value="${H(id)}">${H(locName(id))}</option>`).join('')}</optgroup>`).join('')}</select><button type="button" class="go" data-cam>📷</button></div>`
+        + `<small>${H(L('ёки полка ёрлиғидаги QR кодни ўқитинг. Шундан кейин кодни сканерлаш майдони очилади.', 'или отсканируйте QR на этикетке полки. После этого откроется поле для сканирования.', 'or scan the QR on the shelf label. Then the scan field opens.'))}</small></div>` + resBox();
+    }
+    if (mode !== 'recv') s += `<div class="whloc">📍 ${loc ? `<b>${H(locName(loc))}</b>` : noLoc ? `<b>❔ ${H(L('Жойи номаълум', 'Место неизвестно', 'Place unknown'))}</b>` : `<span>${H(L('Жой танланмаган. Полка ёрлиғидаги QR кодни ўқитинг.', 'Место не выбрано. Отсканируйте QR на этикетке полки.', 'No place yet. Scan the QR on the shelf label.'))}</span>`}${loc || noLoc ? `<button type="button" class="copy" data-noloc>✕</button>` : ''}</div>`;
     if (mode === 'recv') s += recvHtml();
     if (mode === 'dest') s += destBar();
     if (mode === 'lab') s += okkBar();
@@ -8083,7 +8103,7 @@ document.addEventListener('click', e => {
       s += `<div class="whform">${mode === 'lab' || mode === 'brak' || OUTM(mode) ? `<label><span>${H(mode === 'ship' ? L('Фактура рақами', 'Номер счёт-фактуры', 'Invoice number') : L('Акт рақами', 'Номер акта', 'Act number'))}</span><input name="act" maxlength="60" value="${H(form.act)}"></label>` : ''}<div class="whchips">${WHY[mode].map(w => `<button type="button" data-why="${H(w)}" class="${form.why === w ? 'on' : ''}">${H(w)}</button>`).join('')}</div><label><span>${H(L('Сабаби ёки изоҳ', 'Причина или примечание', 'Reason or note'))}</span><input name="note" maxlength="200" value="${H(form.note)}"></label>`
         + (fromBox ? `<div class="whfrom">📦 ${H(L('Шу қутидан олинмоқда', 'Берём из короба', 'Taking from box'))} …${H(fromBox.slice(-8))} · ${recs.get(fromBox)?.q ?? '?'} ${H(L('та қолди', 'осталось', 'left'))} <button type="button" class="copy" data-nobox>✕</button></div>` : '') + `</div>`;
     }
-    s += `<form class="chkin whin"><input name="c" autocomplete="off" spellcheck="false" placeholder="${H(L('Кодни ёки жой QR’ини ўқитинг', 'Сканируйте код или QR места', 'Scan a code or a place QR'))}"><button type="button" class="go" data-cam>📷</button><button type="submit" class="copy">${H(L('Қўшиш', 'Добавить', 'Add'))}</button></form>`;
+    s += `<form class="chkin whin"><input name="c" autocomplete="off" spellcheck="false" placeholder="${H(needLoc(mode) ? L(`3. «${MODES[mode][1]}» учун кодни ўқитинг`, `3. Сканируйте код для «${MODES[mode][1]}»`, `3. Scan the code for «${MODES[mode][1]}»`) : L('Кодни ёки жой QR’ини ўқитинг', 'Сканируйте код или QR места', 'Scan a code or a place QR'))}"><button type="button" class="go" data-cam>📷</button><button type="submit" class="copy">${H(L('Қўшиш', 'Добавить', 'Add'))}</button></form>`;
     s += pickHtml();
     if (!SM && can(mode) && mode !== 'where' && mode !== 'place') s += `<details class="whpaste"><summary>📋 ${H(L('Кодларни рўйхат билан киритиш', 'Ввести коды списком', 'Enter codes as a list'))}</summary><textarea rows="4" spellcheck="false" placeholder="0104780090865883217XlWGnGLwE4Ex&#10;147800908603816735"></textarea><button type="button" class="copy" data-paste>✓ ${H(L('Белгилаш', 'Отметить', 'Mark'))}</button></details>`;
     if (ask) s += `<div class="chkres warn"><b>📦 ${H(L('Бу қути', 'Это короб', 'This is a box'))}: ${H(recTxt({ ...ask.info, ...(ask.old || {}) }, ask.k))}</b><small>${H(L('Бутун қути белгилансинми ёки ундан қадоқлар олинадими?', 'Отметить весь короб или брать из него упаковки?', 'Mark the whole box, or take packs out of it?'))}</small><span class="whask"><button type="button" class="go" data-whole>${MODES[mode][0]} ${H(L('Бутун қути', 'Весь короб', 'Whole box'))}</button><button type="button" class="copy" data-from>▦ ${H(L('Ундан қадоқ оламан', 'Беру из него упаковки', 'Take packs from it'))}</button></span></div>`;
@@ -8691,7 +8711,7 @@ document.addEventListener('click', e => {
     if (t.dataset.gate === 'again') { roleTry = 0; gate('wait'); return checkRole(); }
     if (t.dataset.gate === 'out') return document.getElementById('logout')?.click();
     if (t.dataset.tab) { tab = t.dataset.tab; tabAuto = false; view = null; where = null; med = null; if (tab === 'cert' || tab === 'okk') loadAsl(); if (tab === 'rep') { log = null; draw(); return loadLog(); } if (tab === 'staff') { staff = null; draw(); return loadStaff(); } return draw(); }
-    if (t.dataset.mode) { mode = t.dataset.mode; sessionStorage.setItem('bayan-wh-mode', mode); res = null; ask = null; where = null; if (!['lab', 'brak', 'exp', 'bad', 'ship', 'dest'].includes(mode)) fromBox = null; form = { act: '', why: mode === 'lab' || OUTM(mode) ? WHY[mode][0] : '', note: '' }; draw(); return focusIn(); }
+    if (t.dataset.mode) { mode = t.dataset.mode; noLoc = false; if (needLoc(mode)) { loc = ''; sessionStorage.removeItem('bayan-wh-loc'); } res = null; ask = null; where = null; if (!['lab', 'brak', 'exp', 'bad', 'ship', 'dest'].includes(mode)) fromBox = null; form = { act: '', why: mode === 'lab' || OUTM(mode) ? WHY[mode][0] : '', note: '' }; draw(); return focusIn(); }
     if (t.dataset.v) { view = JSON.parse(t.dataset.v); where = null; return draw(); }
     if (t.matches('[data-back]')) { if (view || where) { view = null; where = null; } else med = null; return draw(); }
     if (t.dataset.med) { const [g, sr] = JSON.parse(t.dataset.med); return openMed(g, sr); }
@@ -8737,7 +8757,7 @@ document.addEventListener('click', e => {
     if (t.dataset.zrm) { try { await zUnpick(t.dataset.zrm); } catch { alert(L('Сақлаб бўлмади.', 'Не удалось сохранить.', 'Could not save.')); } return draw(); }
     if (t.matches('[data-zundo]')) { const u = zUndo[0]; if (u) { try { await zUnpick(u.k); res = R('ok', L('↶ Заявкадан олиб ташланди', '↶ Убрано из заявки', '↶ Taken out of the request'), show(u.k).slice(0, 40)); } catch { res = R('err', L('Сақлаб бўлмади.', 'Не удалось сохранить.', 'Could not save.'), ''); } } draw(); return focusIn(); }
     if (t.dataset.why) { form.why = form.why === t.dataset.why ? '' : t.dataset.why; return draw(); }
-    if (t.matches('[data-noloc]')) { loc = ''; sessionStorage.removeItem('bayan-wh-loc'); return draw(); }
+    if (t.matches('[data-noloc]')) { noLoc = false; loc = ''; sessionStorage.removeItem('bayan-wh-loc'); return draw(); }
     if (t.matches('[data-nocur]')) { cur = null; sessionStorage.removeItem('bayan-wh-cur'); return draw(); }
     if (t.matches('[data-nobox]')) { fromBox = null; return draw(); }
     if (t.matches('[data-whole]') && ask) { const a = ask; ask = null; busy = true; try { if (a.old?.st === stOf(mode)) res = R('warn', `↻ ${MODES[mode][1]}`, recTxt(a.old, a.k)); else await markOne(a.k, a.info, a.old); } catch { res = R('err', L('⚠ Сақлаб бўлмади', '⚠ Не удалось сохранить', '⚠ Could not save'), ''); } busy = false; return draw(); }
@@ -8745,7 +8765,7 @@ document.addEventListener('click', e => {
       if (!a.old) { try { await put(a.k, { ...a.info, st: 'ok', loc: loc || '' }, 'place'); } catch {} }
       fromBox = a.k; res = R('ok', `📦 ${L('Энди шу қутидан олинган қадоқларни ўқитинг', 'Теперь сканируйте упаковки из этого короба', 'Now scan the packs taken from this box')}`, recTxt(recs.get(a.k) || a.info, a.k)); draw(); return focusIn(); }
     if (t.matches('[data-cam]')) return window.openCamTo?.(x => { scan(x).then(() => { const el = document.getElementById('scanlast'); if (el && res) { el.textContent = res.t + (res.s ? ' · ' + res.s : ''); el.style.color = res.c === 'err' ? '#fca5a5' : res.c === 'warn' ? '#fde68a' : '#86efac'; } }); return L('Сақланмоқда…', 'Сохранение…', 'Saving…'); });
-    if (t.matches('[data-paste]')) {
+    if (t.matches('[data-paste]')) { if (!mode || noPlace()) return;
       const ta = box.querySelector('.whpaste textarea'), ks = [...new Set(ta.value.split(/\r?\n/).map(keyOf).filter(Boolean))];
       if (!ks.length) return alert(L('Рўйхатда код топилмади.', 'В списке нет кодов.', 'No codes in the list.'));
       if (!confirm(L(`${ks.length} та код «${MODES[mode][1]}» деб белгилансинми?`, `Отметить ${ks.length} ${ruN(ks.length, 'код', 'кода', 'кодов')} как «${MODES[mode][1]}»?`, `Mark ${ks.length} codes as «${MODES[mode][1]}»?`))) return;
@@ -8782,6 +8802,7 @@ document.addEventListener('click', e => {
   box.addEventListener('toggle', e => { if (e.target.classList?.contains('whpick')) pickOpen = e.target.open;
     if (e.target.classList?.contains('whgz')) { const k = e.target.dataset.gz; e.target.open ? locOpen.add(k) : locOpen.delete(k); sessionStorage.setItem('bayan-wh-lopen', JSON.stringify([...locOpen])); } }, true);
   box.addEventListener('change', e => { if (e.target.matches?.('[data-lsz]')) localStorage.setItem('bayan-wh-lsz', e.target.value);
+    if (e.target.matches?.('[data-locsel]')) { const v = e.target.value; if (v === '-') { noLoc = true; res = R('warn', L('❔ Жойи номаълум', '❔ Место неизвестно', '❔ Place unknown'), L(`3. Энди «${MODES[mode][1]}» учун кодни ўқитинг. Кодлар жойсиз ёзилади.`, `3. Теперь сканируйте код для «${MODES[mode][1]}». Коды пишутся без места.`, `3. Now scan the code for «${MODES[mode][1]}». Codes go without a place.`)); draw(); focusIn(); } else if (v) setLoc(v); return; }
     if (e.target.matches?.('[data-rcpick]')) { const id = locByName(e.target.value); if (id) setLoc(id); else if (e.target.value.trim()) alert(L('Бундай жой топилмади. Рўйхатдан танланг.', 'Такое место не найдено. Выберите из списка.', 'No such place. Pick it from the list.')); return; }
     if (e.target.matches?.('[data-rcmv]')) { const k = e.target.dataset.rcmv, x = recs.get(k), id = locByName(e.target.value);
       if (!x) return; if (!id) return alert(L('Бундай жой топилмади. Рўйхатдан танланг.', 'Такое место не найдено. Выберите из списка.', 'No such place. Pick it from the list.'));
