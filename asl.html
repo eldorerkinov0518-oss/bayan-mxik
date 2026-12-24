@@ -151,6 +151,7 @@ td.wh { width: 44%; max-width: 0; white-space: nowrap; overflow: hidden; text-ov
 .sled { font-size: 13px; } .sled > div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed #e5e7eb; } .sled > div > span:first-child { color: #475569; } .sled > div > span:last-child { font-variant-numeric: tabular-nums; }
 .sled .tot { border-bottom: 0; border-top: 2px solid #334155; margin-top: 2px; font-weight: 800; font-size: 15px; color: #3f3d8f; } .sled .neg { color: #b91c1c; }
 .sft { display: flex; flex-wrap: wrap; gap: 6px; } .sft span { font-size: 12px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 2px 8px; color: #475569; } .sact { display: flex; flex-wrap: wrap; gap: 6px; } .sact .btn { font-size: 12px; padding: 4px 10px; text-decoration: none; }
+@media (min-width: 701px) and (max-width: 1599px) { #dTh th, #dTb td { padding-left: 7px; padding-right: 7px; } #dTb td.wh { min-width: 210px; } #dTb td.ty { min-width: 140px; max-width: 170px; white-space: normal; } #dTb td.ty .tg { white-space: normal; } #dTh th { white-space: normal; } #dTb td.dt small { display: block; } }
 #sTb td.wh { width: 30%; } #sTb td.wh span, #sTb td.wh i { display: none; }
 /* the filter buttons widened every head cell and squeezed the medicine names (Alex, 2026-12-17): heads wrap, the name keeps room */
 /* Alex 18.12: no sideways scroll — the «N months left» tag goes under the date, a long batch text wraps */
@@ -1233,18 +1234,20 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   // Direction of a document in the same received / sent-out terms as the batch and warehouse reports (Alex, 2026-12-17).
   const dDir = d => { const k = dKind(d), s = d.s || {}; if (k === 'u') return 'in'; if (k === 'i') return +s.total < 0 || !ours(s) ? 'in' : 'out'; return ['WITHDRAWAL', 'WRITE_OFF_NOTICE', 'SALES_RECEIPT'].includes(d.type) ? 'out' : ''; };
   const DIR = { in: L('⬇ Кирим', '⬇ Приход', '⬇ In'), out: L('⬆ Чиқим', '⬆ Расход', '⬆ Out'), '': '—' };
-  const DCOLS = [['date', L('Сана', 'Дата', 'Date')], ['dir', L('Йўналиш', 'Движение', 'Direction')], ['type', L('Ҳужжат тури', 'Тип документа', 'Document type')], ['no', L('Рақами', 'Номер', 'Number')], ['what', L('Мазмуни', 'Содержание', 'Contents')],
+  const DCOLS = [['date', L('Сана', 'Дата', 'Date')], ['dir', L('Йўналиш', 'Движение', 'Direction')], ['type', L('Ҳужжат тури', 'Тип документа', 'Document type')], ['no', L('Рақами', 'Номер', 'Number')], ['what', L('Мазмуни', 'Содержание', 'Contents')], ['tin', L('СТИР (ИНН)', 'ИНН', 'TIN')],
     ['n', L('Сони', 'Кол-во', 'Quantity')], ['total', L('Суммаси, сўм', 'Сумма, сум', 'Amount, UZS')], ['status', L('Asl Belgisi текшируви', 'Проверка Asl Belgisi', 'Asl Belgisi check')], ['acc', L('Харидор имзоси', 'Подпись покупателя', 'Buyer signature')]];
-  const dVal = (d, k) => k === 'date' ? String(d.date || '') : k === 'type' ? (DT[d.type] || [d.type])[0] : k === 'what' ? dWhat(d).toLowerCase() : k === 'status' ? d.status || '' : k === 'acc' ? accK(d) : k === 'dir' ? dDir(d) : k === 'no' ? String(d.s?.no || '') : +(d.s?.[k]) || 0;
-  FX.d = { fil: {}, T: { date: 'date', dir: 'set', type: 'set', no: 'set', what: 'set', n: 'num', total: 'num', status: 'set', acc: 'set' },
-    v: (d, k) => k === 'date' ? String(d.date || '').slice(0, 10) : k === 'dir' ? DIR[dDir(d)] : k === 'type' ? (DT[d.type] || [d.type || ''])[0] : k === 'what' ? dParts(d)[0] || '—'
+  // Alex 24.12 «ИНН ҳам қўшиш керак корхоналар учун»: the tax number of the other side of an invoice
+  const dTin = d => dKind(d) === 'i' ? String((ours(d.s) ? d.s?.buyerTin : d.s?.sellerTin) || '') : '';
+  const dVal = (d, k) => k === 'tin' ? dTin(d) : k === 'date' ? String(d.date || '') : k === 'type' ? (DT[d.type] || [d.type])[0] : k === 'what' ? dWhat(d).toLowerCase() : k === 'status' ? d.status || '' : k === 'acc' ? accK(d) : k === 'dir' ? dDir(d) : k === 'no' ? String(d.s?.no || '') : +(d.s?.[k]) || 0;
+  FX.d = { fil: {}, T: { date: 'date', dir: 'set', type: 'set', no: 'set', what: 'set', tin: 'set', n: 'num', total: 'num', status: 'set', acc: 'set' },
+    v: (d, k) => k === 'tin' ? dTin(d) || '—' : k === 'date' ? String(d.date || '').slice(0, 10) : k === 'dir' ? DIR[dDir(d)] : k === 'type' ? (DT[d.type] || [d.type || ''])[0] : k === 'what' ? dParts(d)[0] || '—'
       : k === 'status' ? (DS[d.status] || [d.status || ''])[0] : k === 'acc' ? (AC[accK(d)] || ['—'])[0] : k === 'no' ? String(d.s?.no || '—') : d.s?.[k] == null || d.s[k] === '' ? null : +d.s[k],
     base: k => (docs?.docs || []).filter(d => DF.find(x => x[0] === dFilter)[2](d) && fxOk(FX.d, d, k)), draw: () => dDraw() };
   const dRows = () => { const f = DF.find(x => x[0] === dFilter)[2], q = $('dq').value.trim().toLowerCase();
     // a medicine name finds its documents also through its batches (an invoice line may name it differently)
     const P = q.length > 2 ? new Set((data?.products || []).filter(p => hit(q, [p.ru, p.uz])).map(p => g13(p.gtin))) : new Set();
     const S = P.size ? new Set((ser?.series || []).filter(r => P.has(g13(r.gtin))).map(r => serK(r.series))) : new Set();
-    return (docs?.docs || []).filter(d => f(d) && fxOk(FX.d, d) && (!q || hit(q, [d.s?.no, dWhat(d), d.s?.series, d.s?.buyerTin, (DT[d.type] || [])[0], d.id])
+    return (docs?.docs || []).filter(d => f(d) && fxOk(FX.d, d) && (!q || hit(q, [d.s?.no, dWhat(d), d.s?.series, dTin(d), (DT[d.type] || [])[0], d.id])
         || (d.s?.gtin && P.has(g13(d.s.gtin))) || (S.size && String(d.s?.series || '').split(/,\s*/).some(x => S.has(serK(x))))))
       .sort((a, b) => { const x = dVal(a, dSort[0]), y = dVal(b, dSort[0]); return (x < y ? -1 : x > y ? 1 : 0) * dSort[1]; }); };
   const since = v => v ? dmy(v) : '';
@@ -1263,7 +1266,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     const R = dRows();
     $('dTb').innerHTML = R.slice(0, 1500).map(d => { const st = DS[d.status] || [d.status || '', 'gy'], s = d.s || {};
       const [who, what] = dParts(d), dt = dmyhm(d.date).split(' ');
-      return `<tr data-d="${esc(d.id)}"><td class="dt"><span>${esc(dt[0] || '')}</span> <small>${esc(dt[1] || '')}</small></td><td class="dr"><span class="dir ${dDir(d) || 'no'}">${esc(DIR[dDir(d)])}</span></td><td class="ty"><span class="tg tg-${dKind(d)}">${esc((DT[d.type] || [d.type])[0])}</span>${dKind(d) === 'i' && !ours(s) ? ` <span class="b bl">${L('кирим', 'входящий', 'incoming')}</span>` : ''}${dKind(d) === 'i' && +s.total < 0 ? ` <span class="b or">${L('қайтариш', 'возврат', 'return')}</span>` : ''}</td><td class="nm">${esc(s.no || '')}</td><td class="wh" title="${esc([who, what].filter(Boolean).join(' · '))}"><b>${esc(who)}</b>${who && what ? '<i> · </i>' : ''}<span>${esc(what)}</span>${an2(who)}</td><td class="r">${esc(num(s.n))}</td><td class="r">${esc(num(s.total))}</td><td><span class="b ${st[1]}">${esc(st[0])}</span>${d.warn ? ' ⚠' : ''}${pbB(d)}</td><td class="ac">${accB(d)}</td></tr>`; }).join('')
+      return `<tr data-d="${esc(d.id)}"><td class="dt"><span>${esc(dt[0] || '')}</span> <small>${esc(dt[1] || '')}</small></td><td class="dr"><span class="dir ${dDir(d) || 'no'}">${esc(DIR[dDir(d)])}</span></td><td class="ty"><span class="tg tg-${dKind(d)}">${esc((DT[d.type] || [d.type])[0])}</span>${dKind(d) === 'i' && !ours(s) ? ` <span class="b bl">${L('кирим', 'входящий', 'incoming')}</span>` : ''}${dKind(d) === 'i' && +s.total < 0 ? ` <span class="b or">${L('қайтариш', 'возврат', 'return')}</span>` : ''}</td><td class="nm">${esc(s.no || '')}</td><td class="wh" title="${esc([who, what].filter(Boolean).join(' · '))}"><b>${esc(who)}</b>${who && what ? '<i> · </i>' : ''}<span>${esc(what)}</span>${an2(who)}</td><td class="tin">${dTin(d) ? cpv(dTin(d)) : ''}</td><td class="r">${esc(num(s.n))}</td><td class="r">${esc(num(s.total))}</td><td><span class="b ${st[1]}">${esc(st[0])}</span>${d.warn ? ' ⚠' : ''}${pbB(d)}</td><td class="ac">${accB(d)}</td></tr>`; }).join('')
       || `<tr><td colspan="${DCOLS.length}" class="mut" style="padding:18px">${L('Ҳеч нарса топилмади.', 'Ничего не найдено.', 'Nothing found.')}</td></tr>`;
     $('dFoot').textContent = L(`Кўрсатилди: ${R.length} та${R.length > 1500 ? ' (биринчи 1500 таси)' : ''}. Қаторни боссангиз, ҳужжат мазмуни очилади.`, `Показано: ${R.length}${R.length > 1500 ? ' (первые 1500)' : ''}. Нажмите строку, чтобы открыть документ.`, `Shown: ${R.length}${R.length > 1500 ? ' (the first 1500)' : ''}. Click a row to open the document.`);
   };
@@ -1660,7 +1663,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   $('hS').textContent = L('маълумотлар Asl Belgisi’дан', 'данные из Asl Belgisi', 'data from Asl Belgisi');
   document.title = L('Маҳсулот ҳаракати', 'Движение продукции', 'Product movement') + ' · BAYAN MEDICAL';
   $('dTitle').textContent = L('Ҳужжатлар', 'Документы', 'Documents');
-  $('dq').placeholder = L('🔍 Рақам, харидор, дори ёки серия бўйича излаш', '🔍 Поиск по номеру, покупателю, препарату или серии', '🔍 Search by number, buyer, medicine or batch');
+  $('dq').placeholder = L('🔍 Рақам, харидор, СТИР, дори ёки серия бўйича излаш', '🔍 Поиск по номеру, покупателю, ИНН, препарату или серии', '🔍 Search by number, buyer, TIN, medicine or batch');
   $('dq').addEventListener('input', dDraw);
   const dPick = e => { const b = e.target.closest('[data-f]'); if (b) { dFilter = b.dataset.f; dDraw(); } };
   $('dKp').addEventListener('click', dPick); $('dChips').addEventListener('click', dPick);
