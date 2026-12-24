@@ -2091,7 +2091,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1500</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1530</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -7573,9 +7573,9 @@ document.addEventListener('click', e => {
     const here = old?.loc || (inBox && recs.get(inBox)?.loc) || loc || '', OUT = OUTM(mode);
     // Alex 24.12 «урилган кодни бекор қилиш имкони борми»: every mode keeps its last scans for «↶ Бекор қилиш».
     undo.unshift({ k, old: old ? { ...old } : null, loc: here, bx: bxUndo }); undo.length = Math.min(undo.length, 30);
-    const x = await put(k, { ...(old || {}), ...info, st: stOf(mode), loc: mode === 'lab' ? 'OKK' : OUT ? '' : here, from: mode === 'lab' || OUT ? here : '', r: form.why, a: form.act, no: form.note, in: inBox, ...(OUT ? { ot: mode } : {}) }, mode);
+    const x = await put(k, { ...(old || {}), ...info, st: stOf(mode), loc: mode === 'lab' ? 'OKK' : OUT ? '' : here, from: mode === 'lab' || OUT ? here : '', r: form.why, a: form.act, ...actF(), no: form.note, in: inBox, ...(OUT ? { ot: mode } : {}) }, mode);
     const bx = inBox && recs.get(inBox);
-    res = R(mode === 'lab' ? 'lab' : 'warn', `${MODES[mode][0]} ${MODES[mode][1]}: ${recTxt(x, k)}`, [form.why, form.act && `№ ${form.act}`, bx && `${L('қути', 'короб', 'box')} …${inBox.slice(-6)}: ${bx.q + 1} → ${bx.q}`].filter(Boolean).join(' · '));
+    res = R(mode === 'lab' ? 'lab' : 'warn', `${MODES[mode][0]} ${MODES[mode][1]}: ${recTxt(x, k)}`, [form.why, x.a && `№ ${x.a}`, bx && `${L('қути', 'короб', 'box')} …${inBox.slice(-6)}: ${bx.q + 1} → ${bx.q}`].filter(Boolean).join(' · '));
     beep('ok');
   };
   const showWhere = async k => {
@@ -8133,7 +8133,7 @@ document.addEventListener('click', e => {
     if (mode === 'lab') s += okkBar();
     if (mode !== 'where') s += `<details class="whcur"${cur ? '' : ''}><summary>💊 ${cur ? `<b>${H(cur.n)}</b> · ${H(cur.s || '—')}${cur.q ? ` · 📦 ${cur.q}` : ''}` : H(L('Дори ва серия (код ўзи айтмаса)', 'Препарат и серия (если код не скажет сам)', 'Medicine and series (if the code does not tell)'))}</summary><form class="whcf"><input name="prod" list="ibprods" autocomplete="off" placeholder="${H(L('Дори номи', 'Название препарата', 'Medicine name'))}" value="${H(cur ? prodLbl(ownOf(cur.g)) : '')}"><select name="ser">${serSel(cur?.g, cur?.s)}</select><input name="qty" type="number" min="1" max="10000" placeholder="${H(L('Битта қутида', 'В коробе', 'Per box'))}" value="${H(cur?.q || '')}"><button type="submit" class="copy">✓</button>${cur ? `<button type="button" class="copy" data-nocur>✕</button>` : ''}</form></details>`;
     if (['lab', 'brak', 'exp', 'bad', 'ship', 'dest'].includes(mode)) {
-      s += `<div class="whform">${mode === 'lab' || mode === 'brak' || OUTM(mode) ? `<label><span>${H(mode === 'ship' ? L('Фактура рақами', 'Номер счёт-фактуры', 'Invoice number') : L('Акт рақами', 'Номер акта', 'Act number'))}</span><input name="act" maxlength="60" value="${H(form.act)}"></label>` : ''}<div class="whchips">${WHY[mode].map(w => `<button type="button" data-why="${H(w)}" class="${form.why === w ? 'on' : ''}">${H(w)}</button>`).join('')}</div><label><span>${H(L('Сабаби ёки изоҳ', 'Причина или примечание', 'Reason or note'))}</span><input name="note" maxlength="200" value="${H(form.note)}"></label>`
+      s += `<div class="whform">${mode === 'lab' || mode === 'brak' || OUTM(mode) ? `<label><span>${H(mode === 'ship' ? L('Фактура рақами', 'Номер счёт-фактуры', 'Invoice number') : L('Акт рақами', 'Номер акта', 'Act number'))}</span><input name="act" maxlength="60" value="${H(form.act)}"${mode === 'lab' ? ` placeholder="${H(L('масалан: 445/1 ёки №445/1 от 16.12.2026', 'например: 445/1 или №445/1 от 16.12.2026', 'e.g. 445/1 or №445/1 от 16.12.2026'))}"` : ''}></label>${mode === 'lab' ? `<label><span>${H(L('Акт санаси', 'Дата акта', 'Act date'))}</span><input name="ad" type="date" value="${H(form.ad || '')}"></label><label><span>${H(L('Актдаги сони (шу дори ва серия)', 'Кол-во в акте (этот препарат и серия)', 'Count in the act (this medicine and series)'))}</span><input name="an" type="number" min="0" max="100000" value="${H(form.an || '')}"></label>` : ''}` : ''}<div class="whchips">${WHY[mode].map(w => `<button type="button" data-why="${H(w)}" class="${form.why === w ? 'on' : ''}">${H(w)}</button>`).join('')}</div><label><span>${H(L('Сабаби ёки изоҳ', 'Причина или примечание', 'Reason or note'))}</span><input name="note" maxlength="200" value="${H(form.note)}"></label>`
         + (fromBox ? `<div class="whfrom">📦 ${H(L('Шу қутидан олинмоқда', 'Берём из короба', 'Taking from box'))} …${H(fromBox.slice(-8))} · ${recs.get(fromBox)?.q ?? '?'} ${H(L('та қолди', 'осталось', 'left'))} <button type="button" class="copy" data-nobox>✕</button></div>` : '') + `</div>`;
     }
     s += `<form class="chkin whin"><input name="c" autocomplete="off" spellcheck="false" placeholder="${H(needLoc(mode) ? L(`3. «${MODES[mode][1]}» учун кодни ўқитинг`, `3. Сканируйте код для «${MODES[mode][1]}»`, `3. Scan the code for «${MODES[mode][1]}»`) : L('Кодни ёки жой QR’ини ўқитинг', 'Сканируйте код или QR места', 'Scan a code or a place QR'))}"><button type="button" class="go" data-cam>📷</button><button type="submit" class="copy">${H(L('Қўшиш', 'Добавить', 'Add'))}</button></form>`;
@@ -8255,7 +8255,7 @@ document.addEventListener('click', e => {
         } catch { noKids++; } }
       list = nl; }
     for (const e of list) { const { k, i, old } = e;
-      try { await put(k, { ...(old || {}), ...i, st: stOf(mode), loc: mode === 'lab' ? 'OKK' : OUTM(mode) ? '' : old?.loc || loc || '', from: mode === 'lab' || OUTM(mode) ? old?.loc || loc || '' : '', r: form.why, a: form.act, no: form.note, ...(e.inBox ? { in: e.inBox } : {}), ...(OUTM(mode) ? { ot: mode } : {}) }, mode); ok++; } catch { fail++; } }
+      try { await put(k, { ...(old || {}), ...i, st: stOf(mode), loc: mode === 'lab' ? 'OKK' : OUTM(mode) ? '' : old?.loc || loc || '', from: mode === 'lab' || OUTM(mode) ? old?.loc || loc || '' : '', r: form.why, a: form.act, ...actF(), no: form.note, ...(e.inBox ? { in: e.inBox } : {}), ...(OUTM(mode) ? { ot: mode } : {}) }, mode); ok++; } catch { fail++; } }
     imp = null; impMsg = ''; const ta = box.querySelector('.whpaste textarea'); if (ta) ta.value = '';
     res = R(ok ? 'ok' : 'err', `${MODES[mode][0]} ${MODES[mode][1]}: ${ok} ${L('та ёзилди', 'записано', 'written')}`, [fail && L(`${fail} та ёзилмади`, `${fail} не записано`, `${fail} failed`), noKids && L(`${noKids} та қутининг ичидагиси Asl Belgisi’дан олинмади`, `по ${noKids} коробам не получен состав из Asl Belgisi`, `${noKids} boxes: contents not received`)].filter(Boolean).join(' · '));
     draw(); };
@@ -8265,6 +8265,13 @@ document.addEventListener('click', e => {
   // site only splits the count (earliest scans first), it cannot tell which pack belongs to which act. A code can be taken out
   // of an act (it becomes «актсиз» again, history keeps every step); the act number or date can be corrected for all its codes.
   let actForm = null, actBusy = '';
+  // Alex 24.12 «сонини қаерга ёзаман»: «№445/1 от 16.12.2026» typed in the act field is split into the number and the date;
+  // the «Отбор ОКК» form has the act date and the act's count for this medicine and series next to the number.
+  const actSplit = t => { const v = String(t || '').trim(), m = v.match(/^№?\s*(.+?)\s+(?:от|дан|dan|from|сана)\s+(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2}|\d{4})\s*(?:г\.?|йил)?$/i);
+    if (!m) return { no: v.replace(/^№\s*/, ''), d: '' };
+    return { no: m[1].replace(/^№\s*/, '').trim(), d: `${m[4].length === 2 ? '20' + m[4] : m[4]}-${m[3].padStart(2, '0')}-${m[2].padStart(2, '0')}` }; };
+  const aKey = a => actSplit(a).no;
+  const actF = () => { if (mode !== 'lab' || !String(form.act || '').trim()) return {}; const p = actSplit(form.act); return { a: p.no, ad: form.ad || p.d, an: Math.max(0, Math.round(+form.an) || 0) }; };
   const okkRecs = () => [...recs.values()].filter(x => x.st === 'lab' || x.st === 'used');
   const tOf = x => +x.ts || +x.t || 0;
   const actsHtml = () => {
@@ -8272,8 +8279,8 @@ document.addEventListener('click', e => {
     const ed = can('lab'), free = new Map(), acts = new Map();
     for (const x of all) { const id = sid(x.g, x.s);
       if (!x.a) { let g = free.get(id); if (!g) free.set(id, g = { id, g: x.g, s: x.s, n: x.n, q: 0, l: [] }); g.q += recQ(x); g.l.push(x); continue; }
-      let a = acts.get(x.a); if (!a) acts.set(x.a, a = { no: x.a, d: '', t: 0, q: 0, m: new Map() });
-      a.d ||= x.ad || ''; a.t = Math.max(a.t, tOf(x)); a.q += recQ(x);
+      const ak = aKey(x.a); let a = acts.get(ak); if (!a) acts.set(ak, a = { no: ak, d: '', t: 0, q: 0, m: new Map() });
+      a.d ||= x.ad || actSplit(x.a).d; a.t = Math.max(a.t, tOf(x)); a.q += recQ(x);
       let g = a.m.get(id); if (!g) a.m.set(id, g = { id, g: x.g, s: x.s, n: x.n, q: 0, plan: 0, l: [] }); g.q += recQ(x); g.plan = Math.max(g.plan, +x.an || 0); g.l.push(x); }
     const fq = [...free.values()].reduce((t, g) => t + g.q, 0);
     const dl = `<datalist id="whactdl">${[...acts.keys()].map(n => `<option value="${H(n)}">`).join('')}</datalist>`;
@@ -8292,6 +8299,7 @@ document.addEventListener('click', e => {
       return `<details class="whak"><summary><b>${H(L('Акт', 'Акт', 'Act'))} № ${H(a.no)}</b> <small>${H(a.d || '—')} · ${a.q} ${H(L('та', 'шт', 'pcs'))}</small>${miss ? ` <span class="whtag wr">${H(L(`${miss} та етишмайди`, `не хватает ${miss}`, `${miss} missing`))}</span>` : ''}${over ? ` <span class="whtag wr">${H(L(`${over} та ортиқча`, `лишних ${over}`, `${over} extra`))}</span>` : ''}${!miss && !over && rows.some(g => g.plan) ? ` <span class="whtag okq">✓</span>` : ''}</summary>`
         + (ed ? `<div class="bt"><button type="button" class="copy" data-actren="${H(a.no)}">✏ ${H(L('Рақам ёки санани тузатиш', 'Исправить номер или дату', 'Correct number or date'))}</button></div>` : '')
         + rows.map(g => `<div class="whactm"><b>${H(g.n || g.g)}</b> <small>· ${H(L('серия', 'серия', 'series'))} ${H(g.s || '—')}</small> · ${g.plan ? `<b class="${g.q === g.plan ? 'ok' : 'wr'}">${g.q} / ${g.plan}</b>` : `<b>${g.q}</b>`}`
+          + (ed ? ` <button type="button" class="copy" data-actplan='${H(JSON.stringify([a.no, g.id, g.plan || g.q]))}'>✏ ${H(L('сонини ёзиш', 'указать кол-во', 'set the count'))}</button>` : '')
           + `<details><summary>${H(L('Кодлар', 'Коды', 'Codes'))} (${g.l.length})</summary><div class="whactc">${g.l.sort((x, y) => tOf(x) - tOf(y)).map(x => `<div><code>${H(show(x.k).slice(0, 40))}</code><small>${H(fmt(tOf(x)))} · ${H(x.sb || x.by || '')}${x.k[0] === 'S' ? ` · 📦 ${x.q}` : ''}</small>${ed ? `<button type="button" class="copy" data-actrm="${H(x.k)}" title="${H(L('Актдан олиб ташлаш (актсиз бўлади)', 'Убрать из акта (станет без акта)', 'Take out of the act'))}">✕</button>` : ''}</div>`).join('')}</div></details></div>`).join('')
         + `</details>`;
     }).join('');
@@ -8300,7 +8308,7 @@ document.addEventListener('click', e => {
   // rewrite one code's act fields; the first scan time and scanner stay (put() stamps the time of this change)
   const actPut = (x, a, ad, an) => put(x.k, { ...x, a, ad, an, ts: tOf(x), sb: x.sb || x.by }, a ? 'act' : 'unact');
   const actGive = async (id, no, d, n) => {
-    const inAct = okkRecs().filter(x => x.a === no && sid(x.g, x.s) === id), have = inAct.reduce((t, x) => t + recQ(x), 0);
+    const inAct = okkRecs().filter(x => x.a && aKey(x.a) === aKey(no) && sid(x.g, x.s) === id), have = inAct.reduce((t, x) => t + recQ(x), 0);
     const fr = okkRecs().filter(x => !x.a && sid(x.g, x.s) === id).sort((a, b) => tOf(a) - tOf(b));
     let need = n - have, take = [];
     for (const x of fr) { const q = recQ(x); if (need <= 0) break; if (q <= need) { take.push(x); need -= q; } }
@@ -9037,9 +9045,14 @@ document.addEventListener('click', e => {
     if (t.dataset.actrm) { const x = recs.get(t.dataset.actrm); if (!x || actBusy) return;
       try { await actPut(x, '', '', 0); res = R('warn', `✕ ${L('Актдан олинди, актсиз бўлди', 'Убран из акта, теперь без акта', 'Taken out of the act')}`, recTxt(x, x.k)); } catch { alert(L('Сақлаб бўлмади.', 'Не удалось сохранить.', 'Could not save.')); }
       return draw(); }
-    if (t.dataset.actren) { const old = t.dataset.actren, l = okkRecs().filter(x => x.a === old); if (!l.length || actBusy) return;
-      const no = prompt(L('Янги акт рақами:', 'Новый номер акта:', 'New act number:'), old); if (no === null) return;
-      const d = prompt(L('Акт санаси (ЙЙЙЙ-ОО-КК):', 'Дата акта (ГГГГ-ММ-ДД):', 'Act date (YYYY-MM-DD):'), l[0].ad || ''); if (d === null) return;
+    if (t.dataset.actplan) { const [no, id, n0] = JSON.parse(t.dataset.actplan), l = okkRecs().filter(x => x.a && aKey(x.a) === no && sid(x.g, x.s) === id); if (!l.length || actBusy) return;
+      const v = prompt(L('Актда шу дори ва сериядан нечта (қадоқ)?', 'Сколько этого препарата и серии в акте (упаковок)?', 'How many of this medicine and series in the act (packs)?'), n0); if (v === null || !String(v).trim()) return;
+      const n = Math.max(0, Math.round(+v) || 0); actBusy = L('Сақланмоқда…', 'Сохранение…', 'Saving…'); draw();
+      try { for (const x of l) await actPut(x, no, x.ad || actSplit(no).d, n); } catch { alert(L('Сақлаб бўлмади.', 'Не удалось сохранить.', 'Could not save.')); }
+      const q = l.reduce((t, x) => t + recQ(x), 0); actBusy = ''; res = R(q === n ? 'ok' : 'warn', `📝 ${L('Акт', 'Акт', 'Act')} № ${no}: ${q} / ${n}`, q < n ? L(`${n - q} та етишмайди`, `не хватает ${n - q}`, `${n - q} missing`) : q > n ? L(`${q - n} та ортиқча`, `лишних ${q - n}`, `${q - n} extra`) : ''); return draw(); }
+    if (t.dataset.actren) { const old = t.dataset.actren, l = okkRecs().filter(x => x.a && aKey(x.a) === old); if (!l.length || actBusy) return;
+      const sp = actSplit(old), no = prompt(L('Янги акт рақами:', 'Новый номер акта:', 'New act number:'), sp.no); if (no === null) return;
+      const d = prompt(L('Акт санаси (ЙЙЙЙ-ОО-КК):', 'Дата акта (ГГГГ-ММ-ДД):', 'Act date (YYYY-MM-DD):'), l[0].ad || sp.d); if (d === null) return;
       const nn = no.replace(/\s+/g, ' ').trim(); if (!nn) return;
       actBusy = L('Сақланмоқда…', 'Сохранение…', 'Saving…'); draw();
       try { for (const x of l) await actPut(x, nn, d.trim().slice(0, 10), +x.an || 0); } catch { alert(L('Сақлаб бўлмади.', 'Не удалось сохранить.', 'Could not save.')); }
@@ -9105,6 +9118,8 @@ document.addEventListener('click', e => {
     const el = e.target;
     if (el.name === 'q') { q = el.value; return draw(); }
     if (el.name === 'act') form.act = el.value;
+    if (el.name === 'ad') form.ad = el.value;
+    if (el.name === 'an') form.an = el.value;
     if (el.name === 'note') form.note = el.value;
     if (el.name === 'zno' || el.name === 'zbuy') { zay[el.name === 'zno' ? 'no' : 'buy'] = el.value; zSave();
       // the request number shows its card and the scan hint at once, without Enter (Alex 21.12 «нега тушунарсиз»)
