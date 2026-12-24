@@ -1151,9 +1151,27 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const AC = { yes: [L('✔ Имзоланган', '✔ Подписан', '✔ Signed'), 'gr'], no: [L('⏳ Имзоланмаган', '⏳ Не подписан', '⏳ Not signed'), 'or'],
     back: [L('↩ Қайтарилган', '↩ Возвращён', '↩ Returned'), 'gy'], nocode: [L('кодсиз', 'без кодов', 'no codes'), 'gy'], unknown: [L('аниқланмади', 'не определено', 'unknown'), 'gy'],
     wait: [L('текширилмоқда…', 'проверяется…', 'checking…'), 'gy'] };
+  // Invoices read from Didox itself, minutes after they are sent (Alex 24.12: «нега янги юборилган фактураларни куролмаяпман»): Asl
+  // Belgisi gets an invoice only when the buyer signs it, or by itself 1–2 nights later. The server keeps the last 60 days
+  // (didox.json, didoxdoc/<id>.json); here only those Asl Belgisi does not have yet are added, to this list alone: no sum counts them.
+  let DX = null, DXA = null;
+  const DXS = { 1: 'dxw', 2: 'dxo', 3: 'dxs', 4: 'dxr', 60: 'dxa' };
+  const dxT = t => [4, 5, 8].includes(+t) ? 'CORRECTED_INVOICE' : [1, 6, 9].includes(+t) ? 'ADDITIONAL_INVOICE' : 'ORIGINAL_INVOICE';
+  const dAll = () => { const A = docs?.docs || []; if (!DX?.docs?.length) return A;
+    if (DXA?.a !== A || DXA.x !== DX) { const have = new Set(A.map(d => d.s?.fid).filter(Boolean));
+      DXA = { a: A, x: DX, l: [...DX.docs.filter(x => DXS[x.st] && !(x.fid && have.has(x.fid))).map(x => ({ id: 'dx-' + x.id, dx: x, type: dxT(x.s?.ftype), status: 'DIDOX', date: x.sent,
+        acc: { st: DXS[x.st] }, s: { sellerTin: '307813984', buyerTin: x.tin, buyer: x.buyer, fid: x.fid, total: x.sum ?? undefined, ...(x.s || {}), no: x.no || x.s?.no, fdate: x.date } })), ...A] }; }
+    return DXA.l; };
+  AC.dxw = [L('⏳ Имзо кутяпти', '⏳ Ждёт подписи', '⏳ Waiting to be signed'), 'or']; AC.dxo = [L('✍ Бизнинг имзо кутяпти', '✍ Ждёт нашей подписи', '✍ Waiting for our signature'), 'or'];
+  AC.dxs = [L('✔ Имзоланган', '✔ Подписан', '✔ Signed'), 'gr']; AC.dxr = [L('✖ Рад этилган', '✖ Отклонён', '✖ Refused'), 'rd']; AC.dxa = [L('⏳ Вакил имзосини кутяпти', '⏳ Ждёт подписи доверенного лица', '⏳ Waiting for the agent'), 'or'];
+  DS.DIDOX = [L('ҳали Asl’га бормаган', 'ещё не в Asl', 'not in Asl yet'), 'bl'];
   const accK = d => d.acc?.st || (dKind(d) === 'i' && d.s && ours(d.s) && +d.s.total >= 0 && d.type !== 'CANCELLED_INVOICE' && ['SUCCESS', 'PARTIALLY_PROCESSED'].includes(d.status) ? 'wait' : '');
   const accT = d => { const a = { ...(d.acc || {}) }, k = accK(d); a.who = pickL(a.who);
     if (k === 'yes' && d.status === 'ERROR') return L('Харидор Didox’да имзолаган, лекин Asl Belgisi бу ҳужжатни қабул қилмаган: у бўйича кодлар ҳеч кимга ўтмаган', 'Покупатель подписал в Didox, но Asl Belgisi этот документ не принял: по нему коды никуда не перешли', 'The buyer signed it in Didox, but Asl Belgisi refused it: no codes moved by it');
+    if (d.dx) return k === 'dxr' ? L(`Харидор Didox’да рад этган${d.dx.why ? ': «' + d.dx.why + '»' : ''}. Кодлар ўтмайди.`, `Покупатель отклонил в Didox${d.dx.why ? ': «' + d.dx.why + '»' : ''}. Коды не перейдут.`, `Refused by the buyer in Didox${d.dx.why ? ': «' + d.dx.why + '»' : ''}. The codes will not move.`)
+      : k === 'dxs' ? L('Харидор Didox’да имзолаган, Asl Belgisi’га ҳали етиб бормаган', 'Покупатель подписал в Didox, в Asl Belgisi документ ещё не поступил', 'Signed in Didox, not in Asl Belgisi yet')
+      : k === 'dxo' ? L('Didox’да ҳали бизнинг имзоимиз йўқ', 'В Didox ещё нет нашей подписи', 'Our own signature is still missing in Didox')
+      : L('Didox’да юборилган, имзо кутяпти. Кодлар ҳали Bayan’да.', 'Отправлен в Didox, ждёт подписи. Коды ещё у Bayan.', 'Sent in Didox, waiting to be signed. The codes are still Bayan’s.');
     return k === 'yes' ? L(`Харидор Didox’да имзолаган: кодлар ${a.who || a.whoTin || 'харидор'}га ўтган`, `Покупатель подписал в Didox: коды перешли к ${a.who || a.whoTin || 'покупателю'}`, `Signed by the buyer in Didox: the codes went to ${a.who || a.whoTin || 'the buyer'}`)
       : k === 'no' ? L(`Кодлар ҳали Bayan’да: харидор Didox’да имзоламаган ёки рад этган${a.since ? ' (' + dmyhm(a.since) + ' дан бери)' : ''}`, `Коды ещё у Bayan: покупатель не подписал в Didox или отказал${a.since ? ' (с ' + dmyhm(a.since) + ')' : ''}`, `The codes are still Bayan’s: the buyer has not signed in Didox or refused${a.since ? ' (since ' + dmyhm(a.since) + ')' : ''}`)
       : k === 'back' ? L('Кодлар Bayan’га қайтган: бу фактура бўйича қайтариш бор', 'Коды вернулись к Bayan: по этому счёту-фактуре есть возврат', 'The codes came back to Bayan: this invoice has a return')
@@ -1229,7 +1247,8 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const DF = [['all', L('Ҳаммаси', 'Все', 'All'), () => true], ['i', L('Ҳисоб-фактуралар', 'Счета-фактуры', 'Invoices'), d => dKind(d) === 'i'],
     ['u', L('Қўллаш ҳисоботлари', 'Отчёты о нанесении', 'Utilisation reports'), d => dKind(d) === 'u'], ['a', L('Агрегация', 'Агрегация', 'Aggregation'), d => dKind(d) === 'a'],
     ['o', L('Кодлар буюртмаси', 'Заказы кодов', 'Code orders'), d => dKind(d) === 'o'], ['x', L('Бошқа', 'Прочие', 'Other'), d => dKind(d) === 'x'],
-    ['sig', L('✔ Имзоланган', '✔ Подписанные', '✔ Signed'), d => accK(d) === 'yes'], ['uns', L('⏳ Имзоланмаган', '⏳ Не подписанные', '⏳ Not signed'), d => accK(d) === 'no'],
+    ['sig', L('✔ Имзоланган', '✔ Подписанные', '✔ Signed'), d => ['yes', 'dxs'].includes(accK(d))], ['uns', L('⏳ Имзоланмаган', '⏳ Не подписанные', '⏳ Not signed'), d => ['no', 'dxw', 'dxa'].includes(accK(d))],
+    ['dx', L('📨 Didox’дан: ҳали Asl’га бормаган', '📨 Из Didox: ещё не в Asl', '📨 From Didox: not in Asl yet'), d => !!d.dx && d.dx.st !== 4], ['dxr', L('✖ Рад этилган', '✖ Отклонённые', '✖ Refused'), d => d.dx?.st === 4],
     ['err', L('⚠ Хатолик билан', '⚠ С ошибкой', '⚠ With an error'), isBad], ['erro', L('⛔ Ҳал қилинмаган хатолар', '⛔ Неисправленные ошибки', '⛔ Errors not fixed'), pbOpen], ['cyr', L('⌨ Нотўғри ҳарфли кодлар', '⌨ Коды с неверными буквами', '⌨ Codes with wrong letters'), isCyr]];
   // Direction of a document in the same received / sent-out terms as the batch and warehouse reports (Alex, 2026-12-17).
   const dDir = d => { const k = dKind(d), s = d.s || {}; if (k === 'u') return 'in'; if (k === 'i') return +s.total < 0 || !ours(s) ? 'in' : 'out'; return ['WITHDRAWAL', 'WRITE_OFF_NOTICE', 'SALES_RECEIPT'].includes(d.type) ? 'out' : ''; };
@@ -1242,24 +1261,25 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   FX.d = { fil: {}, T: { date: 'date', dir: 'set', type: 'set', no: 'set', what: 'set', tin: 'set', n: 'num', total: 'num', status: 'set', acc: 'set' },
     v: (d, k) => k === 'tin' ? dTin(d) || '—' : k === 'date' ? String(d.date || '').slice(0, 10) : k === 'dir' ? DIR[dDir(d)] : k === 'type' ? (DT[d.type] || [d.type || ''])[0] : k === 'what' ? dParts(d)[0] || '—'
       : k === 'status' ? (DS[d.status] || [d.status || ''])[0] : k === 'acc' ? (AC[accK(d)] || ['—'])[0] : k === 'no' ? String(d.s?.no || '—') : d.s?.[k] == null || d.s[k] === '' ? null : +d.s[k],
-    base: k => (docs?.docs || []).filter(d => DF.find(x => x[0] === dFilter)[2](d) && fxOk(FX.d, d, k)), draw: () => dDraw() };
+    base: k => dAll().filter(d => DF.find(x => x[0] === dFilter)[2](d) && fxOk(FX.d, d, k)), draw: () => dDraw() };
   const dRows = () => { const f = DF.find(x => x[0] === dFilter)[2], q = $('dq').value.trim().toLowerCase();
     // a medicine name finds its documents also through its batches (an invoice line may name it differently)
     const P = q.length > 2 ? new Set((data?.products || []).filter(p => hit(q, [p.ru, p.uz])).map(p => g13(p.gtin))) : new Set();
     const S = P.size ? new Set((ser?.series || []).filter(r => P.has(g13(r.gtin))).map(r => serK(r.series))) : new Set();
-    return (docs?.docs || []).filter(d => f(d) && fxOk(FX.d, d) && (!q || hit(q, [d.s?.no, dWhat(d), d.s?.series, dTin(d), (DT[d.type] || [])[0], d.id])
+    return dAll().filter(d => f(d) && fxOk(FX.d, d) && (!q || hit(q, [d.s?.no, dWhat(d), d.s?.series, dTin(d), (DT[d.type] || [])[0], d.id])
         || (d.s?.gtin && P.has(g13(d.s.gtin))) || (S.size && String(d.s?.series || '').split(/,\s*/).some(x => S.has(serK(x))))))
       .sort((a, b) => { const x = dVal(a, dSort[0]), y = dVal(b, dSort[0]); return (x < y ? -1 : x > y ? 1 : 0) * dSort[1]; }); };
   const since = v => v ? dmy(v) : '';
   const dDraw = () => {
-    const D = docs?.docs || [], n = k => D.filter(DF.find(x => x[0] === k)[2]).length;
+    const D = dAll(), n = k => D.filter(DF.find(x => x[0] === k)[2]).length;
     $('dInfo').textContent = [L(`${since(docs?.from)} дан бери рўйхатга олинган ҳужжатлар`, `Документы, зарегистрированные с ${since(docs?.from)}`, `Documents registered since ${since(docs?.from)}`),
       docs?.synced ? L(`охирги янгиланиш: ${dmyhm(docs.synced)}`, `последнее обновление: ${dmyhm(docs.synced)}`, `last update: ${dmyhm(docs.synced)}`) : '',
+      DX?.on && DX.state === 'login' ? '⚠ ' + L('Didox’га кириб бўлмади: токен ёки паролни текширинг', 'Не удалось войти в Didox: проверьте токен или пароль', 'Could not sign in to Didox: check the token or password') : DX?.on && DX.synced ? L(`Didox: ${dmyhm(DX.synced)}${DX.test ? ' (синов манзили)' : ''}`, `Didox: ${dmyhm(DX.synced)}${DX.test ? ' (тестовый адрес)' : ''}`, `Didox: ${dmyhm(DX.synced)}${DX.test ? ' (test address)' : ''}`) : '',
       D.some(d => !d.s && ['SUCCESS', 'ERROR', 'PARTIALLY_PROCESSED'].includes(d.status)) ? '⏳ ' + L('мазмуни ҳали ўқилмоқда, бироздан кейин саҳифани янгиланг', 'содержание ещё читается, обновите страницу чуть позже', 'the contents are still being read, reload the page a little later') : ''].filter(Boolean).join(' · ');
     $('dKp').innerHTML = [['i', '', L('Ҳисоб-фактуралар', 'Счета-фактуры', 'Invoices')], ['u', '', L('Қўллаш ҳисоботлари', 'Отчёты о нанесении', 'Utilisation reports')], ['a', '', L('Агрегация ҳужжатлари', 'Документы агрегации', 'Aggregation documents')],
       ['o', '', L('Кодлар буюртмалари', 'Заказы кодов', 'Code orders')], ['uns', n('uns') ? 'warn' : '', L('Харидор имзоламаган фактуралар', 'Счета-фактуры без подписи покупателя', 'Invoices the buyer has not signed')], ['erro', n('erro') ? 'bad' : '', L(`Ҳал қилинмаган хатолар (жами хатолик билан: ${n('err')})`, `Неисправленные ошибки (всего с ошибкой: ${n('err')})`, `Errors not fixed (with an error in all: ${n('err')})`)]]
       .map(([k, c, t]) => `<button type="button" class="k ${c}${k === dFilter ? ' on' : ''}" data-f="${k}" aria-pressed="${k === dFilter}"><b>${n(k)}</b><span>${t}</span></button>`).join('');
-    $('dChips').innerHTML = DF.filter(([k]) => k !== 'cyr' || n('cyr')).map(([k, t]) => `<button type="button" class="chip${k === dFilter ? ' on' : ''}${k === 'cyr' ? ' cyr' : ''}" data-f="${k}">${t}${k === 'cyr' ? ` <b>${n('cyr')}</b>` : ''}</button>`).join('')
+    $('dChips').innerHTML = DF.filter(([k]) => !['cyr', 'dx', 'dxr'].includes(k) || n(k)).map(([k, t]) => `<button type="button" class="chip${k === dFilter ? ' on' : ''}${k === 'cyr' ? ' cyr' : ''}" data-f="${k}">${t}${['cyr', 'dx', 'dxr'].includes(k) ? ` <b>${n(k)}</b>` : ''}</button>`).join('')
       + (dFilter === 'cyr' ? `<button type="button" class="chip on" data-cyrx>⬇ ${esc(L('Тузатиш учун Excel (хато ва тўғри код)', 'Excel для исправления (код с ошибкой и верный)', 'Excel for the fix (wrong and right code)'))}</button>` : '');
     $('dTh').innerHTML = '<tr>' + DCOLS.map(([k, t]) => `<th data-k="${k}"${k === 'n' || k === 'total' ? ' class="r"' : ''}>${esc(t)}${dSort[0] === k ? (dSort[1] > 0 ? ' ▲' : ' ▼') : ''}${fxTh('d', k)}</th>`).join('') + '</tr>';
     fxClr('d', $('dChips'));
@@ -1274,14 +1294,18 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const codeLink = c => c ? `${cpv(c)} <a href="#c" data-c="${esc(c)}" class="cgo" title="${esc(L('Кодни текшириш', 'Проверить код', 'Look the code up'))}">🔎</a>` : '';
   const gAlt = (g, alt) => { const q = g && pOf(g), o = q || (alt && typeof alt === 'object' ? alt : {}); return other(gName(g, alt), UI === 'uz' ? o.ru : o.uz); };
   const prodLink = (g, alt) => (g && pOf(g) ? `<a href="#" data-g="${esc(pOf(g).gtin)}">${esc(gName(g, alt))}</a>` : esc(gName(g, alt))) + an(gAlt(g, alt));
+  // an invoice from Didox in the shape of Asl Belgisi's own answers
+  const dxDoc = id => api(`didoxdoc/${id.slice(3)}.json`);
+  const docGroups = async id => { if (!String(id).startsWith('dx-')) return api(`doccodes/${encodeURIComponent(id)}.json`);
+    const g = (await dxDoc(id)).groups || [], sum = k => g.reduce((a, x) => a + (x[k]?.length || 0), 0); return { id, type: 'ORIGINAL_INVOICE', packs: sum('packs'), boxes: sum('boxes'), capped: false, groups: g }; };
   const openDoc = async id => {
     if (String(id).startsWith('didox-')) return;   // an invoice Asl Belgisi never received: there is no document to open
     if (!docs) await dsLoad().catch(() => {});   // opened from a product card before the documents tab was ever shown
-    const d = (docs?.docs || []).find(x => x.id === id) || { id }, st = DS[d.status] || [d.status || '', 'gy'];
+    const d = dAll().find(x => x.id === id) || { id }, st = DS[d.status] || [d.status || '', 'gy'];
     $('dHead').innerHTML = `<b style="font-size:15px">${esc((DT[d.type] || [d.type || ''])[0])}${d.s?.no ? ' № ' + esc(d.s.no) : ''}</b><div class="mut">${esc(dmyhm(d.date))} <span class="b ${st[1]}">${esc(st[0])}</span>${d.warn ? ' ⚠ ' + L('огоҳлантириш билан', 'с предупреждением', 'with a warning') : ''}${accK(d) ? ' ' + accB(d) + ` <small>${esc(accT(d))}</small>` : ''}</div>`;
     $('dBody').innerHTML = `<p class="mut">${L('Юкланмоқда…', 'Загрузка…', 'Loading…')}</p>`; if (!dlg.open) dlg.showModal();
     let s;
-    try { s = await api(`docsum/${encodeURIComponent(id)}.json`); }
+    try { s = d.dx ? { seller: 'BAYAN MEDICAL', ...(await dxDoc(id)).s } : await api(`docsum/${encodeURIComponent(id)}.json`); }
     catch (e) { $('dBody').innerHTML = `<p>${e.status === 404 ? L('Бу ҳужжат мазмуни ҳали ўқилмаган (ҳужжат ишланиб бўлгач ўқилади).', 'Содержание этого документа ещё не прочитано (читается после обработки документа).', 'This document has not been read yet (it is read once it is processed).') : L('Ҳужжатни ўқиб бўлмади. Қайта уриниб кўринг.', 'Не удалось прочитать документ. Повторите попытку.', 'The document could not be read. Try again.')}</p>`; return; }
     let h = '<div class="grid">';
     if (dKind(d) === 'i') {
@@ -1303,7 +1327,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     }
     if (isBad(d)) h += '<div id="pbBox"></div>';
     if (dKind(d) !== 'o') h += '<div id="dcBox"></div>';
-    h += `<p class="mut" style="margin-top:12px">${L('Asl Belgisi’даги ҳужжат идентификатори', 'Идентификатор документа в Asl Belgisi', 'Document id in Asl Belgisi')}: <span class="mono">${esc(id)}</span></p>`;
+    h += `<p class="mut" style="margin-top:12px">${d.dx ? L('Didox’даги ҳужжат идентификатори', 'Идентификатор документа в Didox', 'Document id in Didox') : L('Asl Belgisi’даги ҳужжат идентификатори', 'Идентификатор документа в Asl Belgisi', 'Document id in Asl Belgisi')}: <span class="mono">${esc(d.dx ? d.dx.id : id)}</span></p>`;
     $('dBody').innerHTML = h;
     if (isBad(d)) pbShow(id, d);
     docCodes(id, d, s);
@@ -1450,7 +1474,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     let c;
     try {
       // The server may still be reading the aggregation reports that say which box a pack sits in: ask again a few times.
-      for (let i = 0; i < 12; i++) { c = await api(`doccodes/${encodeURIComponent(id)}.json`); if (!c.boxesPending || !document.body.contains(box)) break; await new Promise(ok => setTimeout(ok, 700)); }
+      for (let i = 0; i < 12; i++) { c = await docGroups(id); if (!c.boxesPending || !document.body.contains(box)) break; await new Promise(ok => setTimeout(ok, 700)); }
     }
     catch (e) { if (document.body.contains(box)) box.innerHTML = `<p class="mut">${L('Кодлар рўйхатини ўқиб бўлмади. Бироздан кейин қайта очиб кўринг.', 'Не удалось прочитать список кодов. Откройте документ чуть позже.', 'The code list could not be read. Open the document again a little later.')}</p>`; return; }
     if (!document.body.contains(box)) return;   // another dialog was opened meanwhile
@@ -1712,7 +1736,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
       L('Дори', 'Препарат', 'Medicine'), L('Серия', 'Серия', 'Batch'), L('Сони', 'Кол-во', 'Quantity'), L('Суммаси, сўм', 'Сумма, сум', 'Amount, UZS'), L('Asl Belgisi текшируви', 'Проверка Asl Belgisi', 'Asl Belgisi check'), L('Харидор имзоси', 'Подпись покупателя', 'Buyer signature'), 'ID'];
     const body = dRows().map(d => { const s = d.s || {}, inv = dKind(d) === 'i';
       return [dmyhm(d.date), DIR[dDir(d)].replace(/^[⬇⬆] /, ''), (DT[d.type] || [d.type])[0], s.no || '', inv ? (ours(s) ? party(s.buyerTin, s.buyer) : party(s.sellerTin, s.seller)) || '' : '', inv ? (ours(s) ? s.buyerTin : s.sellerTin) || '' : '', inv ? s.names || '' : gName(s.gtin), s.series || '',
-        typeof s.n === 'number' ? s.n : '', typeof s.total === 'number' ? s.total : '', (DS[d.status] || [d.status])[0], accK(d) ? AC[accK(d)][0].replace(/^[✔⏳↩] /, '') : '', d.id]; });
+        typeof s.n === 'number' ? s.n : '', typeof s.total === 'number' ? s.total : '', (DS[d.status] || [d.status])[0], accK(d) ? AC[accK(d)][0].replace(/^[✔⏳↩✖✍] /, '') : '', d.id]; });
     const ws = XLSX.utils.aoa_to_sheet([head, ...body]);
     ws['!cols'] = [17, 10, 26, 14, 40, 12, 50, 22, 10, 16, 18, 16, 38].map(w => ({ wch: w }));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, L('Ҳужжатлар', 'Документы', 'Documents'));
@@ -2026,11 +2050,13 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
         const k = regKey(x.g, x.s); let o = M.get(k); if (!o) M.set(k, o = { lab: 0, used: 0, brak: 0, out: 0 }); o[x.st] += q; regRecs.push({ k, st: x.st, q, t: +x.t || 0 }); }
       reg = M; if (ser) { sDraw(); if ($('stx').open) stDraw(); } })
     .catch(e => { regErr = e.status || 1; reg = new Map(); });
+  const dxLoad = async () => { try { DX = await api('didox.json'); } catch { return; } if (docs && DX.on) dDraw(); };   // an older server or no keys: the page stays as it was
+  setInterval(() => { if (DX?.on && !document.hidden) dxLoad(); }, 300000);
   const dsLoad = async () => {
     if (docs && ser) return;
     $('dsMsgD').hidden = $('dsMsgS').hidden = true;
     if (!reg && !regErr) regLoad();
-    try { [docs, ser] = await (dsBusy ||= Promise.all([api('docs.json'), api('series.json').catch(e => { if (e.status === 404) return { series: [] }; throw e; })])); dDraw(); sDraw(); }
+    try { [docs, ser] = await (dsBusy ||= Promise.all([api('docs.json'), api('series.json').catch(e => { if (e.status === 404) return { series: [] }; throw e; })])); dxLoad(); dDraw(); sDraw(); }
     catch (e) { const m = e.status === 404 ? L('Сервер ҳужжатларни биринчи марта ўқимоқда. Бир неча дақиқадан кейин саҳифани янгиланг.', 'Сервер впервые читает документы. Обновите страницу через несколько минут.', 'The server is reading the documents for the first time. Reload the page in a few minutes.')
         : e.status === 403 ? L('Сизга рухсат берилмаган.', 'У вас нет доступа.', 'You have no access.') : L('Маълумотни ўқиб бўлмади. Интернет алоқасини текшириб, саҳифани янгиланг.', 'Не удалось прочитать данные. Проверьте интернет и обновите страницу.', 'The data could not be read. Check the connection and reload the page.');
       for (const i of ['dsMsgD', 'dsMsgS']) { $(i).hidden = false; $(i).textContent = m; } }
