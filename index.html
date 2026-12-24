@@ -927,6 +927,8 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
     font: 600 13px var(--font), sans-serif; cursor: pointer; }
   .copy:hover { border-color: var(--brand2); }
   .badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--warnbg); color: var(--warn); }
+  .an2, td small.an2, button small.an2 { display: block; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--muted); }
+  #invcur .an2, .chkcur .an2 { color: inherit; opacity: .85; }
   .name { font-size: 19px; font-weight: 700; margin: 10px 0 0; line-height: 1.35; }
   .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); }
   .tile { background: var(--card); padding: 14px 22px; }
@@ -2078,7 +2080,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1045</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1110</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -2762,6 +2764,32 @@ const q = document.getElementById('q');
 document.getElementById('qx').addEventListener('click', () => { q.value = ''; q.dispatchEvent(new Event('input')); out.innerHTML = ''; q.focus(); fitLayout?.(); });
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---- A name in both writings (Alex, 2026-12-24: «куринишда хам кирил ва лотин куринсин тагма таг», the whole site) ----
+// A medicine takes its other name from the catalog; any other name is rewritten letter by letter. The same rules are in asl.html.
+const { scr2 } = (() => {
+  const C2L = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'j', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'x', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sh', ъ: 'ʼ', ы: 'i', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'oʻ', қ: 'q', ғ: 'gʻ', ҳ: 'h' };
+  const caseAs = (src, t) => !t ? t : src === src.toLowerCase() ? t : src === src.toUpperCase() && (src.length > 1 || t.length === 1) ? t.toUpperCase() : t[0].toUpperCase() + t.slice(1);
+  const toLat = v => String(v).replace(/(^|[^а-яёўқғҳ])е/gi, (m, p, i) => p + caseAs(m.slice(p.length), 'ye')).replace(/[а-яёўқғҳ]/gi, c => caseAs(c, C2L[c.toLowerCase()] ?? c))
+    .replace(/(^|[^A-Za-z])YE(?=[a-z])/g, '$1Ye');
+  const L2C = [['shch', 'щ'], ['sh', 'ш'], ['ph', 'ф'], ['ch', 'ч'], ['yo', 'ё'], ['yu', 'ю'], ['ya', 'я'], ['ye', 'е'], ["o'", 'ў'], ['oʻ', 'ў'], ['o‘', 'ў'], ['o’', 'ў'], ["g'", 'ғ'], ['gʻ', 'ғ'], ['g‘', 'ғ'], ['g’', 'ғ'], ['g`', 'ғ'], ['o`', 'ў'],
+    ['a', 'а'], ['b', 'б'], ['c', 'с'], ['d', 'д'], ['e', 'е'], ['f', 'ф'], ['g', 'г'], ['h', 'ҳ'], ['i', 'и'], ['j', 'ж'], ['k', 'к'], ['l', 'л'], ['m', 'м'], ['n', 'н'], ['o', 'о'], ['p', 'п'], ['q', 'қ'], ['r', 'р'],
+    ['s', 'с'], ['t', 'т'], ['u', 'у'], ['v', 'в'], ['w', 'в'], ['x', 'х'], ['y', 'й'], ['z', 'з'], ["'", 'ъ'], ['ʼ', 'ъ'], ['’', 'ъ']];
+  const L2C_RE = new RegExp(L2C.map(([k]) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi'), L2C_M = Object.fromEntries(L2C);
+  const toCyr = v => String(v).replace(/(^|[^A-Za-zʻʼ‘’'`])e/gi, (m, p) => p + (m.slice(p.length) === 'E' ? 'Э' : 'э')).replace(L2C_RE, m => caseAs(m, L2C_M[m.toLowerCase()] ?? m));
+  // word by word: a word in capitals stays in capitals, Roman numerals (III, IV) stay as they are
+  const byWord = (v, f) => v.replace(/[\p{L}ʻʼ‘’'`]+/gu, w => /^[IVXLCM]+$/.test(w) && w.length < 5 ? w : w.length > 1 && w === w.toUpperCase() ? f(w.toLowerCase()).toUpperCase() : f(w));
+  const scr2 = v => { v = String(v || '').trim(); if (!v || /\?{2}/.test(v)) return ''; const c = (v.match(/[а-яёўқғҳ]/gi) || []).length, l = (v.match(/[a-z]/gi) || []).length;
+    return c > l ? byWord(v, toLat) : l ? byWord(v, toCyr) : ''; };
+  return { scr2 };
+})();
+let altMap = null, altFor = null;
+const altName = v => { v = String(v || '').trim(); if (!v) return '';
+  if (/[а-яё]/i.test(v) && /\([^()]*[a-z]{4}[^()]*\)\s*$/i.test(v)) return '';   // «Гемотофер (Gemotofer)»: both are there already
+  if (!altMap || altFor !== CATALOG.length) { altMap = new Map(); altFor = CATALOG.length;
+    for (const r of CATALOG) if (r[1] && r[2] && r[1].toLowerCase() !== r[2].toLowerCase()) for (const [x, y] of [[r[1], r[2]], [r[2], r[1]]]) if (!altMap.has(x.toLowerCase())) altMap.set(x.toLowerCase(), y); }
+  const m = v.match(/^(.*?)(\s*(?:№|·|,\s).*)?$/), o = altMap.get(m[1].trim().toLowerCase());
+  return o ? o + (m[2] || '') : scr2(v); };
+const alt2 = v => { const o = altName(v); return o && o.toLowerCase() !== String(v).trim().toLowerCase() ? `<small class="an2">${esc(o)}</small>` : ''; };
 const has = v => v !== null && v !== undefined && String(v).trim() !== '';
 
 let base = null;
@@ -3106,7 +3134,7 @@ function ownBlock(r, appFor) {
   if (!r) return '';
   const [gtin, name, brand, desc, pack] = r;
   return `<div class="own"><div class="label">BAYAN MEDICAL каталогида</div>
-    <div class="t">${esc(name || brand || desc)}${brand && brand !== name ? ` <span style="color:var(--muted);font-weight:500">(${esc(brand)})</span>` : ''}</div>
+    <div class="t">${esc(name || brand || desc)}${brand && brand !== name ? `<small class="an2">${esc(brand)}</small>` : ''}</div>
     <dl>${row('Штрих код', gtin)}${row('Тавсифи', desc)}${row('Қадоқ', pack)}${BOXCAP[gtin] ? row('Битта қутида', boxTxt(BOXCAP[gtin])) : ''}${ruRow(r)}${rpRow(r)}</dl>${appFor ? appHtml(r) : ''}${maketHtml(gtin)}</div>`;
 }
 
@@ -3435,7 +3463,7 @@ document.getElementById('f').addEventListener('submit', async e => {
       if (rows.length === 1) { q.value = rows[0][0]; q.dispatchEvent(new Event('input')); return document.getElementById('f').requestSubmit(); }
       out.innerHTML = rows.length
         ? status('ok', '✓', `${rows.length} та маҳсулот топилди. Кераклисини танланг.`) + `<div class="mobpick">${rows.map(([g, name, brand, desc, pack]) => { const it = results.get(g)?.items?.[0];
-          return `<button type="button" data-g="${g}"><b>${esc(name || brand)}${brand && brand !== name ? ` <em>(${esc(brand)})</em>` : ''}${(n => n ? ` <i>№${n}</i>` : '')(packMatch(pack)?.[1])}</b><small>${esc(desc)}</small><small>${esc(pack)}</small><span>${g}${it ? ` · МХИК ${esc(it.mxikCode)}` : ''}</span></button>`; }).join('')}</div>`
+          return `<button type="button" data-g="${g}"><b>${esc(name || brand)}${(n => n ? ` <i>№${n}</i>` : '')(packMatch(pack)?.[1])}</b>${brand && brand !== name ? `<small class="an2">${esc(brand)}</small>` : ''}<small>${esc(desc)}</small><small>${esc(pack)}</small><span>${g}${it ? ` · МХИК ${esc(it.mxikCode)}` : ''}</span></button>`; }).join('')}</div>`
         : status('warn', '!', 'Бундай маҳсулот топилмади.', 'Номини бошқача ёзиб кўринг ёки штрих кодни сканерланг.');
       return;
     }
@@ -3579,7 +3607,7 @@ function renderList() {
   document.getElementById('lcount').textContent = `(${rows.length} та)`;
   updateSide();
   lt.innerHTML = rows.map(([g, name, brand, desc, pack]) => `<tr class="r" data-g="${g}">
-    <td class="mono">${g}</td><td><b>${esc(name || brand)}</b><small>${esc(desc)}</small></td>
+    <td class="mono">${g}</td><td><b>${esc(name || brand)}</b>${name && brand && brand !== name ? `<small class="an2">${esc(brand)}</small>` : ''}<small>${esc(desc)}</small></td>
     <td class="pkn">${(n => n ? `<span>№${n}</span>` : '')(packMatch(pack)?.[1])}</td><td><small style="color:var(--text)">${esc(pack)}</small></td><td class="pkn box">${BOXCAP[g] ? `<span>${BOXCAP[g]}</span>` : '<small>—</small>'}</td><td id="s${g}">${pill(g)}</td></tr>`).join('');
 }
 // A full IKPU code that isn't in the checked results yet: ask tasnif which barcodes it has.
@@ -4004,7 +4032,7 @@ document.getElementById('stats').addEventListener('click', e => {
 }
 function drawRecent() {
   const list = getLS(RECENT, []).map(r => r.t === 'ИКПУ коди' ? { ...r, t: 'МХИК коди' } : r);  // saved before the per-language rename
-  document.getElementById('recent').innerHTML = list.length ? list.slice(0, 4).map(r => `<button type="button" data-c="${esc(r.c)}">${esc(r.c)}<small>${esc(r.t)}</small></button>`).join('')
+  document.getElementById('recent').innerHTML = list.length ? list.slice(0, 4).map(r => `<button type="button" data-c="${esc(r.c)}">${esc(r.c)}<small>${esc(r.t)}</small>${/коди|код$/i.test(r.t) ? '' : alt2(r.t)}</button>`).join('')
     : '<div class="empty">Ҳали ҳеч нарса изланмаган. Излаган кодларингиз шу ерда кўринади.</div>';
 }
 function addRecent(code) {
@@ -5509,7 +5537,7 @@ document.addEventListener('click', e => {
     if (!c) { ibList(); i18nApply(ibF); serGate(); return; }
     const mine = l.filter(x => x.gtin === c.gtin && (x.ser || '') === c.ser), total = mine.reduce((t, x) => t + units(x), 0), boxes = mine.filter(x => x.box).length;
     const bs = c.ser && bookSer(c.ser, c.gtin);
-    curEl.innerHTML = `<span>💊 <b>${esc(c.name)}</b><br><small>${c.ser ? `${esc(L('Серия', 'Серия', 'Series'))} ${esc(c.ser)} · ` : ''}${bs ? `${esc(L('ҳисобда', 'по учёту', 'in the ledger'))} ${bs.qty} · ` : ''}📦 1 ${esc(L('қути', 'короб', 'box'))} = ${c.qty} ${esc(L('та', 'шт', 'pcs'))}</small></span>`
+    curEl.innerHTML = `<span>💊 <b>${esc(c.name)}</b>${alt2(c.name) || '<br>'}<small>${c.ser ? `${esc(L('Серия', 'Серия', 'Series'))} ${esc(c.ser)} · ` : ''}${bs ? `${esc(L('ҳисобда', 'по учёту', 'in the ledger'))} ${bs.qty} · ` : ''}📦 1 ${esc(L('қути', 'короб', 'box'))} = ${c.qty} ${esc(L('та', 'шт', 'pcs'))}</small></span>`
       + `<span class="n">${total} ${esc(L('та', 'шт', 'pcs'))}<br><small>${boxes} ${esc(L('қути', 'коробов', 'boxes'))}</small></span><button type="button" data-done>✓ ${esc(L('Бу дори тугади', 'Этот препарат закончен', 'This medicine is done'))}</button>`;
   };
   // Shared count: the count lives in the shared database (inv/meta, inv/scans), so several people can scan at once and a
@@ -5832,7 +5860,7 @@ document.addEventListener('click', e => {
       + `<div class="ch"><span><span>Ҳисобда:</span> <b>${sum('book')}</b></span><span><span>Фактда:</span> <b>${sum('fact')}</b></span><span class="ok"><span>Мос:</span> <b>${ok}</b></span><span class="lo"><span>Камомад:</span> <b>${lo}</b></span><span class="hi"><span>Ортиқча:</span> <b>${hi}</b></span>`
       + (c.codes ? `<span class="lo"><span>Сканерланмаган кодлар:</span> <b>${c.miss.length}</b></span><span class="hi"><span>Ҳисобда йўқ кодлар:</span> <b>${c.extra.length}</b></span>` : '') + `</div>`
       + `<div class="tb"><table><thead><tr><th>Маҳсулот</th><th>Ҳисобда</th><th>Фактда</th><th>Фарқ</th></tr></thead><tbody>`
-      + c.rows.map(r => `<tr class="${r.diff < 0 ? 'lo' : r.diff > 0 ? 'hi' : 'ok'}"><td>${r.name ? esc(r.name) : '✕ Базада топилмади'}<small>${esc(r.label || r.gtin)}</small></td><td class="n">${r.book}</td><td class="n">${r.fact}</td><td class="n d">${r.diff > 0 ? '+' : ''}${r.diff || '✓'}</td></tr>`).join('')
+      + c.rows.map(r => `<tr class="${r.diff < 0 ? 'lo' : r.diff > 0 ? 'hi' : 'ok'}"><td>${r.name ? esc(r.name) + alt2(r.name) : '✕ Базада топилмади'}<small>${esc(r.label || r.gtin)}</small></td><td class="n">${r.book}</td><td class="n">${r.fact}</td><td class="n d">${r.diff > 0 ? '+' : ''}${r.diff || '✓'}</td></tr>`).join('')
       + `</tbody></table></div>`;
   };
   document.getElementById('invbk').addEventListener('click', () => fileEl.click());
@@ -5938,7 +5966,7 @@ document.addEventListener('click', e => {
       + `<div class="aw"><label><input type="checkbox" data-aall${aAll ? ' checked' : ''}> ${esc(L('Қолдиғи бор барча серияларни кўрсатиш (саналмаганлари ҳам)', 'Показать все серии с остатком (и не подсчитанные)', 'Show every batch with a balance (also not counted)'))}</label></div>`
       + `<div class="tb"><table><thead><tr><th>${esc(L('Маҳсулот ва серия', 'Препарат и серия', 'Medicine and batch'))}</th><th title="${esc(L('Кодланган + қайтган − сотилган − ҳисобдан чиқарилган', 'Маркировано + возврат − продано − списано', 'Marked + returned − sold − written off'))}">${esc(L('Asl бўйича', 'По Asl', 'Per Asl'))}</th><th>${esc(L('Саналган', 'Подсчитано', 'Counted'))}</th><th>${esc(L('Фарқ', 'Разница', 'Difference'))}</th><th></th></tr></thead><tbody>`
       + rows.map(r => { const id = strip0(r.g) + '|' + nser(r.s), c = aChk.get(id);
-        return `<tr class="${r.diff == null ? '' : r.diff < 0 ? 'lo' : r.diff > 0 ? 'hi' : 'ok'}"><td>${esc(r.name || r.g)}<small>${esc(L('Серия', 'Серия', 'Series'))} ${esc(r.s || '—')}${r.none ? ' · ' + esc(L('саналмаган', 'не подсчитана', 'not counted')) : ''}${r.a ? '' : ' · ' + esc(L('Asl Belgisi’да бу серия йўқ', 'в Asl Belgisi такой серии нет', 'no such batch in Asl Belgisi'))}</small></td>`
+        return `<tr class="${r.diff == null ? '' : r.diff < 0 ? 'lo' : r.diff > 0 ? 'hi' : 'ok'}"><td>${esc(r.name || r.g)}${alt2(r.name)}<small>${esc(L('Серия', 'Серия', 'Series'))} ${esc(r.s || '—')}${r.none ? ' · ' + esc(L('саналмаган', 'не подсчитана', 'not counted')) : ''}${r.a ? '' : ' · ' + esc(L('Asl Belgisi’да бу серия йўқ', 'в Asl Belgisi такой серии нет', 'no such batch in Asl Belgisi'))}</small></td>`
           + `<td class="n">${r.exp == null ? '—' : r.exp}</td><td class="n">${r.fact}</td><td class="n d">${r.diff == null ? '—' : (r.diff > 0 ? '+' : '') + (r.diff || '✓')}</td><td class="n">${r.a ? `<button type="button" class="copy" data-ac="${esc(id)}" title="${esc(L('Кодма-код солиштириш', 'Сверка по кодам', 'Compare code by code'))}">🔎<span> ${esc(L('Кодлар', 'Коды', 'Codes'))}</span></button>` : ''}</td></tr>`
           + (c ? `<tr class="acr"><td colspan="5">${aChkHtml(c, id)}</td></tr>` : ''); }).join('')
       + `</tbody></table></div>`
@@ -5985,7 +6013,7 @@ document.addEventListener('click', e => {
       + [...ppl].map(([n, c]) => `<span>👥 ${esc(n)}: ${c}</span>`).join('');
     document.getElementById('invsum').textContent = tr(`${l.length} та скан · ${g.filter(x => x.gtin !== 'SSCC').length} та маҳсулот`);
     drawCmp(l); drawAsl(l); drawCur(m, l);
-    listEl.innerHTML = g.map(x => `<div class="${x.gtin === fresh ? 'new' : ''}${x.name ? '' : ' nf'}"><span>${x.name ? esc(x.name) : '✕ Базада топилмади'}<small>${esc(x.gtin)}${(n => n ? ` · №${n}` : '')(x.pack && packMatch(x.pack)?.[1])}${x.ser ? ` · ${esc(L('серия', 'серия', 'series'))} ${esc(x.ser)}` : ''} · ${esc(x.last.slice(11))}${x.boxes ? ` · 📦 ${x.boxes}` : ''}${x.nbs ? ` · <span class="nbw" title="${esc(L('Админ базасида йўқ кодлар', 'Коды, которых нет в базе администратора', 'Codes missing from the admin’s base'))}">⚠ ${x.nbs}</span>` : ''}</small></span><b class="n">${x.n} та</b></div>`).join('');
+    listEl.innerHTML = g.map(x => `<div class="${x.gtin === fresh ? 'new' : ''}${x.name ? '' : ' nf'}"><span>${x.name ? esc(x.name) + alt2(x.name) : '✕ Базада топилмади'}<small>${esc(x.gtin)}${(n => n ? ` · №${n}` : '')(x.pack && packMatch(x.pack)?.[1])}${x.ser ? ` · ${esc(L('серия', 'серия', 'series'))} ${esc(x.ser)}` : ''} · ${esc(x.last.slice(11))}${x.boxes ? ` · 📦 ${x.boxes}` : ''}${x.nbs ? ` · <span class="nbw" title="${esc(L('Админ базасида йўқ кодлар', 'Коды, которых нет в базе администратора', 'Codes missing from the admin’s base'))}">⚠ ${x.nbs}</span>` : ''}</small></span><b class="n">${x.n} та</b></div>`).join('');
     i18nApply(work);
   };
   startF.addEventListener('submit', async e => {
@@ -6105,7 +6133,7 @@ document.addEventListener('click', e => {
     let filt = '', dirty = false;
     const tot = () => groups(v.list).map(g => `<tr><td>${esc(g.name || tr('Топилмади'))}</td><td>${esc(g.ser || '')}</td><td class="n">${g.boxes ? g.boxes + ' 📦 · ' : ''}<b>${g.n}</b></td></tr>`).join('');
     const rows = () => v.list.map((x, i) => [x, i]).filter(([x]) => !filt || [x.name, x.ser, x.raw, x.gtin, x.by].join(' ').toLowerCase().includes(filt)).map(([x, i]) =>
-      `<tr data-i="${i}"><td>${i + 1}</td><td>${esc(x.ts || '')}<small>${esc(x.by || '')}</small></td><td>${esc(x.name || tr('Топилмади'))}${x.box ? ' 📦' : ''}<small>${esc(String(x.raw || '').replace(/\x1d/g, ' ').slice(0, 40))}</small></td>`
+      `<tr data-i="${i}"><td>${i + 1}</td><td>${esc(x.ts || '')}<small>${esc(x.by || '')}</small></td><td>${esc(x.name || tr('Топилмади'))}${x.box ? ' 📦' : ''}${alt2(x.name)}<small>${esc(String(x.raw || '').replace(/\x1d/g, ' ').slice(0, 40))}</small></td>`
       + `<td><input data-f="ser" value="${esc(x.ser || '')}" maxlength="30"></td><td>${x.box && x.gtin !== 'SSCC' ? `<input data-f="qty" type="number" min="0" step="1" value="${+x.qty || 0}">` : '1'}</td><td><button type="button" data-rm title="${esc(L('Ўчириш', 'Удалить', 'Remove'))}">🗑</button></td></tr>`).join('');
     const draw = () => {
       // A field still in focus sends its change first, so the page is not rebuilt in the middle of it.
@@ -6959,13 +6987,13 @@ document.addEventListener('click', e => {
         + `<div class="w bt"><button type="button" class="copy" data-camadd>📷 ${H(L('Камера билан қўшиш', 'Добавить камерой', 'Add with camera'))}</button><button type="submit" class="go">📥 ${H(L('Сақлаш', 'Сохранить', 'Save'))}</button><span class="chkpr s"></span></div></form>`;
       const ids = Object.keys(lists).sort((a, b) => String(lists[b].at).localeCompare(String(lists[a].at)) || a.localeCompare(b));
       h += ids.length ? `<div class="chkls">${ids.map(id => { const m = lists[id], f = Math.min(cnt[id] || 0, m.n);
-        return `<div class="chkl${m.done ? ' dn' : ''}"><button type="button" data-open="${H(id)}"><b>💊 ${H(m.name)}</b><small>${H(L('Серия', 'Серия', 'Series'))} <b>${H(m.ser)}</b> · 📦 ${m.nb} ${H(L('қути', 'коробов', 'boxes'))} · ▦ ${m.np} ${H(L('қадоқ', 'упаковок', 'packs'))}</small>`
+        return `<div class="chkl${m.done ? ' dn' : ''}"><button type="button" data-open="${H(id)}"><b>💊 ${H(m.name)}</b>${alt2(m.name)}<small>${H(L('Серия', 'Серия', 'Series'))} <b>${H(m.ser)}</b> · 📦 ${m.nb} ${H(L('қути', 'коробов', 'boxes'))} · ▦ ${m.np} ${H(L('қадоқ', 'упаковок', 'packs'))}</small>`
           + `${bar(f, m.n)}<small>${H(L('Топилди', 'Найдено', 'Found'))} ${f} / ${m.n}${m.done ? ` · ✓ ${H(L('якунланган', 'завершено', 'closed'))} ${H(m.done)}` : ''}</small><small class="mt">${H(m.file || '')} · ${H(m.at || '')} · ${H(m.by || '')}</small></button>`
           + (ADM() ? `<button type="button" class="x" data-del="${H(id)}" title="${H(L('Рўйхатни ўчириш', 'Удалить список', 'Delete the list'))}">🗑</button>` : '') + `</div>`; }).join('')}</div>`
         : `<p class="s">${H(L('Ҳали рўйхат йўқ. «📥 Рўйхат юклаш» орқали серия кодларини юкланг.', 'Списков пока нет. Загрузите коды серии через «📥 Загрузить список».', 'No lists yet. Upload the codes of a series with «📥 Upload a list».') + (aslOk ? ' ' + L('Ёки «🏷 Asl Belgisi’дан юклаш»ни босинг: кодлар серия бўйича ўзи олинади.', 'Или нажмите «🏷 Загрузить из Asl Belgisi»: коды серии возьмутся сами.', 'Or press «🏷 Load from Asl Belgisi»: the batch codes are taken automatically.') : ''))}</p>`;
     } else {
       const m = lists[cur], ks = [...codes.keys()], fd = ks.filter(k => scans.has(k)), fb = fd.filter(k => k[0] === 'S').length, td = ks.length - fd.length;
-      h += `<div class="chkcur"><button type="button" class="bk" data-back>← ${H(L('Рўйхатлар', 'Списки', 'Lists'))}</button><span><b>💊 ${H(m.name)}</b><br><small>${H(L('Серия', 'Серия', 'Series'))} ${H(m.ser)}${m.done ? ` · ✓ ${H(L('якунланган', 'завершено', 'closed'))} ${H(m.done)}` : ''}</small></span>`
+      h += `<div class="chkcur"><button type="button" class="bk" data-back>← ${H(L('Рўйхатлар', 'Списки', 'Lists'))}</button><span><b>💊 ${H(m.name)}</b>${alt2(m.name) || '<br>'}<small>${H(L('Серия', 'Серия', 'Series'))} ${H(m.ser)}${m.done ? ` · ✓ ${H(L('якунланган', 'завершено', 'closed'))} ${H(m.done)}` : ''}</small></span>`
         + `<span class="n">${fd.length} / ${ks.length}<br><small>📦 ${fb}/${m.nb} · ▦ ${fd.length - fb}/${m.np}</small></span></div>${bar(fd.length, ks.length)}`;
       h += `<form class="chkin"><input name="c" autocomplete="off" spellcheck="false" placeholder="${H(L('Кодни сканерланг (2D сканер ёки 📷)', 'Сканируйте код (2D-сканер или 📷)', 'Scan a code (2D scanner or 📷)'))}"><button type="button" class="go" data-cam data-lbl="${H(L('Камера', 'Камера', 'Camera'))}">📷</button><button type="submit" class="copy">${H(L('Текшириш', 'Проверить', 'Check'))}</button></form>`;
       if (res) h += `<div class="chkres ${res.c}"><b>${H(res.t)}</b><small>${H(res.s || '')}</small></div>`;
@@ -7415,7 +7443,7 @@ document.addEventListener('click', e => {
     const stp = (on, done, t) => `<span class="whzs${done ? ' d' : on ? ' on' : ''}">${done ? '✓' : on ? '●' : '○'} ${H(t)}</span>`;
     s += `<div class="whzsteps">${stp(z.res > 0, z.res === 0, L('1. Бронь (йиғилди)', '1. Бронь (собрано)', '1. Reserved (picked)'))}${stp(z.sent > 0, z.res === 0 && z.sent === 0, L('2. Фактура билан юборилди', '2. Отправлено со с/ф', '2. Sent with the invoice'))}${stp(false, z.sold === z.packs, L('3. Тасдиқланди → қолдиқдан чиқди', '3. Подтверждено → списано с остатка', '3. Confirmed → left the balance'))}</div>`;
     s += `<div class="whtbl"><table class="whzt"><tr><th>№</th><th>${H(L('Дори номи', 'Препарат', 'Medicine'))}</th><th>${H(L('Серия', 'Серия', 'Series'))}</th><th class="ex">${H(L('Яроқлилик', 'Годен до', 'Expiry'))}</th><th class="n">${H(L('Қути', 'Кор.', 'Boxes'))}</th><th class="n">${H(L('Сони (дона)', 'Кол-во (шт)', 'Packs'))}</th><th class="n">${H(L('Кодлар', 'Кодов', 'Codes'))}</th></tr>`
-      + R2.map((r, i) => `<tr><td>${i + 1}</td><td>${H(r.n)}</td><td>${H(r.s || '—')}</td><td class="ex">${H(r.e || '')}</td><td class="n">${r.boxes || ''}</td><td class="n">${r.packs}</td><td class="n">${r.codes}</td></tr>`).join('')
+      + R2.map((r, i) => `<tr><td>${i + 1}</td><td>${H(r.n)}${alt2(r.n)}</td><td>${H(r.s || '—')}</td><td class="ex">${H(r.e || '')}</td><td class="n">${r.boxes || ''}</td><td class="n">${r.packs}</td><td class="n">${r.codes}</td></tr>`).join('')
       + `<tr class="tot"><td></td><td>${H(L('Жами', 'Итого', 'Total'))}</td><td></td><td class="ex"></td><td class="n">${z.boxes || ''}</td><td class="n">${z.packs}</td><td class="n">${z.l.length}</td></tr></table></div>`;
     s += `<div class="whbar"><button type="button" class="go" data-zx="${H(z.no)}">⬇ ${H(L('Excel’га юклаб олиш', 'Скачать Excel', 'Download Excel'))}</button><button type="button" class="go" data-z1c="${H(z.no)}" title="${H(L('1C: счёт-фактура → «Загрузка марк.». Блокдаги рақам = фактурадаги қатор рақами (1, 2, 3 …).', '1C: счёт-фактура → «Загрузка марк.». Число у блока = номер строки в счёт-фактуре (1, 2, 3 …).', '1C: invoice → «Загрузка марк.». The block number = the invoice line number.'))}">⬇ ${H(L('1C учун файл', 'Файл для 1C', 'File for 1C'))}</button><button type="button" class="copy" data-zcp="${H(z.no)}">📋 ${H(L('Кодларни нусхалаш', 'Копировать коды', 'Copy the codes'))}</button><button type="button" class="copy" data-zcodes>${zCodes ? '▴' : '▾'} ${H(L(`Кодлар (${z.l.length})`, `Коды (${z.l.length})`, `Codes (${z.l.length})`))}</button>${lead2 && z.st === 'res' ? `<button type="button" class="copy" data-zdel="${H(z.no)}">🗑 ${H(L('Заявкани бекор қилиш', 'Отменить заявку', 'Cancel the request'))}</button>` : ''}</div>`;
     s += `<p class="s">${H(L(`«1C учун файл» 1C’да счёт-фактурадаги «Загрузка марк.» тугмаси билан юкланади: қутилар «Групповая упаковка»га, донали қадоқлар «Потребительская»га тушади. Ҳар бир дори блокидаги рақам фактурадаги қатор рақами (1, 2, 3 …), тартиб бошқача бўлса Excel’да ўзгартиринг.`, `«Файл для 1C» загружается в счёт-фактуре 1C кнопкой «Загрузка марк.»: короба попадают в «Групповая упаковка», штучные упаковки в «Потребительская». Число у блока каждого препарата = номер строки в счёт-фактуре (1, 2, 3 …); если порядок другой, исправьте в Excel.`, `«File for 1C» is loaded in the 1C invoice with «Загрузка марк.»: boxes go to «Групповая упаковка», loose packs to «Потребительская». Each block’s number is the invoice line number.`))}</p>`;
@@ -7978,7 +8006,7 @@ document.addEventListener('click', e => {
     if (g.e && g.dl == null) { g.dl = daysTo(g.e); g.ex = dnum(g.e) < today(); }
     const P = new Map(); for (const x of recs.values()) if (f(x)) { const p = P.get(x.loc) || { ok: 0, b: 0, o: 0 }; if (x.st === 'ok') { p.ok += +x.q || 0; if (x.b) p.b++; } else if (!['used', 'out'].includes(x.st)) p.o += +x.q || 0; P.set(x.loc, p); }
     const qr = qrcode(0, 'M'); qr.addData(medQR(med)); qr.make();
-    return `<div class="whbar"><button type="button" class="copy" data-back>← ${H(L('Ортга', 'Назад', 'Back'))}</button></div><div class="whmc"><div><h3>💊 ${H(nm)}</h3><p>${H(L('Серия', 'Серия', 'Series'))} <b>${H(med.s || '—')}</b> · GTIN ${H(med.g)} ${expTag(g)}</p><div class="whts">${tilesOf(g, { id, name: `${nm} · ${med.s}` })}</div></div><div class="whqr">${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<button type="button" class="copy" data-prmed>🖨 ${H(L('QR ёрлиқ', 'QR-этикетка', 'QR label'))}</button></div></div>`
+    return `<div class="whbar"><button type="button" class="copy" data-back>← ${H(L('Ортга', 'Назад', 'Back'))}</button></div><div class="whmc"><div><h3>💊 ${H(nm)}${alt2(nm)}</h3><p>${H(L('Серия', 'Серия', 'Series'))} <b>${H(med.s || '—')}</b> · GTIN ${H(med.g)} ${expTag(g)}</p><div class="whts">${tilesOf(g, { id, name: `${nm} · ${med.s}` })}</div></div><div class="whqr">${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<button type="button" class="copy" data-prmed>🖨 ${H(L('QR ёрлиқ', 'QR-этикетка', 'QR label'))}</button></div></div>`
       + `<h4 class="whh">📍 ${H(L('Қайси жойда', 'Где лежит', 'Where it is'))}</h4>` + (P.size ? `<div class="whtbl"><table><tr><th>${H(L('Жой', 'Место', 'Place'))}</th><th>${H(L('Омборда', 'На складе', 'In stock'))}</th><th>${H(L('Қути', 'Коробки', 'Boxes'))}</th><th>${H(L('Бошқа ҳолатда', 'В другом состоянии', 'Other states'))}</th></tr>${[...P].sort((a, b) => b[1].ok - a[1].ok).map(([l, p]) => `<tr><td>${l ? `<button type="button" class="whn" data-go="${H(l)}">${H(locName(l))}</button>` : '—'}</td><td>${p.ok}</td><td>${p.b}</td><td>${p.o || ''}</td></tr>`).join('')}</table></div>` : `<p class="s">${H(L('Бу дори ва серия ҳали омбор рўйхатида йўқ.', 'Этого препарата и серии пока нет в реестре склада.', 'This medicine and series are not in the register yet.'))}</p>`);
   };
   const printMed = () => { const r = ownOf(med.g), nm = r ? catName(r) : med.g, qr = qrcode(0, 'M'); qr.addData(medQR(med)); qr.make();
@@ -8167,7 +8195,7 @@ document.addEventListener('click', e => {
     s += destBar() + okkBar();
     if (!R.length) return s + `<p class="s">${H(L('Бу даврда ҳаракат йўқ.', 'За этот период движения нет.', 'No movement in this period.'))}</p></div>`;
     const UT = L('Asl Belgisi’да бу сериянинг қўллаш (кодлаш) ҳисоботлари тўлиқ эмас: қолдиқ ҳисобланмайди', 'В Asl Belgisi отчёты о нанесении по этой серии неполные: остаток не считается', 'The utilisation reports of this batch are incomplete in Asl Belgisi: no balance'), n = v => v == null ? `<span class="z" title="${H(UT)}">—</span>` : v ? v : '<span class="z">0</span>';
-    const TR = r => `<tr class="${r.cl < 0 ? 'neg' : ''}"><td><button type="button" class="whn" data-med='${H(JSON.stringify([r.g, r.s]))}'>${H(r.n)}</button></td><td>${H(r.s || '—')}</td><td>${r.ex ? `<span class="whtag ex">⌛ ${H(dmy(r.e) || r.e)}</span>` : H(dmy(r.e) || r.e || '')}</td><td class="n">${n(r.op)}</td><td class="n">${n(r.inn)}</td><td class="n">${n(r.sold)}</td><td class="n">${n(r.okk)}</td><td class="n">${n(r.out)}${r.wait && aslS ? ` <span class="whtag nx" title="${H(L('Омборда ҳисобдан чиқарилган, лекин Asl Belgisi’да хабарномаси ҳали йўқ', 'Списано на складе, но уведомления о списании в Asl Belgisi ещё нет', 'Written off in the warehouse, no write-off notice in Asl Belgisi yet'))}">🗑 ${r.wait}</span>` : ''}</td><td class="n b">${n(r.outT)}</td><td class="n b">${n(r.cl)}</td><td class="n">${r.brak ? `<span class="whtag br">🚫 ${r.brak}</span>` : n(0)}</td></tr>`;
+    const TR = r => `<tr class="${r.cl < 0 ? 'neg' : ''}"><td><button type="button" class="whn" data-med='${H(JSON.stringify([r.g, r.s]))}'>${H(r.n)}</button>${alt2(r.n)}</td><td>${H(r.s || '—')}</td><td>${r.ex ? `<span class="whtag ex">⌛ ${H(dmy(r.e) || r.e)}</span>` : H(dmy(r.e) || r.e || '')}</td><td class="n">${n(r.op)}</td><td class="n">${n(r.inn)}</td><td class="n">${n(r.sold)}</td><td class="n">${n(r.okk)}</td><td class="n">${n(r.out)}${r.wait && aslS ? ` <span class="whtag nx" title="${H(L('Омборда ҳисобдан чиқарилган, лекин Asl Belgisi’да хабарномаси ҳали йўқ', 'Списано на складе, но уведомления о списании в Asl Belgisi ещё нет', 'Written off in the warehouse, no write-off notice in Asl Belgisi yet'))}">🗑 ${r.wait}</span>` : ''}</td><td class="n b">${n(r.outT)}</td><td class="n b">${n(r.cl)}</td><td class="n">${r.brak ? `<span class="whtag br">🚫 ${r.brak}</span>` : n(0)}</td></tr>`;
     s += `<div class="whtbl whmw"><table class="whmt"><thead><tr><th rowspan="2">${H(L('Дори', 'Препарат', 'Medicine'))}</th><th rowspan="2">${H(L('Серия', 'Серия', 'Series'))}</th><th rowspan="2">${H(L('Яроқли', 'Годен до', 'Expiry'))}</th><th rowspan="2" class="n">${H(L('Бошидаги қолдиқ', 'Остаток на начало', 'Opening'))}</th><th rowspan="2" class="n gi">${H(L('Кирим', 'Приход', 'In'))}</th><th colspan="4" class="go">${H(L('Чиқим', 'Расход', 'Out'))}</th><th rowspan="2" class="n">${H(L('Охиридаги қолдиқ', 'Остаток на конец', 'Closing'))}</th><th rowspan="2" class="n" title="${H(L('Қолдиқ ичида, брак деб белгиланган', 'В остатке, отмечено как брак', 'In the balance, marked defective'))}">${H(L('шундан брак', 'в т.ч. брак', 'of which defective'))}</th></tr>`
       + `<tr><th class="n">${H(L('Сотилди', 'Продано', 'Sold'))}</th><th class="n">${H(L('ОКК намуна', 'Отбор ОКК', 'QC samples'))}</th><th class="n">${H(L('Ҳисобдан чиқарилди', 'Списано', 'Written off'))}</th><th class="n">${H(L('Жами', 'Итого', 'Total'))}</th></tr></thead><tbody>`
       + RK.map(TR).join('')
@@ -8426,7 +8454,7 @@ document.addEventListener('click', e => {
     const E = expRows(), open2 = E.filter(r => r.left > 0);
     s += `<details class="whexp"${expOpen ? ' open' : ''}><summary>📦 ${H(L('Кутилаётган кирим', 'Ожидаемый приход', 'Expected in'))} <b>${open2.length}</b> <small>${H(L('Asl Belgisi’да кодланган, омборга ҳали қабул қилинмаган', 'маркировано в Asl Belgisi, ещё не принято на склад', 'marked in Asl Belgisi, not received yet'))}</small></summary>`
       + (E.length ? `<div class="whtbl"><table class="whmt"><thead><tr><th>${H(L('Дори · серия', 'Препарат · серия', 'Medicine · series'))}</th><th class="n">${H(L('Кодланган', 'Маркировано', 'Marked'))}</th><th class="n">${H(L('Қабул', 'Принято', 'Received'))}</th><th class="n">${H(L('Қабул қилинмаган', 'Не принято', 'Not received'))}</th><th></th></tr></thead><tbody>`
-        + E.slice(0, 60).map(r => `<tr class="${r.left ? '' : 'okr'}"><td>${H(r.n)} <small>· ${H(r.s)} · ${H(dmy(r.last) || r.last)}</small></td><td class="n">${r.mk}</td><td class="n">${r.rc}</td><td class="n b">${r.left ? r.left : '✓'}${r.left && BOXCAP[strip0(r.a.gtin)] && r.left < BOXCAP[strip0(r.a.gtin)] ? ` <small class="whtag okq" title="${H(L('Битта қутидан кам: қутисиз, донали қадоқлар', 'Меньше одного короба: упаковки без короба, поштучно', 'Less than one box: packs in no box'))}">▦ ${H(L('донали', 'поштучно', 'loose'))}</small>` : ''}</td><td>${r.left ? `<button type="button" class="copy" data-exb="${H(r.k)}">📦 ${H(L('Кодлар', 'Коды', 'Codes'))}</button>` : ''}</td></tr>`
+        + E.slice(0, 60).map(r => `<tr class="${r.left ? '' : 'okr'}"><td>${H(r.n)} <small>· ${H(r.s)} · ${H(dmy(r.last) || r.last)}</small>${alt2(r.n)}</td><td class="n">${r.mk}</td><td class="n">${r.rc}</td><td class="n b">${r.left ? r.left : '✓'}${r.left && BOXCAP[strip0(r.a.gtin)] && r.left < BOXCAP[strip0(r.a.gtin)] ? ` <small class="whtag okq" title="${H(L('Битта қутидан кам: қутисиз, донали қадоқлар', 'Меньше одного короба: упаковки без короба, поштучно', 'Less than one box: packs in no box'))}">▦ ${H(L('донали', 'поштучно', 'loose'))}</small>` : ''}</td><td>${r.left ? `<button type="button" class="copy" data-exb="${H(r.k)}">📦 ${H(L('Кодлар', 'Коды', 'Codes'))}</button>` : ''}</td></tr>`
           + (expList?.k === r.k ? `<tr><td colspan="5">${expList.st === 'busy' ? `⏳ ${H(expList.msg || '')}` : expList.st === 'err' ? `<span class="er">${H(expList.msg)}</span>` : `<div class="whexl">${expList.boxes.length ? `<b>📦 ${H(L(`Қабул қилинмаган қутилар: ${expList.boxes.length}`, `Непринятые короба: ${expList.boxes.length}`, `Boxes not received: ${expList.boxes.length}`))}</b><br>` + expList.boxes.slice(0, 300).map(b => `<code>${H(b.k.slice(1))}</code> <small>${b.n || ''}</small>`).join('<br>') + (expList.boxes.length > 300 ? `<br>… ${expList.boxes.length - 300}` : '') : ''}`
             + `${expList.loose?.length ? `${expList.boxes.length ? '<br><br>' : ''}<b>▦ ${H(L(`Қутисиз (донали) қадоқлар: ${expList.loose.length} та`, `Упаковки без короба (поштучно): ${expList.loose.length} ${window.ruN(expList.loose.length, 'шт.', 'шт.', 'шт.')}`, `Packs in no box: ${expList.loose.length}`))}</b> <small>${H(L('қутилар сотилгандан кейин қолган қадоқлар; уларни донасига сканерлаб қабул қилинг', 'остаток серии после продажи целых коробов; принимайте их сканом по одной', 'left after whole boxes were sold; receive them one by one'))}</small><br>` + expList.loose.slice(0, 300).map(c => `<code>${H(show(c))}</code>`).join('<br>') + (expList.loose.length > 300 ? `<br>… ${expList.loose.length - 300}` : '') : ''}`
             + `${!expList.boxes.length && !expList.loose?.length ? H(L('Asl Belgisi бўйича омборда қабул қилинмаган код қолмаган (қолганлари сотилган).', 'По Asl Belgisi непринятых кодов на складе не осталось (остальное продано).', 'Asl Belgisi shows no unreceived codes left (the rest is sold).')) : ''}</div>`}</td></tr>` : '')).join('') + `</tbody></table>`
@@ -8479,7 +8507,7 @@ document.addEventListener('click', e => {
       + (A ? hd(L('Ҳисоб бўйича', 'По учёту', 'Book'), 'sl') : '') + hd(L('Омборда (скан)', 'На складе (скан)', 'In stock (scan)'), 'sl') + (A ? hd(L('Фарқ', 'Разн.', 'Diff'), 'sl') : '') + (onec ? hd('1С', 'sl') + hd(L('1С фарқи', 'Разн. 1С', '1C diff'), 'sl') : '') + `</tr>`;
     const row = g => { const id = `${strip0(g.g)}|${serKey(g.s)}`, d = { id, name: `${g.n} · ${g.s}` }, c = (k, v) => v ? `<button type="button" class="whn" data-v='${H(JSON.stringify({ ...d, st: k }))}'>${v}</button>` : '<span class="z">0</span>', ch = (k, v, t) => v ? `<button type="button" class="whn whc" title="${H(t)}" data-v='${H(JSON.stringify({ ...d, st: k }))}'>${ST[k][0]} ${v}</button>` : '';
       const why = g.early ? L('Asl Belgisi’да бу сериянинг қўллаш (кодлаш) ҳисоботлари тўлиқ эмас, сотилгани кодланганидан кўп: кирим тўлиқ эмас', 'В Asl Belgisi отчёты о нанесении по этой серии неполные, продано больше, чем промаркировано: приход неполный', 'The utilisation reports of this batch are incomplete in Asl Belgisi (more sold than marked): received incomplete') : L('Asl Belgisi’да бу серия йўқ', 'В Asl Belgisi нет этой серии', 'No such batch in Asl Belgisi'), dash = `<span class="z" title="${H(why)}">—</span>`;
-      return `<tr><td><button type="button" class="whn" data-med='${H(JSON.stringify([g.g, g.s]))}'>${H(g.n || g.g)}</button> <small>· ${H(g.s || '—')}</small></td><td>${expTag(g)}${qTag(g)}</td>`
+      return `<tr><td><button type="button" class="whn" data-med='${H(JSON.stringify([g.g, g.s]))}'>${H(g.n || g.g)}</button> <small>· ${H(g.s || '—')}</small>${alt2(g.n)}</td><td>${expTag(g)}${qTag(g)}</td>`
         + (A ? `<td class="n">${g.inn == null ? dash : n0(g.mk)}</td><td class="n">${g.inn == null && !g.back ? dash : n0(g.back)}</td><td class="n b">${g.inn == null ? dash : g.inn}</td><td class="n">${n0(g.sold)}</td>` : '')
         + `<td class="n">${c('lab', g.lab + g.used)}</td><td class="n">${c('brak', g.brak)}</td><td class="n">${c('out', g.out)}</td><td class="n b">${A ? (g.sold ?? 0) + g.oth : g.oth}</td>`
         + (A ? `<td class="n wl">${g.left == null ? dash : `<b class="${g.left < 0 ? 'er' : ''}">${g.left}</b>${unsTag(g)}`}</td>` : '')
