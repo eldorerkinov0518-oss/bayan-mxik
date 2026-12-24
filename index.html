@@ -2091,7 +2091,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1440</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1500</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -7190,7 +7190,7 @@ document.addEventListener('click', e => {
   const noPlace = () => needLoc(mode) && !loc && !noLoc;
   let locs = {}, recs = new Map(), lastT = 0, timer = 0, res = null, err = '', loading = false, busy = false;
   let cur = (() => { try { return JSON.parse(sessionStorage.getItem('bayan-wh-cur') || 'null'); } catch { return null; } })();
-  let form = { act: '', why: '', note: '' }, fromBox = null, ask = null, view = null, where = null, med = null, certs = {}, certForm = null, aslS = null, aslFrom = '', aslSt = '', staff = null, staffErr = '', log = null, q = '', onec = null, locForm = false, locEdit = '', undo = [], locOpen = new Set(JSON.parse(sessionStorage.getItem('bayan-wh-lopen') || '[]'));
+  let form = { act: '', why: '', note: '' }, fromBox = null, ask = null, view = null, where = null, med = null, certs = {}, man = {}, manForm = false, certForm = null, aslS = null, aslFrom = '', aslSt = '', staff = null, staffErr = '', log = null, q = '', onec = null, locForm = false, locEdit = '', undo = [], locOpen = new Set(JSON.parse(sessionStorage.getItem('bayan-wh-lopen') || '[]'));
   if (mode === 'lab') form.why = WHY.lab[0];
 
   // ./?open=wh (the «🏬 Омбор» tab of the Asl Belgisi page) opens this panel as soon as the person's access is known.
@@ -7249,8 +7249,8 @@ document.addEventListener('click', e => {
   const loadAll = async () => {
     err = '';
     try {
-      const [l, o, c] = await Promise.all([db('wh/locs'), db('wh/onec').catch(() => null), db('wh/certs').catch(() => null)]);
-      locs = l || {}; onec = o?.rows ? o : null; certs = c || {};
+      const [l, o, c, m] = await Promise.all([db('wh/locs'), db('wh/onec').catch(() => null), db('wh/certs').catch(() => null), db('settings/whManual').catch(() => null)]);
+      locs = l || {}; onec = o?.rows ? o : null; certs = c || {}; man = m || {};
       loadAsl();
       await pull(true);
     } catch (e) { err = e.status ? L('Омбор бўлими учун Firebase’да янги қоидаларни (firebase-rules.json) Publish қилиш керак.', 'Для раздела «Склад» нужно опубликовать новые правила Firebase (firebase-rules.json → Publish).', 'Publish the new Firebase rules (firebase-rules.json) to use the warehouse.') : L('Интернет алоқаси йўқ.', 'Нет связи с интернетом.', 'No internet connection.'); }
@@ -7826,15 +7826,15 @@ document.addEventListener('click', e => {
     for (const g of groups()) { const k = certCheck(g); if (!k) continue; const id = `${strip0(g.g)}|${serKey(g.s)}`, nm = `${g.n || g.g} · ${g.s}`, smp = g.lab + g.used;
       if (g.mk != null) {
         const need = g.mk - k.c.qty;
-        if (need > smp) w.push({ id, c: 'w', t: L(`${nm}: ${need - smp} та отбор (ОКК намунаси) ҳали белгиланмаган (маркировкаланган ${g.mk} − сертификат ${k.c.qty} = ${need}, белгиланган ${smp})`, `${nm}: отбор для ОКК: ${need - smp} шт. ещё не отмечено (маркировано ${g.mk} − сертификат ${k.c.qty} = ${need}, отмечено ${smp})`, `${nm}: ${need - smp} samples not marked yet (marked ${g.mk} − certificate ${k.c.qty} = ${need}, marked as samples ${smp})`) });
-        else if (need < smp) w.push({ id, c: 'e', t: L(`${nm}: фарқ бор — намуна ${smp} та белгиланган, лекин маркировкаланган ${g.mk} − сертификат ${k.c.qty} = ${need}`, `${nm}: есть разница — отмечено образцов ${smp}, но маркировано ${g.mk} − сертификат ${k.c.qty} = ${need}`, `${nm}: difference — ${smp} samples marked, but marked ${g.mk} − certificate ${k.c.qty} = ${need}`) });
-        if (g.sold > k.c.qty) w.push({ id, c: 'e', t: L(`${nm}: сертификатдан ${g.sold - k.c.qty} та ортиқ сотилган (сотилган ${g.sold}, сертификатда ${k.c.qty})`, `${nm}: продано на ${g.sold - k.c.qty} больше сертификата (продано ${g.sold}, в сертификате ${k.c.qty})`, `${nm}: ${g.sold - k.c.qty} sold over the certificate (sold ${g.sold}, certificate ${k.c.qty})`) });
-      } else if (k.base > k.c.qty) w.push({ id, c: 'e', t: L(`${nm}: фарқ бор — омбор рўйхатида намунасиз ${k.base} та, сертификатда ${k.c.qty} (${P(k.base - k.c.qty)})`, `${nm}: есть разница — в реестре без образцов ${k.base}, в сертификате ${k.c.qty} (${P(k.base - k.c.qty)})`, `${nm}: difference — ${k.base} on the register without samples, certificate ${k.c.qty} (${P(k.base - k.c.qty)})`) });
+        if (need > smp) w.push({ id, c: 'w', sh: L(`ОКК ${need - smp} та белгиланмаган`, `ОКК: не отмечено ${need - smp}`, `QC: ${need - smp} not marked`), t: L(`${nm}: ${need - smp} та отбор (ОКК намунаси) ҳали белгиланмаган (маркировкаланган ${g.mk} − сертификат ${k.c.qty} = ${need}, белгиланган ${smp})`, `${nm}: отбор для ОКК: ${need - smp} шт. ещё не отмечено (маркировано ${g.mk} − сертификат ${k.c.qty} = ${need}, отмечено ${smp})`, `${nm}: ${need - smp} samples not marked yet (marked ${g.mk} − certificate ${k.c.qty} = ${need}, marked as samples ${smp})`) });
+        else if (need < smp) w.push({ id, c: 'e', sh: L(`намуна ${smp - need} та ортиқ`, `образцов больше на ${smp - need}`, `${smp - need} extra samples`), t: L(`${nm}: фарқ бор — намуна ${smp} та белгиланган, лекин маркировкаланган ${g.mk} − сертификат ${k.c.qty} = ${need}`, `${nm}: есть разница — отмечено образцов ${smp}, но маркировано ${g.mk} − сертификат ${k.c.qty} = ${need}`, `${nm}: difference — ${smp} samples marked, but marked ${g.mk} − certificate ${k.c.qty} = ${need}`) });
+        if (g.sold > k.c.qty) w.push({ id, c: 'e', sh: L(`${g.sold - k.c.qty} та ортиқ сотилган`, `продано больше на ${g.sold - k.c.qty}`, `${g.sold - k.c.qty} oversold`), t: L(`${nm}: сертификатдан ${g.sold - k.c.qty} та ортиқ сотилган (сотилган ${g.sold}, сертификатда ${k.c.qty})`, `${nm}: продано на ${g.sold - k.c.qty} больше сертификата (продано ${g.sold}, в сертификате ${k.c.qty})`, `${nm}: ${g.sold - k.c.qty} sold over the certificate (sold ${g.sold}, certificate ${k.c.qty})`) });
+      } else if (k.base > k.c.qty) w.push({ id, c: 'e', sh: L(`рўйхатда ${P(k.base - k.c.qty)}`, `в реестре ${P(k.base - k.c.qty)}`, `register ${P(k.base - k.c.qty)}`), t: L(`${nm}: фарқ бор — омбор рўйхатида намунасиз ${k.base} та, сертификатда ${k.c.qty} (${P(k.base - k.c.qty)})`, `${nm}: есть разница — в реестре без образцов ${k.base}, в сертификате ${k.c.qty} (${P(k.base - k.c.qty)})`, `${nm}: difference — ${k.base} on the register without samples, certificate ${k.c.qty} (${P(k.base - k.c.qty)})`) });
       { const rc = got.get(id) || 0;
-        if (rc > k.c.qty) w.push({ id, c: 'e', t: L(`${nm}: омборга сертификатдан ${rc - k.c.qty} та ортиқ қабул қилинган (қабул ${rc}, сертификатда ${k.c.qty})`, `${nm}: на склад принято на ${rc - k.c.qty} больше сертификата (принято ${rc}, в сертификате ${k.c.qty})`, `${nm}: ${rc - k.c.qty} more received than the certificate (received ${rc}, certificate ${k.c.qty})`) });
-        else if (rc && rc < k.c.qty) w.push({ id, c: 'w', t: L(`${nm}: омборга сертификатдан ${k.c.qty - rc} та кам қабул қилинган (қабул ${rc}, сертификатда ${k.c.qty})`, `${nm}: на склад принято на ${k.c.qty - rc} меньше сертификата (принято ${rc}, в сертификате ${k.c.qty})`, `${nm}: ${k.c.qty - rc} fewer received than the certificate (received ${rc}, certificate ${k.c.qty})`) });
-        const sh = shipQ(id); if (sh > k.c.qty && !(g.sold > k.c.qty)) w.push({ id, c: 'e', t: L(`${nm}: омбордан сертификатдан ${sh - k.c.qty} та ортиқ жўнатилган (жўнатилган ${sh}, сертификатда ${k.c.qty})`, `${nm}: со склада отгружено на ${sh - k.c.qty} больше сертификата (отгружено ${sh}, в сертификате ${k.c.qty})`, `${nm}: ${sh - k.c.qty} more shipped than the certificate (shipped ${sh}, certificate ${k.c.qty})`) }); }
-      for (const [src, v] of k.months) w.push({ id, c: 'w', t: L(`${nm}: яроқлилик сертификатда ${ym(k.c.exp)}, ${src}’да ${v}`, `${nm}: срок годности в сертификате ${ym(k.c.exp)}, в ${src} ${v}`, `${nm}: expiry ${ym(k.c.exp)} in the certificate, ${v} in ${src}`) }); }
+        if (rc > k.c.qty) w.push({ id, c: 'e', sh: L(`${rc - k.c.qty} та ортиқ қабул`, `принято больше на ${rc - k.c.qty}`, `${rc - k.c.qty} over-received`), t: L(`${nm}: омборга сертификатдан ${rc - k.c.qty} та ортиқ қабул қилинган (қабул ${rc}, сертификатда ${k.c.qty})`, `${nm}: на склад принято на ${rc - k.c.qty} больше сертификата (принято ${rc}, в сертификате ${k.c.qty})`, `${nm}: ${rc - k.c.qty} more received than the certificate (received ${rc}, certificate ${k.c.qty})`) });
+        else if (rc && rc < k.c.qty) w.push({ id, c: 'w', sh: L(`${k.c.qty - rc} та кам қабул`, `принято меньше на ${k.c.qty - rc}`, `${k.c.qty - rc} under-received`), t: L(`${nm}: омборга сертификатдан ${k.c.qty - rc} та кам қабул қилинган (қабул ${rc}, сертификатда ${k.c.qty})`, `${nm}: на склад принято на ${k.c.qty - rc} меньше сертификата (принято ${rc}, в сертификате ${k.c.qty})`, `${nm}: ${k.c.qty - rc} fewer received than the certificate (received ${rc}, certificate ${k.c.qty})`) });
+        const sh = shipQ(id); if (sh > k.c.qty && !(g.sold > k.c.qty)) w.push({ id, c: 'e', sh: L(`${sh - k.c.qty} та ортиқ жўнатилган`, `отгружено больше на ${sh - k.c.qty}`, `${sh - k.c.qty} over-shipped`), t: L(`${nm}: омбордан сертификатдан ${sh - k.c.qty} та ортиқ жўнатилган (жўнатилган ${sh}, сертификатда ${k.c.qty})`, `${nm}: со склада отгружено на ${sh - k.c.qty} больше сертификата (отгружено ${sh}, в сертификате ${k.c.qty})`, `${nm}: ${sh - k.c.qty} more shipped than the certificate (shipped ${sh}, certificate ${k.c.qty})`) }); }
+      for (const [src, v] of k.months) w.push({ id, c: 'w', sh: L('муддат бошқача', 'срок отличается', 'expiry differs'), t: L(`${nm}: яроқлилик сертификатда ${ym(k.c.exp)}, ${src}’да ${v}`, `${nm}: срок годности в сертификате ${ym(k.c.exp)}, в ${src} ${v}`, `${nm}: expiry ${ym(k.c.exp)} in the certificate, ${v} in ${src}`) }); }
     return w;
   };
   // Reading a certificate («Аналитический паспорт готовой продукции»): the file name (452-26_Бевиксан_2980926_А.pdf)
@@ -7940,6 +7940,11 @@ document.addEventListener('click', e => {
     // Series Asl Belgisi says still have packs (marked − sold + returned > 0) are in the report even before anyone scans them.
     for (const [id, a] of aslS || []) { if (G.has(id) || !aslIn(a)) continue; const r = ownOf(a.gtin), n = r ? catName(r) : a.name?.uz || a.name?.ru || a.gtin;
       if (!filter || filter({ g: a.gtin, n, s: a.series, st: 'ok', loc: '' })) G.set(id, { g: r ? r[0] : a.gtin, n, s: a.series, ok: 0, lab: 0, used: 0, brak: 0, exp: 0, bad: 0, out: 0, boxes: 0 }); }
+    // Code-free entries (Alex 24.12: old QC samples and write-offs whose packs are gone, known only by medicine, series and
+    // count from the act): per series, kind okk (samples) or out (write-off).
+    const MI = new Map(); for (const m of Object.values(man || {})) { if (!m?.g || !(+m.q > 0)) continue; const id = `${strip0(m.g)}|${serKey(m.s)}`;
+      const e = MI.get(id) || { okk: 0, out: 0, g: m.g, n: m.n, s: m.s }; e[m.k === 'out' ? 'out' : 'okk'] += +m.q; MI.set(id, e);
+      if (!G.has(id) && (!filter || filter({ g: m.g, n: m.n, s: m.s, st: 'ok', loc: '' }))) G.set(id, { g: m.g, n: m.n, s: m.s, ok: 0, lab: 0, used: 0, brak: 0, exp: 0, bad: 0, out: 0, boxes: 0 }); }
     for (const g of G.values()) { const o = oneOf(g), a = aslS?.get(`${strip0(g.g)}|${serKey(g.s)}`); g.c1 = o ? o.reduce((t, r) => t + (+r.q || 0), 0) : null; g.e1 = o?.find(r => r.e)?.e || ''; g.ae = a?.exp ? dmy(a.exp) : ''; g.mk = a ? +a.marked || 0 : null; g.uns = a ? +a.uns || 0 : 0; g.sold = a ? (+a.sold || 0) - g.uns : null;
       g.e = g.ae || g.e1; g.dl = g.e ? daysTo(g.e) : null; g.ex = g.e && dnum(g.e) < today();
       // Alex, 2026-12-17: «келиб тушган ва сотилган ёки бошқа чиқимлар, охирида қолдиқ». Received = packs Asl Belgisi has marked
@@ -7948,9 +7953,14 @@ document.addEventListener('click', e => {
       g.back = a ? +a.back || 0 : 0; g.early = !!a && aslEarly(a);
       g.inn = a && g.mk > 0 && !g.early ? g.mk + g.back : null;
       // Asl Belgisi write-off notices count too (the same packs are usually on the register as written off: the larger counts), and other withdrawals
-      if (a) g.out = Math.max(g.out, +a.wo || 0); g.oth = g.lab + g.used + g.brak + g.out + (a ? +a.wd || 0 : 0);
-      g.left = g.inn == null ? null : g.inn - g.sold - g.oth; g.seen = g.ok + g.exp;
       g.scan = g.ok + g.lab + g.used + g.brak + g.exp + g.bad + g.out > 0;
+      if (a) g.out = Math.max(g.out, +a.wo || 0);
+      // A code-free count and scanned codes may be the same packs (samples get scanned later too): the larger one counts,
+      // so the code-free entry only adds what the scans do not cover yet.
+      const mi = MI.get(`${strip0(g.g)}|${serKey(g.s)}`); g.mO = mi?.okk || 0; g.mS = mi?.out || 0;
+      g.mOx = Math.max(0, g.mO - g.lab - g.used); g.used += g.mOx; g.mSx = Math.max(0, g.mS - g.out); g.out += g.mSx;
+      g.oth = g.lab + g.used + g.brak + g.out + (a ? +a.wd || 0 : 0);
+      g.left = g.inn == null ? null : g.inn - g.sold - g.oth; g.seen = g.ok + g.exp;
       g.dS = g.left == null || !g.scan ? null : g.seen - (g.left - g.uns);   // packs awaiting the buyer's signature have left the warehouse
       const base = g.left ?? (g.scan ? g.seen : null); g.d1 = g.c1 == null || base == null ? null : g.c1 - base; }
     return [...G.values()].sort((a, b) => String(a.n).localeCompare(String(b.n)) || String(a.s).localeCompare(String(b.s)));
@@ -8681,8 +8691,53 @@ document.addEventListener('click', e => {
     } catch (e) { if (expList?.k === k) expList = { k, st: 'err', msg: aslErrMsg(e) }; }
     draw();
   };
+  // «✍ Кодсиз ёзувлар» (Alex 24.12: «қолдиқда ОККга кетганлари ва списание қилинганлари ҳам бор экан»). Old samples and
+  // write-offs whose packs are gone: medicine, series, count and act, typed in or loaded from Excel by the admin. Kept in
+  // settings/whManual (admin writes, staff read), so no new Firebase rule. groups() takes them off the balance.
+  const manKind = v => /спис|ҳисоб|хисоб|out|write/i.test(String(v || '')) ? 'out' : 'okk';
+  const manId = m => fk(`${m.k}|${strip0(m.g)}|${serKey(m.s)}|${m.a || ''}|${m.d || ''}`).slice(0, 700);
+  const manRec = (g, sr, q, k, a, d, r) => { g = String(g || '').replace(/\D/g, ''); const own = g && ownOf(g);
+    return { g: own ? own[0] : g, n: own ? catName(own).slice(0, 120) : '', s: serNorm(String(sr || '').trim()).slice(0, 40), q: Math.round(+String(q || '').replace(/[\s\u00a0]/g, '').replace(',', '.') || 0), k, a: String(a || '').trim().slice(0, 60), d: String(d || '').trim().slice(0, 20), r: String(r || '').trim().slice(0, 200), by: me(), t: Date.now() }; };
+  const manOk = m => /^\d{8,14}$/.test(m.g) && m.s && m.q > 0 && m.q <= 1e6;
+  const manSave = async list => {
+    const ok = list.filter(manOk), bad = list.length - ok.length; if (!ok.length) return alert(L('Ёзиладиган тўғри қатор йўқ (GTIN, серия ва сон керак).', 'Нет верных строк (нужны GTIN, серия и количество).', 'No valid rows (GTIN, series and count needed).'));
+    const o = {}, sum = { okk: 0, out: 0 }; for (const m of ok) { o[manId(m)] = m; sum[m.k] += m.q; }
+    if (!confirm(L(`${ok.length} та ёзув сақлансинми? ОКК: ${sum.okk} қадоқ, списание: ${sum.out} қадоқ.${bad ? ` ${bad} та қатор ўтказиб юборилади.` : ''} Шу серия, акт ва сана билан аввалги ёзув бўлса, у алмаштирилади.`, `Сохранить ${ok.length} записей? ОКК: ${sum.okk} уп., списание: ${sum.out} уп.${bad ? ` Пропущено строк: ${bad}.` : ''} Запись с той же серией, актом и датой заменяется.`, `Save ${ok.length} entries? QC: ${sum.okk} packs, write-off: ${sum.out} packs.${bad ? ` ${bad} rows skipped.` : ''} An entry with the same series, act and date is replaced.`))) return;
+    try { await db('settings/whManual', 'PATCH', o); Object.assign(man, o); manForm = false; draw(); }
+    catch { alert(L('Сақлаб бўлмади: бу ёзувларни фақат администратор киритади.', 'Не удалось сохранить: эти записи вносит только администратор.', 'Could not save: only the admin can add these.')); }
+  };
+  const manHead = () => ['GTIN', L('Серия', 'Серия', 'Series'), L('Сони', 'Количество', 'Count'), L('Тури (ОКК ёки списание)', 'Тип (ОКК или списание)', 'Kind (ОКК or списание)'), L('Акт рақами', 'Номер акта', 'Act number'), L('Сана', 'Дата', 'Date'), L('Изоҳ', 'Примечание', 'Note'), L('Дори (маълумот учун)', 'Препарат (для справки)', 'Medicine (for reference)')];
+  const manTpl = async () => { const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(L('Кодсиз ёзувлар', 'Записи без кодов', 'Code-free entries'));
+    const h = ws.addRow(manHead()); h.font = { bold: true }; ws.addRow(['04780090865845', '001 01 26', 57, 'ОКК', '82-25', '15.01.2026', '', 'Акселон']);
+    ws.columns.forEach((c, i) => { c.width = [16, 12, 9, 22, 12, 12, 24, 30][i]; }); ws.getColumn(1).numFmt = '@'; ws.getColumn(2).numFmt = '@';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = 'Kodsiz-yozuvlar-shablon.xlsx'; document.body.append(a); a.click(); a.remove(); };
+  const manRead = async f => {
+    if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'vendor/xlsx.full.min.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false });
+    const hi = rows.findIndex(r => r.some(c => /^gtin$/i.test(String(c).trim())) && r.some(c => /^серия$/i.test(String(c).trim())));
+    if (hi < 0) throw new Error(L('Файлда «GTIN» ва «Серия» устунлари топилмади. Шаблонни юклаб олинг.', 'В файле нет столбцов «GTIN» и «Серия». Скачайте шаблон.', 'The file has no «GTIN» and «Серия» columns. Download the template.'));
+    const h = rows[hi].map(c => String(c).trim().toLowerCase()), col = re => h.findIndex(x => re.test(x));
+    const cg = col(/^gtin$/), cs = col(/^серия$/), cq = col(/^(сони|количество|кол-во|count)/), ck = col(/^(тури|тип|kind)/), ca = col(/акт/), cd = col(/^(сана|дата|date)/), cr = col(/^(изоҳ|примечание|note)/);
+    if (cq < 0) throw new Error(L('«Сони» устуни топилмади.', 'Нет столбца «Количество».', 'No «Count» column.'));
+    return rows.slice(hi + 1).filter(r => String(r[cg] || '').trim()).map(r => manRec(r[cg], r[cs], r[cq], manKind(ck < 0 ? '' : r[ck]), ca < 0 ? '' : r[ca], cd < 0 ? '' : r[cd], cr < 0 ? '' : r[cr]));
+  };
+  // The entry form; `f` fills it in advance (the certificate tab's button: medicine, series and the missing samples).
+  const manFormHtml = f => { f = typeof f === 'object' ? f : {}; return `<div class="whform whmanf"><label><span>GTIN</span><input name="mg" maxlength="14" inputmode="numeric" value="${H(f.g || '')}"></label><label><span>${H(L('Серия', 'Серия', 'Series'))}</span><input name="ms" maxlength="40" value="${H(f.s || '')}"></label><label><span>${H(L('Сони', 'Количество', 'Count'))}</span><input name="mq" inputmode="numeric" maxlength="8" value="${H(f.q || '')}"></label><label><span>${H(L('Тури', 'Тип', 'Kind'))}</span><select name="mk"><option value="okk">ОКК</option><option value="out"${f.k === 'out' ? ' selected' : ''}>${H(L('Списание', 'Списание', 'Write-off'))}</option></select></label><label><span>${H(L('Акт рақами', 'Номер акта', 'Act number'))}</span><input name="ma" maxlength="60"></label><label><span>${H(L('Сана', 'Дата', 'Date'))}</span><input name="md" maxlength="20" placeholder="18.04.2026" value="${H(f.d || '')}"></label><label><span>${H(L('Изоҳ', 'Примечание', 'Note'))}</span><input name="mr" maxlength="200"></label><button type="button" class="go" data-msave>✓ ${H(L('Сақлаш', 'Сохранить', 'Save'))}</button>${f.cert ? `<button type="button" class="copy" data-mnew>✕</button>` : ''}</div>`; };
+  const manHtml = () => {
+    const l = Object.entries(man || {}).filter(([, m]) => m?.g).sort((a, b) => String(a[1].n).localeCompare(String(b[1].n)) || String(a[1].s).localeCompare(String(b[1].s)));
+    if (!ADM() && !l.length) return '';
+    const sm = k => l.reduce((t, [, m]) => t + (m.k === k ? +m.q || 0 : 0), 0), kn = k => k === 'out' ? L('списание', 'списание', 'write-off') : 'ОКК';
+    let h = `<details class="whexp whman"${manForm ? ' open' : ''}><summary>✍ ${H(L(`Кодсиз ёзувлар: эски ОКК намуналари ва списание (${l.length} та · ОКК ${sm('okk')} · списание ${sm('out')})`, `Записи без кодов: старые образцы ОКК и списание (${l.length} · ОКК ${sm('okk')} · списание ${sm('out')})`, `Code-free entries: old QC samples and write-offs (${l.length} · QC ${sm('okk')} · write-off ${sm('out')})`))}</summary>`
+      + `<p class="s">${H(L('Қадоғи қўлда йўқ, коди сканер қилинмаган эски ОКК намуналари ва списаниелар акт бўйича серия ва сон билан ёзилади. Улар «Отбор ОКК» ва «Списано» устунларига қўшилиб, «по учёту» қолдиғидан айрилади. Шу сериянинг кодлари кейин сканер қилинса, иккисидан каттаси олинади, бир қадоқ икки марта айрилмайди. Asl Belgisi’да ҳисобдан чиқариш бу эмас: у кодлар билан алоҳида қилинади.', 'Старые образцы ОКК и списания без кодов (упаковок нет) вносятся по акту: серия и количество. Они прибавляются к столбцам «Отбор ОКК» и «Списано» и вычитаются из остатка «по учёту». Если коды этой серии потом отсканируют, берётся большее из двух, одна упаковка не вычитается дважды. Это не списание в Asl Belgisi: там оно делается отдельно, по кодам.', 'Old QC samples and write-offs without codes (the packs are gone) are entered from the act: series and count. They are added to the «QC samples» and «Written off» columns and taken off the book balance. If codes of the series are scanned later, the larger of the two counts, so no pack is taken off twice. This is not the Asl Belgisi write-off, which is done separately with codes.'))}</p>`;
+    if (ADM()) h += `<div class="whbar"><button type="button" class="copy" data-mtpl>⬇ ${H(L('Шаблон', 'Шаблон', 'Template'))}</button><label class="copy whfile">📂 ${H(L('Excel’дан юклаш', 'Загрузить из Excel', 'Load from Excel'))}<input type="file" name="man" accept=".xlsx,.xls,.csv" hidden></label><button type="button" class="copy" data-mnew>＋ ${H(L('Битта қўшиш', 'Добавить одну', 'Add one'))}</button></div>`;
+    if (ADM() && manForm && !manForm.cert) h += manFormHtml(manForm);
+    if (l.length) h += `<div class="whtbl"><table class="whmt"><tr><th>${H(L('Дори', 'Препарат', 'Medicine'))}</th><th>${H(L('Серия', 'Серия', 'Series'))}</th><th>${H(L('Тури', 'Тип', 'Kind'))}</th><th class="n">${H(L('Сони', 'Кол-во', 'Count'))}</th><th>${H(L('Акт', 'Акт', 'Act'))}</th><th>${H(L('Сана', 'Дата', 'Date'))}</th><th>${H(L('Ким', 'Кто', 'By'))}</th>${ADM() ? '<th></th>' : ''}</tr>`
+      + l.slice(0, 600).map(([id, m]) => `<tr><td>${H(m.n || m.g)}</td><td>${H(m.s)}</td><td>${H(kn(m.k))}</td><td class="n">${+m.q || 0}</td><td>${H(m.a || '')}</td><td>${H(m.d || '')}</td><td>${H(m.by || '')}</td>${ADM() ? `<td><button type="button" class="copy" data-mdel="${H(id)}">✕</button></td>` : ''}</tr>`).join('') + `</table></div>`
+      + (ADM() ? `<div class="whbar"><button type="button" class="copy" data-mdelall>🗑 ${H(L('Ҳаммасини ўчириш', 'Удалить все', 'Delete all'))}</button></div>` : '');
+    return h + `</details>`;
+  };
   const reportHtml = () => {
-    const W2 = new Set(warnings().map(w => w.id)), G = groups(fil()), T = k => G.reduce((t, g) => t + (k === 'lab' ? g.lab + g.used : g[k]), 0);
+    const W2 = new Map(); for (const w of warnings()) W2.set(w.id, [...(W2.get(w.id) || []), w]); const G = groups(fil()), T = k => G.reduce((t, g) => t + (k === 'lab' ? g.lab + g.used : g[k]), 0);
     const exQ = G.filter(g => g.ex).reduce((t, g) => t + g.ok, 0);
     let s = `<div class="whf"><input type="search" name="q" value="${H(q)}" placeholder="${H(L('Дори, серия ёки GTIN бўйича саралаш', 'Фильтр: препарат, серия или GTIN', 'Filter: medicine, series or GTIN'))}"><label class="copy whfile">📎 ${H(L('1С файлини бириктириш', 'Прикрепить файл 1С', 'Attach the 1C file'))}<input type="file" name="onec" accept=".xls,.xlsx,.csv" hidden></label><button type="button" class="copy" data-xl>⬇ Excel</button><button type="button" class="copy" data-print>🖨 ${H(L('Чоп этиш', 'Печать', 'Print'))}</button><button type="button" class="copy" data-rel>↻</button></div>`;
     if (onec) s += `<p class="s">📎 1С: <b>${H(onec.title || onec.file)}</b> · ${onec.rows.length} ${H(L('қатор', 'строк', 'rows'))} · ${H(onec.at)}${onec.by ? ` · ${H(onec.by)}` : ''}</p>`;
@@ -8708,7 +8763,7 @@ document.addEventListener('click', e => {
     const P = d => d == null ? '<span class="z">—</span>' : d ? `<span class="er">${d > 0 ? '+' : ''}${d}</span>` : '<span class="okk">✓</span>';
     const A = !!aslS, n0 = v => v == null ? '<span class="z">—</span>' : v ? v : '<span class="z">0</span>';
     const hd = (t, cls) => `<th class="n ${cls}">${H(t)}</th>`;
-    const head = `<tr><th rowspan="2">${H(L('Дори · серия', 'Препарат · серия', 'Medicine · series'))}</th><th rowspan="2">${H(L('Яроқлилик', 'Срок', 'Expiry'))}</th>${A ? `<th colspan="3" class="gi">⬇ ${H(L('КИРИМ', 'ПРИХОД', 'IN'))}</th>` : ''}<th colspan="${A ? 5 : 4}" class="go">⬆ ${H(L('ЧИҚИМ', 'РАСХОД', 'OUT'))}</th><th colspan="${(A ? 3 : 1) + (onec ? 2 : 0)}" class="gl">= ${H(L('ҚОЛДИҚ', 'ОСТАТОК', 'BALANCE'))}</th><th rowspan="2">📄</th></tr><tr>`
+    const head = `<tr><th rowspan="2">${H(L('Дори · серия', 'Препарат · серия', 'Medicine · series'))}</th><th rowspan="2">${H(L('Яроқлилик', 'Срок', 'Expiry'))}</th>${A ? `<th colspan="3" class="gi">⬇ ${H(L('КИРИМ', 'ПРИХОД', 'IN'))}</th>` : ''}<th colspan="${A ? 5 : 4}" class="go">⬆ ${H(L('ЧИҚИМ', 'РАСХОД', 'OUT'))}</th><th colspan="${(A ? 3 : 1) + (onec ? 2 : 0)}" class="gl">= ${H(L('ҚОЛДИҚ', 'ОСТАТОК', 'BALANCE'))}</th><th rowspan="2">📄 ${H(L('Сертификат', 'Сертификат', 'Certificate'))}</th></tr><tr>`
       + (A ? hd(L('Кодланган', 'Маркировано', 'Marked'), 'si') + hd(L('Қайтган', 'Возврат', 'Returned'), 'si') + hd(L('Жами', 'Итого', 'Total'), 'si') + hd(L('Сотилган', 'Продано', 'Sold'), 'so') : '')
       + hd(L('Отбор ОКК', 'Отбор ОКК', 'QC samples'), 'so') + hd(L('Брак', 'Брак', 'Defect'), 'so') + hd(L('Ҳисобдан чиқ.', 'Списано', 'Written off'), 'so') + hd(L('Жами', 'Итого', 'Total'), 'so')
       + (A ? hd(L('Ҳисоб бўйича', 'По учёту', 'Book'), 'sl') : '') + hd(L('Омборда (скан)', 'На складе (скан)', 'In stock (scan)'), 'sl') + (A ? hd(L('Фарқ', 'Разн.', 'Diff'), 'sl') : '') + (onec ? hd('1С', 'sl') + hd(L('1С фарқи', 'Разн. 1С', '1C diff'), 'sl') : '') + `</tr>`;
@@ -8720,7 +8775,7 @@ document.addEventListener('click', e => {
         + (A ? `<td class="n wl">${g.left == null ? dash : `<b class="${g.left < 0 ? 'er' : ''}">${g.left}</b>${unsTag(g)}`}</td>` : '')
         + `<td class="n">${g.scan ? c('ok', g.ok) : `<span class="z" title="${H(L('Бу серия омборда ҳали сканланмаган', 'Серия на складе ещё не сканировалась', 'Not scanned in the warehouse yet'))}">${H(L('сканланмаган', 'не скан.', 'not scanned'))}</span>`}${[ch('exp', g.exp, ST.exp[1]), ch('bad', g.bad, ST.bad[1])].filter(Boolean).map(x => `<span class="whcs">${x}</span>`).join('')}</td>`
         + (A ? `<td class="n">${P(g.dS)}</td>` : '') + (onec ? `<td class="n">${g.c1 ?? '<span class="z">—</span>'}</td><td class="n">${P(g.d1)}</td>` : '')
-        + `<td>${(k => !k ? '<span class="z">—</span>' : `<span class="${W2.has(id) ? 'er' : 'okk'}" title="№ ${H(k.c.no || '')}">${k.c.qty}${W2.has(id) ? ' ⚠' : ' ✓'}</span>`)(certCheck(g))}</td></tr>`; };
+        + `<td>${(k => !k ? '<span class="z">—</span>' : `<span class="${W2.has(id) ? 'er' : 'okk'}" title="№ ${H(k.c.no || '')}${W2.has(id) ? '\n' + H(W2.get(id).map(w => w.t).join('\n')) : ''}">${k.c.qty}${W2.has(id) ? ' ⚠' : ' ✓'}</span>${W2.has(id) ? `<br><small class="er">${H(W2.get(id).map(w => w.sh).filter(Boolean).join(', '))}</small>` : ''}`)(certCheck(g))}</td></tr>`; };
     // Total row: the flow columns over the series with a known balance (so КИРИМ − ЧИҚИМ = ҚОЛДИҚ holds), the scan over all.
     const R = A ? F : G, sm = (l, k) => l.reduce((t, g) => t + (typeof k === 'function' ? k(g) : +g[k] || 0), 0), scanned = G.filter(g => g.scan);
     const tot = `<tr class="tot"><td>${H(L('ЖАМИ', 'ИТОГО', 'TOTAL'))}${A && F.length < G.length ? ` <small title="${H(L('Кирим ва қолдиқ фақат Asl Belgisi бўйича тўлиқ ҳисобланган сериялар бўйича', 'Приход и остаток — только по сериям, полностью посчитанным по Asl Belgisi', 'Received and balance only over series fully counted from Asl Belgisi'))}">(${F.length} ${H(L('серия', 'серий', 'series'))})</small>` : ''}</td><td></td>`
@@ -8740,6 +8795,7 @@ document.addEventListener('click', e => {
       return `<div class="whrc"><h4><span><button type="button" class="whn" data-med='${H(JSON.stringify([g.g, g.s]))}'>${H(g.n || g.g)}</button> <small>· ${H(g.s || '—')}</small> ${expTag(g)}${qTag(g)}</span><span class="whbg ${badge[0]}">${H(badge[1])}</span></h4>${A ? g.inn == null ? '<div class="whbar2"></div>' : bar(g.inn, g.sold || 0, g.oth, Math.max(g.left || 0, 0)) : ''}`
         + `<div class="whled">${led}</div><div class="whft">${chips}</div><div class="whact">${acts}</div></div>`; };
     s += !G.length ? '' : V === 'c' ? `<div class="whrcs">${G.map(card).join('')}</div><details class="whexp whnt"${noteOpen ? ' open' : ''}><summary>ℹ ${H(L('Устунлар қандай ҳисобланади', 'Как считаются столбцы', 'How the columns are counted'))}</summary><p class="s whnote">${H(repNote())}</p></details>` : `<div class="whtbl whrep"><table><thead>${head}</thead><tbody>${G.map(row).join('')}${tot}</tbody></table></div><details class="whexp whnt"${noteOpen ? ' open' : ''}><summary>ℹ ${H(L('Устунлар қандай ҳисобланади', 'Как считаются столбцы', 'How the columns are counted'))}</summary><p class="s whnote">${H(repNote())}</p></details>`;
+    s += manHtml();
     if (!G.length) s +=
       `<p class="s">${H(L('Омбор рўйхатида ҳали код йўқ. «📍 Жойлаш» режимида кодларни ўқитинг.', 'В реестре склада пока нет кодов. Сканируйте их в режиме «📍 Размещение».', 'The register is empty. Scan codes in «📍 Put away» mode.'))}</p>`;
     if (onec) { const G2 = groups(), miss = onec.rows.filter(r => r.q > 0 && !G2.some(g => (oneOf(g) || []).includes(r)) && (!q || letters(`${r.n} ${r.s}`).includes(letters(q))));
@@ -8828,9 +8884,10 @@ document.addEventListener('click', e => {
       if (Q.length) s += `<h4 class="whh">🟡 ${H(L('Карантинда: ОКК сертификати кутилмоқда', 'В карантине: ждут сертификат ОКК', 'In quarantine: waiting for the QC certificate'))} · ${Q.length}</h4><div class="whtbl whqt"><table><tr><th>${H(L('Дори · серия', 'Препарат · серия', 'Medicine · series'))}</th><th>${H(L('Қабул қилинган', 'Принято', 'Received'))}</th><th>${H(L('Қачондан бери', 'С какого дня', 'Since'))}</th></tr>`
         + Q.slice(0, 200).map(([k, x]) => `<tr><td><button type="button" class="whn" data-med='${H(JSON.stringify([x.g, x.s]))}'>${H(x.n || x.g)}</button> <small>· ${H(x.s)}</small></td><td>${got.get(k) || 0}</td><td>${H(fmt(x.rc).slice(0, 10))} <small>· ${Math.max(Math.floor((Date.now() - x.rc) / 864e5), 0)} ${H(L('кун', 'дн.', 'd'))}</small></td></tr>`).join('') + `</table></div>`; }
     const ids = Object.keys(certs).sort((a, b) => certs[b].t - certs[a].t);
+    if (ADM() && manForm?.cert) s += `<p class="s w">🧪 ${H(L('Коди сканер қилинмаган ОКК намуналарини акт бўйича ёзиш. Сақлангач «Отбор» шу сонга кўпаяди ва «по учёту» камаяди; кейин шу сериянинг коди «Отбор ОКК» билан сканер қилинса, иккисидан каттаси олинади.', 'Запись образцов ОКК без сканирования кодов, по акту. После сохранения «Отбор» увеличится, а остаток «по учёту» уменьшится; если потом коды этой серии отсканируют в «Отбор ОКК», берётся большее из двух.', 'Recording QC samples from the act, without scanning. After saving, samples grow and the book balance falls; codes scanned later count only above this number.'))}</p>` + manFormHtml(manForm);
     s += ids.length ? `<div class="whtbl"><table><tr><th>№</th><th>${H(L('Дори · серия', 'Препарат · серия', 'Medicine · series'))}</th><th>${H(L('Яроқли', 'Годен до', 'Expires'))}</th><th>${H(L('Сертификат', 'Сертификат', 'Certificate'))}</th><th>${H(L('Маркировкаланган', 'Маркировано', 'Marked'))}</th><th>${H(L('Отбор (керак / белгиланган)', 'Отбор (нужно / отмечено)', 'Отбор (due / marked)'))}</th><th>${H(L('Сотилган', 'Продано', 'Sold'))}</th><th>${H(L('Яна сотиш мумкин', 'Можно ещё продать', 'Still sellable'))}</th><th></th></tr>`
       + ids.map(id => { const c = certs[id], gid = `${strip0(c.g)}|${serKey(c.s)}`, g = groups(x => `${strip0(x.g)}|${serKey(x.s)}` === gid)[0], smp = g ? g.lab + g.used : 0, need = g?.mk != null ? g.mk - c.qty : null, bad = W.some(w => w.id === gid);
-        return `<tr class="${bad ? 'bad' : ''}"><td>${H(c.no || '')}</td><td><button type="button" class="whn" data-med='${H(JSON.stringify([c.g, c.s]))}'>${H(c.n || c.g)}</button> <small>· ${H(c.s)}</small></td><td>${H(c.exp || '')}</td><td><b>${c.qty}</b></td><td>${g?.mk ?? '—'}</td><td>${need == null ? `— / ${smp}` : `<span class="${need === smp ? 'okk' : 'er'}">${need} / ${smp}</span>`}</td><td>${g?.sold ?? '—'}</td><td>${g?.sold != null ? `<span class="${c.qty - g.sold < 0 ? 'er' : ''}">${c.qty - g.sold}</span>` : '—'}</td><td>${c.f ? `<button type="button" class="copy" data-pdf="${H(id)}">📄 PDF</button>` : ''}${can('cert') ? `<button type="button" class="copy" data-certdel="${H(id)}">🗑</button>` : ''}</td></tr>`; }).join('') + `</table></div>`
+        return `<tr class="${bad ? 'bad' : ''}"><td>${H(c.no || '')}</td><td><button type="button" class="whn" data-med='${H(JSON.stringify([c.g, c.s]))}'>${H(c.n || c.g)}</button> <small>· ${H(c.s)}</small></td><td>${H(c.exp || '')}</td><td><b>${c.qty}</b></td><td>${g?.mk ?? '—'}</td><td>${need == null ? `— / ${smp}` : `<span class="${need === smp ? 'okk' : 'er'}">${need} / ${smp}</span>`}${Object.entries(man || {}).filter(([, m]) => m?.k === 'okk' && `${strip0(m.g)}|${serKey(m.s)}` === gid).map(([mid, m]) => `<br><small title="${H(L('Кодсиз ёзув (акт бўйича)', 'Запись без кодов (по акту)', 'Code-free entry (from the act)'))}">✍ ${+m.q || 0}${m.a ? ` · акт ${H(m.a)}` : ''}</small>${ADM() ? ` <button type="button" class="copy" data-mdel="${H(mid)}" title="${H(L('Бекор қилиш', 'Отменить', 'Cancel'))}">✕</button>` : ''}`).join('')}${ADM() && need != null && need > smp ? `<br><button type="button" class="copy" data-mokk='${H(JSON.stringify([c.g, c.s, need - smp]))}'>🧪 ${H(L(`ОККга қўлда ўтказиш (${need - smp})`, `Перевести в ОКК вручную (${need - smp})`, `Move to QC by hand (${need - smp})`))}</button>` : ''}</td><td>${g?.sold ?? '—'}</td><td>${g?.sold != null ? `<span class="${c.qty - g.sold < 0 ? 'er' : ''}">${c.qty - g.sold}</span>` : '—'}</td><td>${c.f ? `<button type="button" class="copy" data-pdf="${H(id)}">📄 PDF</button>` : ''}${can('cert') ? `<button type="button" class="copy" data-certdel="${H(id)}">🗑</button>` : ''}</td></tr>`; }).join('') + `</table></div>`
       : `<p class="s">${H(L('Ҳали сертификат юкланмаган.', 'Сертификатов пока нет.', 'No certificates yet.'))}</p>`;
     return s;
   };
@@ -8955,6 +9012,15 @@ document.addEventListener('click', e => {
     if (t.matches('[data-paste]')) { if (!mode || noPlace() || imp?.busy) return; return impRun(); }
     if (t.matches('[data-impgo]')) return impWrite();
     if (t.matches('[data-impx]')) { imp = null; return draw(); }
+    if (t.matches('[data-mtpl]')) return manTpl();
+    if (t.matches('[data-mnew]')) { manForm = manForm ? false : true; return draw(); }
+    if (t.dataset.mokk) { const [g, sr, q] = JSON.parse(t.dataset.mokk); manForm = { g: strip0(g).padStart(14, '0'), s: sr, q, k: 'okk', d: new Date().toLocaleDateString('ru-RU'), cert: 1 }; draw(); return box.querySelector('.whmanf [name="ma"]')?.focus(); }
+    if (t.matches('[data-msave]')) { const f = t.closest('.whmanf'), v = n => f.querySelector(`[name="${n}"]`)?.value || '';
+      return manSave([manRec(v('mg'), v('ms'), v('mq'), v('mk') === 'out' ? 'out' : 'okk', v('ma'), v('md'), v('mr'))]); }
+    if (t.dataset.mdel) { const id = t.dataset.mdel, m = man[id]; if (!m || !confirm(L(`Ўчирилсинми? ${m.n || m.g} · ${m.s} · ${m.q}`, `Удалить? ${m.n || m.g} · ${m.s} · ${m.q}`, `Delete? ${m.n || m.g} · ${m.s} · ${m.q}`))) return;
+      try { await db(`settings/whManual/${id}`, 'DELETE'); delete man[id]; } catch { alert(L('Ўчириб бўлмади.', 'Не удалось удалить.', 'Could not delete.')); } return draw(); }
+    if (t.matches('[data-mdelall]')) { const n = Object.keys(man).length; if (!n || !confirm(L(`Ҳамма ${n} та кодсиз ёзув ўчирилсинми?`, `Удалить все записи без кодов (${n})?`, `Delete all ${n} code-free entries?`))) return;
+      try { await db('settings/whManual', 'DELETE'); man = {}; } catch { alert(L('Ўчириб бўлмади.', 'Не удалось удалить.', 'Could not delete.')); } return draw(); }
     if (t.matches('[data-xl]')) { if (log == null) await loadLog(); return exportX(); }
     if (t.matches('[data-print]')) return printReport();
     if (t.matches('[data-rel]')) { await loadAll(); log = null; draw(); return loadLog(); }
@@ -9013,6 +9079,7 @@ document.addEventListener('click', e => {
     if (el.dataset?.pk && pick) { el.checked ? pick.sel.add(el.dataset.pk) : pick.sel.delete(el.dataset.pk); return draw(); }
     if (el.matches?.('[data-pl]') && pick) { pick.selLoose = el.checked; return draw(); }
     if (el.name === 'cert' && el.files[0]) return certFiles([...el.files].slice(0, 40));
+    if (el.name === 'man' && el.files[0]) { const f = el.files[0]; el.value = ''; try { return await manSave(await manRead(f)); } catch (x) { return alert(x.message || L('Файлни ўқиб бўлмади.', 'Не удалось прочитать файл.', 'Could not read the file.')); } }
     if ((el.name === 'impf' || el.name === 'impi') && el.files[0]) { const fl = [...el.files].slice(0, 60); el.value = ''; return impFiles(fl, el.name === 'impi'); }
     if (el.name === 'impbx' && imp) { imp.bx = el.value; return; }
     if (el.name === 'onec' && el.files[0]) {
