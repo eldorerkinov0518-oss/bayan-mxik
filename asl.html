@@ -1072,6 +1072,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     wait: [L('текширилмоқда…', 'проверяется…', 'checking…'), 'gy'] };
   const accK = d => d.acc?.st || (dKind(d) === 'i' && d.s && ours(d.s) && +d.s.total >= 0 && d.type !== 'CANCELLED_INVOICE' && ['SUCCESS', 'PARTIALLY_PROCESSED'].includes(d.status) ? 'wait' : '');
   const accT = d => { const a = d.acc || {}, k = accK(d);
+    if (k === 'yes' && d.status === 'ERROR') return L('Харидор Didox’да имзолаган, лекин Asl Belgisi бу ҳужжатни қабул қилмаган: у бўйича кодлар ҳеч кимга ўтмаган', 'Покупатель подписал в Didox, но Asl Belgisi этот документ не принял: по нему коды никуда не перешли', 'The buyer signed it in Didox, but Asl Belgisi refused it: no codes moved by it');
     return k === 'yes' ? L(`Харидор Didox’да имзолаган: кодлар ${a.who || a.whoTin || 'харидор'}га ўтган`, `Покупатель подписал в Didox: коды перешли к ${a.who || a.whoTin || 'покупателю'}`, `Signed by the buyer in Didox: the codes went to ${a.who || a.whoTin || 'the buyer'}`)
       : k === 'no' ? L(`Кодлар ҳали Bayan’да: харидор Didox’да имзоламаган ёки рад этган${a.since ? ' (' + dmyhm(a.since) + ' дан бери)' : ''}`, `Коды ещё у Bayan: покупатель не подписал в Didox или отказал${a.since ? ' (с ' + dmyhm(a.since) + ')' : ''}`, `The codes are still Bayan’s: the buyer has not signed in Didox or refused${a.since ? ' (since ' + dmyhm(a.since) + ')' : ''}`)
       : k === 'back' ? L('Кодлар Bayan’га қайтган: бу фактура бўйича қайтариш бор', 'Коды вернулись к Bayan: по этому счёту-фактуре есть возврат', 'The codes came back to Bayan: this invoice has a return')
@@ -1082,7 +1083,18 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   // problems/<id>.json) and the later document that did the same work again (d.pb.redo).
   const isBad = d => d.status === 'ERROR' || d.status === 'PARTIALLY_PROCESSED' || d.warn;
   const isFail = d => d.status === 'ERROR' || d.status === 'PARTIALLY_PROCESSED';   // a warning alone is not a failure
-  const pbOpen = d => isFail(d) && !d.pb?.redo;
+  // The same work sent again and accepted. The server links a later document of the same FacturaId (d.pb.redo); an invoice resent
+  // from Didox gets a new FacturaId, so a later accepted invoice with the same number, seller and buyer within 90 days counts too
+  // (Alex 24.12, № 0000054: refused at 11:39 and 14:11, the third send at 14:11 was accepted).
+  const RDX = new WeakMap();
+  const redoOf = d => { if (d.pb?.redo) return { id: d.pb.redo, no: d.pb.redoNo, date: d.pb.redoDate };
+    const L0 = docs?.docs; if (!L0 || dKind(d) !== 'i' || !d.s?.no) return null;
+    let m = RDX.get(L0); if (!m) { m = new Map(); RDX.set(L0, m);
+      L0.forEach(x => { if (dKind(x) === 'i' && x.s?.no && ['SUCCESS', 'PARTIALLY_PROCESSED'].includes(x.status)) { const k = [x.s.no, x.s.sellerTin || '', x.s.buyerTin || ''].join('|'); (m.get(k) || m.set(k, []).get(k)).push(x); } }); }
+    const t0 = Date.parse(d.date) || 0, r = (m.get([d.s.no, d.s.sellerTin || '', d.s.buyerTin || ''].join('|')) || [])
+      .filter(x => { const t = Date.parse(x.date) || 0; return x.id !== d.id && t > t0 && t - t0 < 90 * 864e5; }).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+    return r ? { id: r.id, no: r.s.no, date: r.date } : null; };
+  const pbOpen = d => isFail(d) && !redoOf(d);
   // Alex 21.12 «ҳаммасини тўғирла»: invoices whose codes a scanner typed in the Russian layout (Asl Belgisi refused them, so the
   // codes did not move to the buyer). The keys map back to the US layout; the list goes to Excel for the corrections in Didox.
   // Russian and Uzbek Cyrillic keyboards (ў = O, қ = S, ғ = -, ҳ = =; the slash key types «.» and «,», Shift+7 «?»); Uzbek Latin types ʻ for '.
@@ -1104,8 +1116,8 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     if (ok && ok === lookAlike(c)) return L('кириллча ўхшаш ҳарф', 'похожая кириллическая буква', 'look-alike Cyrillic letter');
     return L('аниқланмади', 'не определено', 'not found'); };
   const isCyr = d => (d.pb?.kinds || []).some(k => k[1] === 'invalid-code-character');
-  const pbB = d => !isFail(d) ? '' : d.pb?.redo ? ` <span class="b gr" title="${esc(L(`Кейин шу иш қайта юборилган ва бажарилган: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Позже эта работа отправлена заново и обработана: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`, `Sent again later and done: ${d.pb.redoNo || ''} ${dmyhm(d.pb.redoDate)}`))}">${L('↻ қайта бажарилган', '↻ исправлен позже', '↻ redone later')}</span>`
-    : ` <span class="b rd" title="${esc((d.pb?.kinds || []).map(([st, r, n]) => resTxt(st, r) + ' — ' + n).join('\n') || (d.pb?.why || []).join('\n') || L('Сабаби кейинги янгиланишда ўқилади', 'Причина будет прочитана при следующем обновлении', 'The reason is read on the next update'))}">${L('ҳал қилинмаган', 'не исправлен', 'not fixed')}</span>`;
+  const pbB = d => { const rd = isFail(d) && redoOf(d); return !isFail(d) ? '' : rd ? ` <span class="b gr" title="${esc(L(`Кейин шу иш қайта юборилган ва бажарилган: ${rd.no || ''} ${dmyhm(rd.date)}`, `Позже эта работа отправлена заново и обработана: ${rd.no || ''} ${dmyhm(rd.date)}`, `Sent again later and done: ${rd.no || ''} ${dmyhm(rd.date)}`))}">${L('↻ қайта бажарилган', '↻ исправлен позже', '↻ redone later')}</span>`
+    : ` <span class="b rd" title="${esc((d.pb?.kinds || []).map(([st, r, n]) => resTxt(st, r) + ' — ' + n).join('\n') || (d.pb?.why || []).join('\n') || L('Сабаби кейинги янгиланишда ўқилади', 'Причина будет прочитана при следующем обновлении', 'The reason is read on the next update'))}">${L('ҳал қилинмаган', 'не исправлен', 'not fixed')}</span>`; };
   const pOf = g => data.products.find(p => g13(p.gtin) === g13(g));
   const gName = (g, alt) => { const p = g && pOf(g); return p ? nameOf(p) : alt && typeof alt === 'object' ? (UI === 'uz' ? alt.uz || alt.ru : alt.ru || alt.uz) || '' : alt || ''; };
   const dKind = d => (DT[d.type] || ['', 'x'])[1];
@@ -1222,25 +1234,42 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     OWNER_IS_BUYER: L('Кодлар аллақачон харидорники.', 'Коды уже принадлежат покупателю.', 'The codes already belong to the buyer.'),
     'warning-collision': L('Бир неча огоҳлантириш бир вақтда.', 'Несколько предупреждений одновременно.', 'Several warnings at once.') };
   const STW = { ERROR: L('хато', 'ошибка', 'error'), WARNING: L('огоҳлантириш', 'предупреждение', 'warning') };
-  // the errors endpoint answers {propertyName, errorCode, errorTags{cancelled, doc_id, _error_id…}}: keep what a person can use
-  const niceWhy = list => { const t = (list || []).map(String), g = k => (t.find(x => x.startsWith(k + ': ')) || '').slice(k.length + 2);
-    const code = g('errorCode'), prop = g('propertyName'), out = [];
-    if (code) out.push((RES[code] || code) + (prop ? ` (${prop})` : ''));
-    if (code === 'invalid-document-reference' && g('cancelled') === 'true') out.push(L(`Асосий фактура Asl Belgisi’да БЕКОР ҚИЛИНГАН (ҳужжат ${g('doc_id')}). Бекор қилинган фактурага қайтариш ёки қўшимча фактура бериб бўлмайди: қайтаришни амалдаги (янги ёки тузатилган) фактурага асосланиб беринг. Асосий фактура бекор бўлган бўлса ва кодлар харидорга ўтмаган бўлса, қайтариш керак эмас.`, `Исходный счёт-фактура в Asl Belgisi АННУЛИРОВАН (документ ${g('doc_id')}). К аннулированному счёту нельзя оформить возврат или дополнительный счёт: оформляйте возврат на действующий (новый или исправленный) счёт. Если исходный счёт аннулирован и коды к покупателю не перешли, возврат не нужен.`, `The original invoice is CANCELLED in Asl Belgisi (document ${g('doc_id')}). A return or additional invoice cannot refer to a cancelled one: base the return on the valid (new or corrected) invoice. If the codes never passed to the buyer, no return is needed.`));
-    const skip = /^(errorCode|propertyName|cancelled|doc_id|_error_id|_error_type|_service|index|errorId|service): /;
-    return out.concat(t.filter(x => !skip.test(x))); };
   const resTxt = (st, r) => `${STW[st] || st || ''}${r ? ' · ' + (RES[r] || r) : ''}`;
+  // The document a refused one points to, in words: «№ 02279/1 (09.12.2026)», a link, and what became of it.
+  const dRef = id => (docs?.docs || []).find(x => x.id === id);
+  const dName = x => `${(DT[x.type] || [x.type || ''])[0].toLowerCase()} № ${x.s?.no || '—'} (${dmy(x.s?.fdate || x.date)})`;
+  const dA = x => `<a href="#" data-d="${esc(x.id)}">${esc(dName(x))}</a>`;
+  // Alex 24.12 «tushunarli qilib yozsa boladimi xatolikni»: what happened, why, and what to do, in plain words; Asl Belgisi's own
+  // codes stay below in small print.
+  const plainWhy = (d, list) => { const t = (list || []).map(String), g = k => (t.find(x => x.startsWith(k + ': ')) || '').slice(k.length + 2);
+    const code = g('errorCode'), ref = g('doc_id') && dRef(g('doc_id')), out = [];
+    if (code === 'invalid-document-reference' && ref) {
+      const by = ref.s?.fid && (docs?.docs || []).find(x => x.id !== ref.id && dKind(x) === 'i' && x.type !== 'ADDITIONAL_INVOICE' && x.s?.old === ref.s.fid && ['SUCCESS', 'PARTIALLY_PROCESSED'].includes(x.status));
+      out.push(L(`Бу ҳужжат шунга боғлаб юборилган: ${dA(ref)}.`, `Этот документ привязан к: ${dA(ref)}.`, `This document was linked to ${dA(ref)}.`));
+      if (ref.status === 'ERROR') out.push(L('Лекин ўша ҳужжатни Asl Belgisi’нинг ўзи қабул қилмаган (рад этган). Рад этилган ҳужжатни тузатиб ҳам, унга боғлаб ҳам бўлмайди: ўрнига янги ҳужжат юборилади.', 'Но тот документ Asl Belgisi сам не принял (отклонил). Отклонённый документ нельзя исправить или привязать к нему: вместо него отправляется новый.', 'But Asl Belgisi refused that document itself. A refused document cannot be corrected or referred to: a new one is sent instead.'));
+      else if (by) out.push(L(`Лекин ${dmy(by.date)} да у алмаштирилган (${dA(by)}), шунинг учун эскиси Asl Belgisi’да энди амалда эмас. Қайтариш ёки қўшимча фактура фақат амалдаги фактурага боғланади.`, `Но ${dmy(by.date)} он заменён (${dA(by)}), поэтому старый в Asl Belgisi больше не действует. Возврат или дополнительный счёт привязывается только к действующему счёту.`, `But on ${dmy(by.date)} it was replaced by ${dA(by)}, so the old one no longer stands in Asl Belgisi. A return or additional invoice can refer only to the valid invoice.`));
+      else if (g('cancelled') === 'true') out.push(L('Лекин ўша фактура Asl Belgisi’да бекор қилинган. Қайтариш ёки қўшимча фактура фақат амалдаги фактурага боғланади.', 'Но тот счёт-фактура в Asl Belgisi аннулирован. Возврат или дополнительный счёт привязывается только к действующему счёту.', 'But that invoice is cancelled in Asl Belgisi. A return or additional invoice can refer only to the valid invoice.'));
+      else out.push(esc(RES[code]));
+    } else if (code) out.push(esc(RES[code] || L('Asl Belgisi бошқа сабаб кўрсатган (пастда).', 'Asl Belgisi указал другую причину (ниже).', 'Asl Belgisi gave another reason (below).')));
+    if (code === 'invalid-document-reference' && !ref && g('cancelled') === 'true') out.push(L('Асосий фактура Asl Belgisi’да бекор қилинган.', 'Исходный счёт-фактура в Asl Belgisi аннулирован.', 'The original invoice is cancelled in Asl Belgisi.'));
+    return { html: out, raw: [g('propertyName'), code].filter(Boolean).join(' · ') }; };
   const pbShow = async (id, d) => { const box = $('pbBox'); if (!box) return;
     let p = null; try { p = await api(`problems/${encodeURIComponent(id)}.json`); } catch {}
     if (!$('pbBox')) return;
     const kinds = p?.kinds || d.pb?.kinds || [], bad = (p?.codes || []).slice().sort((x, y) => (y.result === 'invalid-code-character') - (x.result === 'invalid-code-character'));
-    const why = kinds.length ? kinds.sort((a, b) => b[2] - a[2]).map(([st, r, n]) => `${resTxt(st, r)} — ${L(`${num(n)} та код`, `кодов: ${num(n)}`, `${num(n)} codes`)}${r && RES[r] ? ` (${r})` : ''}`) : niceWhy(p?.why || d.pb?.why || []);
+    const pw = kinds.length ? null : plainWhy(d, p?.why || d.pb?.why || []);
+    const why = kinds.length ? kinds.sort((a, b) => b[2] - a[2]).map(([st, r, n]) => esc(`${resTxt(st, r)} — ${L(`${num(n)} та код`, `кодов: ${num(n)}`, `${num(n)} codes`)}`)) : pw.html;
+    const raw = kinds.length ? kinds.map(k => k[1]).filter(Boolean).join(' · ') : pw.raw;
+    const rd = isFail(d) && redoOf(d), r0 = rd && dRef(rd.id), inv = dKind(d) === 'i';
     box.innerHTML = `<h3>${L('⚠ Нега шундай бўлган', '⚠ Почему так', '⚠ Why')}</h3><div class="pbx">`
-      + `<p>${esc(DSW[d.status] || L('Ҳужжат огоҳлантириш билан бажарилган.', 'Документ обработан с предупреждением.', 'Done with a warning.'))}</p>`
-      + (why.length ? `<ul>${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : `<p class="mut">${p ? L('Asl Belgisi сабабини ёзмаган.', 'Asl Belgisi не указал причину.', 'Asl Belgisi gave no reason.') : L('Сабаби ҳали ўқилмаган: сервер кейинги янгиланишда ўқийди.', 'Причина ещё не прочитана: сервер прочитает при следующем обновлении.', 'Not read yet: the server reads it on the next update.')}</p>`)
+      + `<p><b>${esc(DSW[d.status] || L('Ҳужжат огоҳлантириш билан бажарилган.', 'Документ обработан с предупреждением.', 'Done with a warning.'))}</b></p>`
+      + (why.length ? `<ul>${why.map(w => `<li>${w}</li>`).join('')}</ul>` : `<p class="mut">${p ? L('Asl Belgisi сабабини ёзмаган.', 'Asl Belgisi не указал причину.', 'Asl Belgisi gave no reason.') : L('Сабаби ҳали ўқилмаган: сервер кейинги янгиланишда ўқийди.', 'Причина ещё не прочитана: сервер прочитает при следующем обновлении.', 'Not read yet: the server reads it on the next update.')}</p>`)
       + (bad.length ? `<p><b>${L('Муаммоли кодлар', 'Коды с замечаниями', 'Codes with a remark')}: ${num(p?.nCodes || bad.length)}${(p?.nCodes || 0) > 50 ? L(' (биринчи 50 таси)', ' (первые 50)', ' (the first 50)') : ''}</b></p><div class="tw"><table class="st"><tbody>${bad.slice(0, 50).map(c => `<tr><td>${codeLink(c.code)}${c.result === 'invalid-code-character' ? fixes(c.code).map((f, i) => `<br><small>${esc(i ? L('ёки', 'или', 'or') : L('тўғриси', 'верный', 'right'))}:</small> ${codeLink(f)}`).join('') : ''}</td><td>${esc(c.result || c.state ? resTxt(c.state, c.result) : (c.why || []).join('; '))}</td></tr>`).join('')}</tbody></table></div>` : '')
-      + (d.pb?.redo ? `<p class="ok">✔ ${L('Кейин шу иш қайта юборилган ва бажарилган', 'Позже эта работа отправлена заново и обработана', 'Sent again later and done')}: <a href="#" data-d="${esc(d.pb.redo)}">${esc(d.pb.redoNo || L('ҳужжат', 'документ', 'document'))}</a> · ${esc(dmyhm(d.pb.redoDate))}</p>`
-        : `<p class="no">⛔ ${L('Кейин шу иш қайта бажарилгани топилмади: ҳужжатни Asl Belgisi кабинетида тузатиб, қайта юбориш керак.', 'Повторной успешной отправки не найдено: документ нужно исправить в кабинете Asl Belgisi и отправить заново.', 'No later successful resend found: fix the document in the Asl Belgisi cabinet and send it again.')}</p>`) + '</div>'; };
+      + (!isFail(d) ? '' : rd ? `<p class="ok">✔ ${L('Тўғриланган', 'Исправлено', 'Fixed')}: ${r0 ? L(`${dmyhm(rd.date)} да қайта юборилган (${dA(r0)}) ва Asl Belgisi уни қабул қилган.`, `${dmyhm(rd.date)} отправлен заново (${dA(r0)}), Asl Belgisi его принял.`, `${dA(r0)} was sent again on ${dmyhm(rd.date)} and Asl Belgisi accepted it.`) : `<a href="#" data-d="${esc(rd.id)}">${esc(rd.no || L('ҳужжат', 'документ', 'document'))}</a> · ${esc(dmyhm(rd.date))}`}</p>`
+          + (d.acc?.st === 'yes' && +d.s?.n ? '' : `<p class="mut">${L('Бу ҳужжат тарих учун рўйхатда қолади. Омбор ва статистикада фақат қабул қилингани ҳисобга олинади, икки марта саналмайди.', 'Этот документ остаётся в списке для истории. В складе и статистике учитывается только принятый, дважды не считается.', 'This document stays in the list as history. The warehouse and statistics count only the accepted one, never twice.')}</p>`)
+        : `<p class="no">⛔ ${L('Кейин шу иш қайта юборилиб, қабул қилингани топилмади.', 'Повторной принятой отправки не найдено.', 'No later accepted resend found.')}</p><p>${inv ? L('Нима қилиш керак: фактурани Didox’да тўғри (амалдаги) фактурага боғлаб, қайта юбориш. Агар бу иш энди керак бўлмаса (масалан, товар аслида қайтмаган), ҳеч нарса қилинмайди.', 'Что делать: в Didox привязать счёт-фактуру к правильному (действующему) счёту и отправить заново. Если это уже не нужно (например, товар фактически не вернулся), ничего делать не надо.', 'What to do: in Didox link the invoice to the right (valid) invoice and send it again. If it is no longer needed, do nothing.')
+          + ' ' + (d.acc?.st === 'yes' ? L('Ҳозир харидор Didox’да имзолагани учун у омбор ва статистикада ҳисобга олинган (товар фактура билан кетган деб).', 'Сейчас он учтён на складе и в статистике, так как покупатель подписал его в Didox (товар ушёл с фактурой).', 'It is counted in the warehouse and statistics now, as the buyer signed it in Didox.') : L('Ҳозир у омбор ва статистикада ҳисобга олинмаган.', 'Сейчас он не учтён на складе и в статистике.', 'It is not counted in the warehouse or statistics now.')) : L('Нима қилиш керак: ҳужжатни Asl Belgisi кабинетида тузатиб, қайта юбориш.', 'Что делать: исправить документ в кабинете Asl Belgisi и отправить заново.', 'What to do: fix the document in the Asl Belgisi cabinet and send it again.')}</p>`)
+      + (raw ? `<p class="mut" style="font-size:12px">${L('Asl Belgisi’нинг ўз жавоби', 'Ответ самого Asl Belgisi', 'Asl Belgisi’s own answer')}: <span class="mono">${esc(raw)}</span></p>` : '') + '</div>'; };
 
   // ---- Code lists: the codes inside a document, and the codes of one batch (sent out, applied, still with the company) ----
   let CL = null, serCur = null;   // the list on the screen (for its Excel button) and the batch whose dialog is open
@@ -1959,7 +1988,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     // (a batch with Asl Belgisi write-offs takes its write-offs from there, not again from the register)
     const aslWo = new Set(S.filter(r => +r.wo > 0).map(r => regKey(r.gtin, r.series)));
     for (const x of regRecs) if (x.t && !(x.st === 'out' && aslWo.has(x.k))) { const o = row(monK(new Date(x.t).toISOString())); if (o) o.oth += x.q; }
-    for (const d of docs?.docs || []) if (d.status === 'ERROR') { const o = row(monK(d.date)); if (o) { o.err++; if (d.pb?.redo) o.errFixed++; } }
+    for (const d of docs?.docs || []) if (d.status === 'ERROR') { const o = row(monK(d.date)); if (o) { o.err++; if (redoOf(d)) o.errFixed++; } }
     const L2 = [...M.keys()].map(k => M.get(k) || row(k));
     const C = S.filter(r => left(r) !== null), bal = C.reduce((a, r) => a + Math.max(left(r) || 0, 0), 0), balSum = C.reduce((a, r) => a + prOf(r) * Math.max(left(r) || 0, 0), 0);
     return { months: L2, bal, balSum, nSer: C.filter(r => left(r) > 0).length, hasSum: S.some(r => r.soldSum) };
