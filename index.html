@@ -2091,7 +2091,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
   </section>
   <footer>Маълумотлар манбаи: tasnif.soliq.uz</footer>
   
-  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1540</span></div>
+  <div class="credit">Тузувчи: <b>Элдор Эркинов</b> <span style="opacity:.6">· v24.12-1600</span></div>
 </main>
 <aside class="side l" aria-label="Каталог ҳолати">
   <div class="sc">
@@ -8359,39 +8359,73 @@ document.addEventListener('click', e => {
   const recQ = x => x.k?.[0] === 'S' ? +x.q || 0 : 1;
   // Packs of a received box are counted with the box, so a pack record inside a received box is not counted again.
   const inRecv = x => x.in && recs.get(x.in)?.rc;
+  // The day a batch's certificate came: its issue date when the certificate gives one, else the day it was saved.
+  const certAt = id => { const c = certOf(id); if (!c) return Infinity; const m = String(c.iss || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/); return m ? +new Date(+m[3], m[2] - 1, +m[1]) : +c.t || Infinity; };
+  // The report's views: the whole company by Asl Belgisi or by scans, and each store by scans. Columns of each.
+  const MVS = ['asl', 'rc', 'q', 'gp', 'okk'], MV = () => MVS.includes(matSrc) ? matSrc : 'asl';
+  const MVN = v => ({ asl: L('Ҳаммаси (Asl Belgisi)', 'Всё (Asl Belgisi)', 'All (Asl Belgisi)'), rc: L('Ҳаммаси (сканлар)', 'Всё (сканы)', 'All (scans)'), q: L('Карантин', 'Карантин', 'Quarantine'), gp: L('ГП склад', 'Склад ГП', 'Finished goods'), okk: L('ОКК омбори', 'Склад ОКК', 'QC store') })[v];
+  const MCOLS = v => { const sold = ['', L('Сотилди', 'Продано', 'Sold')], okk = ['', L('ОКК намуна', 'Отбор ОКК', 'QC samples')], wo = ['', L('Ҳисобдан чиқарилди', 'Списано', 'Written off')], k = (a, x) => [x, a[1]];
+    return ({ asl: { inn: [['inn', L('Кодланган + қайтган', 'Маркировано + возврат', 'Marked + returned')]], out: [k(sold, 'sold'), k(okk, 'okk'), k(wo, 'out')], br: 1 },
+      rc: { inn: [['inn', L('Қабул (скан)', 'Приёмка (скан)', 'Received (scan)')]], out: [k(sold, 'sold'), k(okk, 'okk'), k(wo, 'out')], br: 1 },
+      q: { inn: [['qIn', L('Қабул', 'Приёмка', 'Received')]], out: [['qGp', L('ГП складга', 'В склад ГП', 'To finished goods')], k(okk, 'qOkk'), k(sold, 'qShip'), k(wo, 'qDest')], br: 1, nr: 'nrQ', bk: 'brakQ' },
+      gp: { inn: [['gQ', L('Карантиндан', 'Из карантина', 'From quarantine')], ['gRc', L('Қабул (сертификатдан кейин)', 'Приёмка (после сертификата)', 'Received after the certificate')]], out: [k(sold, 'gShip'), k(okk, 'gOkk'), k(wo, 'gDest')], br: 1, nr: 'nrG', bk: 'brakG' },
+      okk: { inn: [['oIn', L('Олинган намуна', 'Получено образцов', 'Samples taken')]], out: [['oUse', L('Сарфланган', 'Израсходовано', 'Used up')]], br: 0 } })[v]; };
   const matData = () => {
     const B = new Map(), key = (g, s) => `${strip0(g)}|${serKey(s)}`;
     const get = (g, s, n) => { const k = key(g, s); let b = B.get(k); if (!b) { const r = ownOf(g); b = { g: r ? r[0] : g, s: s || '', n: n || (r ? catName(r) : g), e: '', m: {} }; B.set(k, b); } return b; };
-    const add = (b, m, f, v) => { if (!m || !v) return; const o = b.m[m] ||= { mk: 0, rc: 0, rx: 0, back: 0, sold: 0, ship: 0, okk: 0, brak: 0, aout: 0, dest: 0 }; o[f] += v; };
+    const add = (b, m, f, v) => { if (!m || !v) return; const o = b.m[m] ||= { mk: 0, rc: 0, back: 0, sold: 0, ship: 0, okk: 0, brak: 0, aout: 0, dest: 0 }; o[f] = (o[f] || 0) + v; };
     const aN = a => { if (ownOf(a.gtin)) return ''; const n = a.name; return (n && typeof n === 'object' ? (UI === 'ru' ? n.ru || n.uz : n.uz || n.ru) : n) || a.gtin || L('Номи кўрсатилмаган', 'Без названия', 'No name'); };
     for (const a of aslS?.values() || []) { const b = get(a.gtin, a.series, aN(a)); b.e = a.exp ? String(a.exp).slice(0, 10) : b.e; b.a = a;
       for (const [m, v] of Object.entries(a.mon || {})) { add(b, m, 'mk', +v[0] || 0); add(b, m, 'sold', +v[1] || 0); add(b, m, 'back', +v[3] || 0); add(b, m, 'aout', +v[4] || 0); } }
+    // By warehouse (Alex 24.12 «ОКК алоҳида, Карантин алоҳида ва ГП склад алоҳида»): a pack received before its batch's
+    // certificate sits in quarantine and moves to the finished-goods store on the certificate's day; received after it, it
+    // goes there straight. Whatever leaves (sample, sale, write-off) leaves the store it was in at that moment; samples come
+    // into the ОКК store. A code that left without a receipt scan is counted apart (nrQ, nrG, nrA), never as a receipt.
     for (const x of recs.values()) {
-      if (!x.g) continue; const b = get(x.g, x.s, x.n);
-      if (x.rc && !inRecv(x)) add(b, ymOf(x.rc), 'rc', recQ(x));
-      // A code that went to ОКК, defects or out without being received first (Alex 24.12: 72 Необрайн samples taken straight
-      // to ОКК showed −72) was in the warehouse all the same: in the scan view it counts as received when it was marked.
-      else if (!x.in || !recs.get(x.in)?.rc) { if (['lab', 'used', 'brak', 'out'].includes(x.st)) add(b, ymOf(x.t), 'rx', recQ(x)); }
-      if (x.st === 'lab' || x.st === 'used') add(b, ymOf(x.t), 'okk', recQ(x));
-      else if (x.st === 'brak') add(b, ymOf(x.t), 'brak', recQ(x));
-      else if (x.st === 'out') add(b, ymOf(x.t), x.ot === 'ship' ? 'ship' : 'dest', recQ(x));
+      if (!x.g) continue; const b = get(x.g, x.s, x.n), q = recQ(x), cT = certAt(key(x.g, x.s)), boxRc = x.in && recs.get(x.in)?.rc, came = x.rc || boxRc || 0;
+      // A pack taken out of a received box (its box's count went down by one) was received with that box.
+      const rT = x.rc && !inRecv(x) ? x.rc : !x.rc && boxRc ? boxRc : 0;
+      if (rT) { add(b, ymOf(rT), 'rc', q); add(b, ymOf(rT), rT < cT ? 'qIn' : 'gRc', q); }
+      const lt = +x.t || 0, gone = ['lab', 'used', 'out'].includes(x.st), w = lt && lt < cT ? 'q' : 'g', M = ymOf(lt);
+      if (rT && rT < cT && isFinite(cT) && !(gone && lt < cT)) { add(b, ymOf(cT), 'qGp', q); add(b, ymOf(cT), 'gQ', q); }
+      if (x.st === 'lab' || x.st === 'used') { add(b, M, 'okk', q); add(b, M, w + 'Okk', q); add(b, M, 'oIn', q); if (x.st === 'used') add(b, M, 'oUse', q); }
+      else if (x.st === 'brak') { add(b, M, 'brak', q); add(b, M, w === 'q' ? 'brakQ' : 'brakG', q); if (w === 'q' && isFinite(cT)) { add(b, ymOf(cT), 'brakQ', -q); add(b, ymOf(cT), 'brakG', q); } }
+      else if (x.st === 'out') { const k = x.ot === 'ship' ? 'Ship' : 'Dest'; add(b, M, k === 'Ship' ? 'ship' : 'dest', q); add(b, M, w + k, q); }
+      if ((gone || x.st === 'brak') && !came) { add(b, M, 'nrA', q); add(b, M, w === 'q' ? 'nrQ' : 'nrG', q); }
     }
     const months = [...new Set([...B.values()].flatMap(b => Object.keys(b.m)))].filter(Boolean).sort();
     return { B, months };
   };
   const matRows = (D, f, t) => {
-    const src = matSrc === 'rc' ? 'rc' : 'mk', today = new Date().toISOString().slice(0, 10), fq = letters(matQ);
+    const v = MV(), src = v === 'asl' ? 'mk' : 'rc', today = new Date().toISOString().slice(0, 10), fq = letters(matQ);
     const rows = []; let nUnk = 0;
+    if (v === 'q' || v === 'gp' || v === 'okk') {
+      const C = MCOLS(v), ik = C.inn.map(c => c[0]), ok = C.out.map(c => c[0]), sum = (o, ks) => ks.reduce((a, k) => a + (o[k] || 0), 0);
+      for (const b of D.B.values()) {
+        if (fq && !letters(`${b.n} ${b.s} ${b.g}`).includes(fq)) continue;
+        let op = 0, br = 0, nr = 0; const p = {}; for (const k of [...ik, ...ok]) p[k] = 0;
+        for (const [m, o] of Object.entries(b.m)) {
+          if (m > t) continue; if (C.nr) nr += o[C.nr] || 0; if (C.bk) br += o[C.bk] || 0;
+          if (m < f) op += sum(o, ik) - sum(o, ok); else for (const k of [...ik, ...ok]) p[k] += o[k] || 0;
+        }
+        const inT = sum(p, ik), outT = sum(p, ok);
+        if (nr) { nUnk++; if (!inT && !outT) continue; rows.push({ ...b, op: null, ...p, inT, outT, cl: null, brak: Math.max(br, 0), nr, ex: false, unk: 'nr' }); continue; }
+        const cl = op + inT - outT; if (!op && !inT && !outT && !cl) continue;
+        rows.push({ ...b, op, ...p, inT, outT, cl, brak: Math.max(br, 0), ex: !!(b.e && b.e < today && cl > 0) });
+      }
+      rows.unk = nUnk;
+      return rows.sort((a, b) => String(a.n).localeCompare(String(b.n)) || String(a.s).localeCompare(String(b.s)));
+    }
     for (const b of D.B.values()) {
       if (fq && !letters(`${b.n} ${b.s} ${b.g}`).includes(fq)) continue;
       // Брак stays in the balance (Alex 18.12): it is shown as «of which defective», not taken out.
       const A = src === 'mk';
       // Written off: Asl Belgisi's notice and the warehouse «🔥» scan describe the same packs, so the larger of the two counts
       // (as on the Series page); what the warehouse destroyed beyond Asl Belgisi's notices still waits for its notice there.
-      let op = 0, bk = 0, preA = 0, preD = 0, pA = 0, pD = 0, dAll = 0, rx = 0; const p = { inn: 0, sold: 0, okk: 0, out: 0 };
+      let op = 0, bk = 0, preA = 0, preD = 0, pA = 0, pD = 0, dAll = 0, nr = 0; const p = { inn: 0, sold: 0, okk: 0, out: 0 };
       for (const [m, o] of Object.entries(b.m)) {
-        const inn = A ? o.mk + o.back : o.rc + o.rx, sold = A ? o.sold : o.ship;
-        dAll += o.dest; if (m <= t) bk += o.brak; if (!A && m >= f && m <= t) rx += o.rx;
+        const inn = A ? o.mk + o.back : o.rc, sold = A ? o.sold : o.ship;
+        dAll += o.dest; if (m <= t) bk += o.brak; if (!A && m <= t) nr += o.nrA || 0;
         if (m < f) { op += inn - sold - o.okk; preA += A ? o.aout : 0; preD += o.dest; }
         else if (m <= t) { p.inn += inn; p.sold += sold; p.okk += o.okk; pA += A ? o.aout : 0; pD += o.dest; }
       }
@@ -8399,13 +8433,13 @@ document.addEventListener('click', e => {
       // Asl Belgisi has the invoices of old batches but not all of their utilisation reports (Alex 18.12: the opening balance
       // came out as −9 637 080). Where more went out than was marked at any moment, the batch's receipt is incomplete: its
       // balances are not counted («—», left out of the totals) and it shows only when it moved in the period.
-      let unk = false;
-      if (A) { let run = 0; for (const m of Object.keys(b.m).sort()) { const o = b.m[m]; run += o.mk + o.back - o.sold - o.aout; if (run < 0) { unk = true; break; } } }
+      let unk = !A && nr ? 'nr' : false;
+      if (A) { let run = 0; for (const m of Object.keys(b.m).sort()) { const o = b.m[m]; run += o.mk + o.back - o.sold - o.aout; if (run < 0) { unk = 'asl'; break; } } }
       const outT = p.sold + p.okk + p.out, brak = Math.max(bk, 0), wait = Math.max(dAll - (+b.a?.wo || 0), 0);
-      if (unk) { nUnk++; if (!p.inn && !outT) continue; rows.push({ ...b, op: null, ...p, outT, cl: null, brak, wait, ex: false, unk }); continue; }
+      if (unk) { nUnk++; if (!p.inn && !outT) continue; rows.push({ ...b, op: null, ...p, inT: p.inn, outT, cl: null, brak, wait, nr, ex: false, unk }); continue; }
       const cl = op + p.inn - outT;
       if (!op && !p.inn && !outT && !cl) continue;
-      rows.push({ ...b, op, ...p, outT, cl, brak, wait, rx, ex: !!(b.e && b.e < today && cl > 0) });
+      rows.push({ ...b, op, ...p, inT: p.inn, outT, cl, brak, wait, ex: !!(b.e && b.e < today && cl > 0) });
     }
     rows.unk = nUnk;
     return rows.sort((a, b) => String(a.n).localeCompare(String(b.n)) || String(a.s).localeCompare(String(b.s)));
@@ -8414,27 +8448,41 @@ document.addEventListener('click', e => {
     if (!aslS && (aslSt === 'busy' || !aslSt)) { loadAsl(); return `<p class="s">⏳ ${H(L('Asl Belgisi маълумоти юкланмоқда…', 'Загружаются данные Asl Belgisi…', 'Loading Asl Belgisi data…'))}</p>`; }
     const D = matData(), cm = ymOf(Date.now()), ms = [...new Set([...D.months, cm])].sort();
     if (!matT) matT = cm; if (!matF) matF = cm;
-    const f = matF <= matT ? matF : matT, t = matF <= matT ? matT : matF, R = matRows(D, f, t), RK = R.filter(r => !r.unk), RU = R.filter(r => r.unk), S = (k, l = RK) => l.reduce((s, r) => s + (r[k] || 0), 0);
-    const opt = v => ms.slice().reverse().map(m => `<option value="${m}"${m === v ? ' selected' : ''}>${H(ymName(m))}</option>`).join('');
+    const f = matF <= matT ? matF : matT, t = matF <= matT ? matT : matF, R = matRows(D, f, t), RK = R.filter(r => !r.unk), RA = R.filter(r => r.unk === 'asl'), RN = R.filter(r => r.unk === 'nr'), S = (k, l = RK) => l.reduce((s, r) => s + (r[k] || 0), 0);
+    const v = MV(), C = MCOLS(v), ik = C.inn.map(c => c[0]), ok = C.out.map(c => c[0]), nI = ik.length + (ik.length > 1 ? 1 : 0), nO = ok.length + 1;
+    const opt = v2 => ms.slice().reverse().map(m => `<option value="${m}"${m === v2 ? ' selected' : ''}>${H(ymName(m))}</option>`).join('');
+    const tip = { asl: L('Бутун корхона: кирим = Asl Belgisi’да кодланган, сотилди = фактуралар', 'Вся компания: приход = маркировано в Asl Belgisi, продано = счета-фактуры', 'Whole company: in = marked in Asl Belgisi, sold = invoices'), rc: L('Бутун корхона омбор сканлари бўйича', 'Вся компания по сканам склада', 'Whole company by warehouse scans'), q: L('Қабул қилинган, ОКК сертификати ҳали келмаган партиялар', 'Принятые партии без сертификата ОКК', 'Received batches without a QC certificate'), gp: L('Сертификати келган, сотишга рухсат этилган партиялар', 'Партии с сертификатом, разрешённые к продаже', 'Batches with a certificate, cleared for sale'), okk: L('ОККга олинган намуналар', 'Образцы, взятые ОКК', 'Samples taken by QC') };
     let s = `<div class="whmat"><div class="whmf"><label>${H(L('Даврдан', 'С', 'From'))} <select data-mf="f">${opt(matF)}</select></label><label>${H(L('гача', 'по', 'to'))} <select data-mf="t">${opt(matT)}</select></label>`
-      + `<span class="whsw"><button type="button" data-msrc="asl" class="${matSrc !== 'rc' ? 'on' : ''}" title="${H(L('Кирим = Asl Belgisi’да кодланган, сотилди = фактуралар', 'Приход = маркировано в Asl Belgisi, продано = счета-фактуры', 'In = marked in Asl Belgisi, sold = invoices'))}">${H(L('Asl Belgisi бўйича', 'По Asl Belgisi', 'Per Asl Belgisi'))}</button><button type="button" data-msrc="rc" class="${matSrc === 'rc' ? 'on' : ''}" title="${H(L('Кирим = «📥 Қабул» сканлари, сотилди = «🚚 Сотиш» сканлари', 'Приход = сканы «📥 Приёмка», продано = сканы «🚚 Продажа»', 'In = «📥 Receive» scans, sold = «🚚 Sale» scans'))}">${H(L('Омбор скани бўйича', 'По сканам склада', 'Per warehouse scans'))}</button></span>`
+      + `<span class="whsw">${MVS.map(k => `<button type="button" data-msrc="${k}" class="${v === k ? 'on' : ''}" title="${H(tip[k])}">${H(MVN(k))}</button>`).join('')}</span>`
       + `<input type="search" data-mq value="${H(matQ)}" placeholder="${H(L('Дори ёки серия', 'Препарат или серия', 'Medicine or series'))}"><button type="button" class="copy" data-mx>⬇ Excel</button><button type="button" class="copy" data-mp>🖨 ${H(L('Чоп этиш', 'Печать', 'Print'))}</button></div>`;
-    s += `<div class="whflow"><div class="fi"><b>${S('op')}</b><span>${H(L('Бошидаги қолдиқ', 'Остаток на начало', 'Opening balance'))}</span></div><i>+</i><div class="fi"><b>${S('inn')}</b><span>${H(L('Кирим', 'Приход', 'In'))}</span></div><i>−</i><div class="fs"><b>${S('outT')}</b><span>${H(L('Чиқим', 'Расход', 'Out'))}</span></div><i>=</i><div class="fl"><b>${S('cl')}</b><span>${H(L('Охиридаги қолдиқ', 'Остаток на конец', 'Closing balance'))}</span></div></div>`;
-    s += destBar() + okkBar();
+    s += `<div class="whts big">${tile('c1', S('op'), L('бошидаги қолдиқ', 'остаток на начало', 'opening balance'), null)}${tile('c7', S('inT'), L('кирим', 'приход', 'in'), null)}${tile('c5', S('outT'), L('чиқим', 'расход', 'out'), null)}${tile('c0', S('cl'), L('охиридаги қолдиқ', 'остаток на конец', 'closing balance'), null)}${C.br ? tile('c4', S('brak'), L('шундан брак', 'в т.ч. брак', 'of which defective'), null) : ''}${RN.length ? tile('c6', S('outT', RN), L('кирими сканер қилинмаган чиқим', 'расход без скана приёмки', 'out without a receipt scan'), null) : ''}</div>`;
+    if (v !== 'q' && v !== 'gp') s += destBar() + okkBar();
     if (!R.length) return s + `<p class="s">${H(L('Бу даврда ҳаракат йўқ.', 'За этот период движения нет.', 'No movement in this period.'))}</p></div>`;
-    const UT = L('Asl Belgisi’да бу сериянинг қўллаш (кодлаш) ҳисоботлари тўлиқ эмас: қолдиқ ҳисобланмайди', 'В Asl Belgisi отчёты о нанесении по этой серии неполные: остаток не считается', 'The utilisation reports of this batch are incomplete in Asl Belgisi: no balance'), n = v => v == null ? `<span class="z" title="${H(UT)}">—</span>` : v ? v : '<span class="z">0</span>';
-    const TR = r => `<tr class="${r.cl < 0 ? 'neg' : ''}"><td><button type="button" class="whn" data-med='${H(JSON.stringify([r.g, r.s]))}'>${H(r.n)}</button>${alt2(r.n)}</td><td>${H(r.s || '—')}</td><td>${r.ex ? `<span class="whtag ex">⌛ ${H(dmy(r.e) || r.e)}</span>` : H(dmy(r.e) || r.e || '')}</td><td class="n">${n(r.op)}</td><td class="n">${n(r.inn)}${r.rx ? `<br><small class="whtag nx" title="${H(L('Бу кодлар омборга қабул қилиниб сканер қилинмаган, тўғридан-тўғри ОКК, брак ёки ҳисобдан чиқаришга ёзилган; кирим шу ёзилган кун билан олинди.', 'Эти коды не сканировались при приёмке, их сразу отметили как ОКК, брак или списание; приход взят днём этой отметки.', 'These codes were not scanned on receipt; they went straight to QC, defects or write-off, so they count as received on that day.'))}">${H(L(`шундан ${r.rx} та қабулда сканер қилинмаган`, `из них ${r.rx} без скана приёмки`, `${r.rx} not scanned on receipt`))}</small>` : ''}</td><td class="n">${n(r.sold)}</td><td class="n">${n(r.okk)}</td><td class="n">${n(r.out)}${r.wait && aslS ? ` <span class="whtag nx" title="${H(L('Омборда ҳисобдан чиқарилган, лекин Asl Belgisi’да хабарномаси ҳали йўқ', 'Списано на складе, но уведомления о списании в Asl Belgisi ещё нет', 'Written off in the warehouse, no write-off notice in Asl Belgisi yet'))}">🗑 ${r.wait}</span>` : ''}</td><td class="n b">${n(r.outT)}</td><td class="n b">${n(r.cl)}</td><td class="n">${r.brak ? `<span class="whtag br">🚫 ${r.brak}</span>` : n(0)}</td></tr>`;
-    s += `<div class="whtbl whmw"><table class="whmt"><thead><tr><th rowspan="2">${H(L('Дори', 'Препарат', 'Medicine'))}</th><th rowspan="2">${H(L('Серия', 'Серия', 'Series'))}</th><th rowspan="2">${H(L('Яроқли', 'Годен до', 'Expiry'))}</th><th rowspan="2" class="n">${H(L('Бошидаги қолдиқ', 'Остаток на начало', 'Opening'))}</th><th rowspan="2" class="n gi">${H(L('Кирим', 'Приход', 'In'))}</th><th colspan="4" class="go">${H(L('Чиқим', 'Расход', 'Out'))}</th><th rowspan="2" class="n">${H(L('Охиридаги қолдиқ', 'Остаток на конец', 'Closing'))}</th><th rowspan="2" class="n" title="${H(L('Қолдиқ ичида, брак деб белгиланган', 'В остатке, отмечено как брак', 'In the balance, marked defective'))}">${H(L('шундан брак', 'в т.ч. брак', 'of which defective'))}</th></tr>`
-      + `<tr><th class="n">${H(L('Сотилди', 'Продано', 'Sold'))}</th><th class="n">${H(L('ОКК намуна', 'Отбор ОКК', 'QC samples'))}</th><th class="n">${H(L('Ҳисобдан чиқарилди', 'Списано', 'Written off'))}</th><th class="n">${H(L('Жами', 'Итого', 'Total'))}</th></tr></thead><tbody>`
-      + RK.map(TR).join('')
-      + `<tr class="tot"><td colspan="3">${H(L('ЖАМИ', 'ИТОГО', 'TOTAL'))} (${RK.length})</td>${['op', 'inn', 'sold', 'okk', 'out', 'outT', 'cl', 'brak'].map(k => `<td class="n">${S(k)}</td>`).join('')}</tr>`
-      + (RU.length ? `<tr class="sub"><td colspan="11">${H(L(`Asl Belgisi’да кирими тўлиқ бўлмаган эски сериялар: қолдиғи ҳисобланмайди, жамига қўшилмаган (${RU.length})`, `Старые серии с неполным приходом в Asl Belgisi: остаток не считается, в итог не входят (${RU.length})`, `Old batches with incomplete receipts in Asl Belgisi: no balance, not in the total (${RU.length})`))}</td></tr>` + RU.map(TR).join('') + `<tr class="tot t2"><td colspan="3">${H(L('Улар бўйича жами', 'Итого по ним', 'Their total'))}</td><td class="n">—</td>${['inn', 'sold', 'okk', 'out', 'outT'].map(k => `<td class="n">${S(k, RU)}</td>`).join('')}<td class="n">—</td><td class="n">${S('brak', RU)}</td></tr>` : '')
+    const UT = L('Asl Belgisi’да бу сериянинг қўллаш (кодлаш) ҳисоботлари тўлиқ эмас: қолдиқ ҳисобланмайди', 'В Asl Belgisi отчёты о нанесении по этой серии неполные: остаток не считается', 'The utilisation reports of this batch are incomplete in Asl Belgisi: no balance');
+    const NT = L('Бу сериянинг баъзи кодлари омборга қабул қилинганда сканер қилинмаган, лекин ОКК, брак ёки ҳисобдан чиқаришга ёзилган. Қолдиғи ҳисобланмайди ва жамига қўшилмайди.', 'Часть кодов этой серии не сканировали при приёмке, но отметили как ОКК, брак или списание. Остаток не считается и в итог не входит.', 'Some codes of this batch were not scanned on receipt but were marked as QC, defective or written off. No balance, not in the total.');
+    const n = (x, r) => x == null ? `<span class="z" title="${H(r?.unk === 'nr' ? NT : UT)}">—</span>` : x ? x : '<span class="z">0</span>';
+    const TR = r => `<tr class="${r.cl < 0 ? 'neg' : ''}"><td><button type="button" class="whn" data-med='${H(JSON.stringify([r.g, r.s]))}'>${H(r.n)}</button> <small>· ${H(r.s || '—')}</small>${alt2(r.n)}</td><td>${r.ex ? `<span class="whtag ex">⌛ ${H(dmy(r.e) || r.e)}</span>` : H(dmy(r.e) || r.e || '')}</td><td class="n">${n(r.op, r)}</td>`
+      + ik.map((k, i) => `<td class="n">${n(r[k], r)}${r.unk === 'nr' && !i ? `<br><span class="whtag nx" title="${H(NT)}">${H(L(`${r.nr} та қабулда сканер қилинмаган`, `${r.nr} без скана приёмки`, `${r.nr} not scanned on receipt`))}</span>` : ''}</td>`).join('') + (ik.length > 1 ? `<td class="n b">${n(r.inT, r)}</td>` : '')
+      + ok.map(k => `<td class="n">${n(r[k], r)}${(k === 'out') && r.wait && aslS ? ` <span class="whtag nx" title="${H(L('Омборда ҳисобдан чиқарилган, лекин Asl Belgisi’да хабарномаси ҳали йўқ', 'Списано на складе, но уведомления о списании в Asl Belgisi ещё нет', 'Written off in the warehouse, no write-off notice in Asl Belgisi yet'))}">🗑 ${r.wait}</span>` : ''}</td>`).join('')
+      + `<td class="n b">${n(r.outT, r)}</td><td class="n b wl">${n(r.cl, r)}</td>${C.br ? `<td class="n">${r.brak ? `<span class="whtag br">🚫 ${r.brak}</span>` : n(0)}</td>` : ''}</tr>`;
+    const nc = 3 + nI + nO + 1 + (C.br ? 1 : 0), TT = (l, cls, lab) => `<tr class="tot${cls}"><td colspan="2">${H(lab)} (${l.length})</td><td class="n">${l === RK ? S('op') : '—'}</td>${ik.map(k => `<td class="n">${S(k, l)}</td>`).join('')}${ik.length > 1 ? `<td class="n">${S('inT', l)}</td>` : ''}${ok.map(k => `<td class="n">${S(k, l)}</td>`).join('')}<td class="n">${S('outT', l)}</td><td class="n wl">${l === RK ? S('cl') : '—'}</td>${C.br ? `<td class="n">${S('brak', l)}</td>` : ''}</tr>`;
+    s += `<div class="whtbl whrep whmw"><table class="whmt"><thead><tr><th rowspan="2">${H(L('Дори · серия', 'Препарат · серия', 'Medicine · series'))}</th><th rowspan="2">${H(L('Яроқли', 'Годен до', 'Expiry'))}</th><th rowspan="2" class="n">${H(L('Бошидаги қолдиқ', 'Остаток на начало', 'Opening'))}</th><th colspan="${nI}" class="gi">⬇ ${H(L('КИРИМ', 'ПРИХОД', 'IN'))}</th><th colspan="${nO}" class="go">⬆ ${H(L('ЧИҚИМ', 'РАСХОД', 'OUT'))}</th><th colspan="${C.br ? 2 : 1}" class="gl">= ${H(L('ҚОЛДИҚ', 'ОСТАТОК', 'BALANCE'))}</th></tr>`
+      + `<tr>${C.inn.map(c => `<th class="n">${H(c[1])}</th>`).join('')}${ik.length > 1 ? `<th class="n">${H(L('Жами', 'Итого', 'Total'))}</th>` : ''}${C.out.map(c => `<th class="n">${H(c[1])}</th>`).join('')}<th class="n">${H(L('Жами', 'Итого', 'Total'))}</th><th class="n">${H(L('Охиридаги', 'На конец', 'Closing'))}</th>${C.br ? `<th class="n" title="${H(L('Қолдиқ ичида, брак деб белгиланган', 'В остатке, отмечено как брак', 'In the balance, marked defective'))}">${H(L('шундан брак', 'в т.ч. брак', 'of which defective'))}</th>` : ''}</tr></thead><tbody>`
+      + RK.map(TR).join('') + TT(RK, '', L('ЖАМИ', 'ИТОГО', 'TOTAL'))
+      + (RA.length ? `<tr class="sub"><td colspan="${nc}">${H(L(`Asl Belgisi’да кирими тўлиқ бўлмаган эски сериялар: қолдиғи ҳисобланмайди, жамига қўшилмаган (${RA.length})`, `Старые серии с неполным приходом в Asl Belgisi: остаток не считается, в итог не входят (${RA.length})`, `Old batches with incomplete receipts in Asl Belgisi: no balance, not in the total (${RA.length})`))}</td></tr>` + RA.map(TR).join('') + TT(RA, ' t2', L('Улар бўйича жами', 'Итого по ним', 'Their total')) : '')
+      + (RN.length ? `<tr class="sub"><td colspan="${nc}">${H(L(`Кирими сканер қилинмаган сериялар: чиқими бор, қолдиғи ҳисобланмайди, жамига қўшилмаган (${RN.length})`, `Серии без скана приёмки: расход есть, остаток не считается, в итог не входят (${RN.length})`, `Batches without a receipt scan: out only, no balance, not in the total (${RN.length})`))}</td></tr>` + RN.map(TR).join('') + TT(RN, ' t2', L('Улар бўйича жами', 'Итого по ним', 'Their total')) : '')
       + `</tbody></table></div>`;
-    s += `<p class="s">${H(L('Ҳисоб қадоқда. Брак қолдиқ ичида туради ва «шундан брак» устунида кўринади. Сотилди = фактура билан жўнатилган (имзо кутаётганлари ҳам). ⌛ — яроқлилик муддати ўтган, лекин қолдиғи бор.', 'Учёт в упаковках. Брак остаётся в остатке и показан в столбце «в т.ч. брак». Продано = отгружено по счетам-фактурам (и ждущие подписи). ⌛ — срок годности истёк, но остаток есть.', 'Counted in packs. Defective packs stay in the balance, shown as «of which defective». Sold = shipped on invoices (unsigned too). ⌛ — expired but still in stock.'))}${R.unk ? ' ' + H(L(`«—»: ${R.unk} та серия бўйича Asl Belgisi’да қўллаш (кодлаш) ҳисоботи йўқ ёки тўлиқ эмас (эски сериялар), шунинг учун уларнинг қолдиғи ҳисобланмайди ва жамига қўшилмайди; бу даврда ҳаракати бўлганларигина кўрсатилди.`, `«—»: по ${R.unk} ${ruN(R.unk, 'серии', 'сериям', 'сериям')} в Asl Belgisi нет отчёта о нанесении или он неполный (старые серии), поэтому их остаток не считается и в итог не входит; показаны только те, по которым было движение за период.`, `“—”: ${R.unk} batches have no or partial utilisation reports in Asl Belgisi (old batches), so their balance is not counted or totalled; only those that moved in the period are listed.`)) : ''}${matSrc === 'rc' ? ' ' + H(L('Кирим, сотиш ва ҳисобдан чиқариш омбордаги сканлардан олинди.', 'Приход, продажа и списание взяты из сканов склада.', 'In, sales and write-offs are taken from the warehouse scans.')) : ''}</p></div>`;
+    const how = { asl: L('Кирим, сотилди ва ҳисобдан чиқариш Asl Belgisi’дан, ОКК намуна омбор сканларидан.', 'Приход, продажа и списание из Asl Belgisi, отбор ОКК из сканов склада.', 'In, sales and write-offs from Asl Belgisi; QC samples from the warehouse scans.'), rc: L('Кирим, сотиш ва ҳисобдан чиқариш омбордаги сканлардан олинди.', 'Приход, продажа и списание взяты из сканов склада.', 'In, sales and write-offs are taken from the warehouse scans.'), q: L('Карантин: қабул қилинган, ОКК сертификати ҳали келмаган қадоқлар. Сертификат келган куни улар ГП складга ўтади. Шу вақт ичида олинган намуна, сотилган ёки ҳисобдан чиқарилганлар карантиндан чиқим.', 'Карантин: принятые упаковки без сертификата ОКК. В день сертификата они переходят на склад ГП. Отбор, продажа или списание до этого — расход карантина.', 'Quarantine: received packs without a QC certificate. On the certificate day they move to finished goods; samples, sales or write-offs before that leave quarantine.'), gp: L('ГП склад: сертификат келган қадоқлар (карантиндан ўтгани ва сертификатдан кейин қабул қилингани). Чиқим: сотилган, ОККга олинган, ҳисобдан чиқарилган.', 'Склад ГП: упаковки с сертификатом (из карантина и принятые после сертификата). Расход: продано, отбор ОКК, списано.', 'Finished goods: packs with a certificate (from quarantine and received after it). Out: sold, QC samples, written off.'), okk: L('ОКК омбори: карантин ёки ГП складдан олинган намуналар. «Сарфланган» = текширувда ишлатилган деб белгиланганлар.', 'Склад ОКК: образцы из карантина или склада ГП. «Израсходовано» = отмеченные как использованные.', 'QC store: samples taken from quarantine or finished goods. «Used up» = marked as used.') }[v];
+    s += `<p class="s">${H(L('Ҳисоб қадоқда.', 'Учёт в упаковках.', 'Counted in packs.'))} ${H(how)}${C.br ? ' ' + H(L('Брак қолдиқ ичида туради ва «шундан брак» устунида кўринади.', 'Брак остаётся в остатке и показан в столбце «в т.ч. брак».', 'Defective packs stay in the balance, shown as «of which defective».')) : ''} ${H(L('⌛ — яроқлилик муддати ўтган, лекин қолдиғи бор.', '⌛ — срок годности истёк, но остаток есть.', '⌛ — expired but still in stock.'))}${RA.length ? ' ' + H(L(`«—»: ${RA.length} та серия бўйича Asl Belgisi’да қўллаш (кодлаш) ҳисоботи йўқ ёки тўлиқ эмас (эски сериялар), шунинг учун уларнинг қолдиғи ҳисобланмайди.`, `«—»: по ${RA.length} ${ruN(RA.length, 'серии', 'сериям', 'сериям')} в Asl Belgisi нет отчёта о нанесении или он неполный (старые серии), поэтому их остаток не считается.`, `“—”: ${RA.length} batches have no or partial utilisation reports in Asl Belgisi (old batches), so no balance.`)) : ''}</p></div>`;
     return s;
   };
   const matTable = () => { const D = matData(), f = matF <= matT ? matF : matT, t = matF <= matT ? matT : matF; return { f, t, R: matRows(D, f, t) }; };
-  const matHead = () => [L('Дори', 'Препарат', 'Medicine'), 'GTIN', L('Серия', 'Серия', 'Series'), L('Яроқли', 'Годен до', 'Expiry'), L('Бошидаги қолдиқ', 'Остаток на начало', 'Opening'), L('Кирим', 'Приход', 'In'), L('Сотилди', 'Продано', 'Sold'), L('ОКК намуна', 'Отбор ОКК', 'QC samples'), L('Ҳисобдан чиқарилди', 'Списано', 'Written off'), L('Чиқим жами', 'Расход итого', 'Out total'), L('Охиридаги қолдиқ', 'Остаток на конец', 'Closing'), L('шундан брак', 'в т.ч. брак', 'of which defective')];
+  const matHead = () => { const C = MCOLS(MV()); return [L('Дори', 'Препарат', 'Medicine'), 'GTIN', L('Серия', 'Серия', 'Series'), L('Яроқли', 'Годен до', 'Expiry'), L('Бошидаги қолдиқ', 'Остаток на начало', 'Opening'), ...C.inn.map(c => c[1]), ...(C.inn.length > 1 ? [L('Кирим жами', 'Приход итого', 'In total')] : []), ...C.out.map(c => c[1]), L('Чиқим жами', 'Расход итого', 'Out total'), L('Охиридаги қолдиқ', 'Остаток на конец', 'Closing'), ...(C.br ? [L('шундан брак', 'в т.ч. брак', 'of which defective')] : [])]; };
+  // One row of numbers for Excel and the printed sheet, in the order of matHead() after the four name columns.
+  const matNums = (r, tot) => { const C = MCOLS(MV()), ik = C.inn.map(c => c[0]); return [tot ? tot.op : r.op ?? '—', ...ik.map(k => tot ? tot[k] : r[k]), ...(ik.length > 1 ? [tot ? tot.inT : r.inT] : []), ...C.out.map(c => tot ? tot[c[0]] : r[c[0]]), tot ? tot.outT : r.outT, tot ? tot.cl : r.cl ?? '—', ...(C.br ? [tot ? tot.brak : r.brak] : [])]; };
+  const matTot = (l, bal) => { const C = MCOLS(MV()), o = {}; for (const k of ['op', 'inT', 'outT', 'cl', 'brak', ...C.inn.map(c => c[0]), ...C.out.map(c => c[0])]) o[k] = l.reduce((a, r) => a + (+r[k] || 0), 0); if (!bal) { o.op = '—'; o.cl = '—'; } return o; };
+  const matFile = () => ({ asl: 'Mahsulot-hisoboti', rc: 'Mahsulot-hisoboti-skan', q: 'Karantin-hisoboti', gp: 'GP-sklad-hisoboti', okk: 'OKK-ombori-hisoboti' })[MV()];
+  const matTitle = () => MV() === 'asl' || MV() === 'rc' ? L('Маҳсулот ҳисоботи', 'Отчёт по продукции', 'Product report') : `${MVN(MV())} · ${L('ҳисобот', 'отчёт', 'report')}`;
   // Alex 18.12 (card «Сайт тайёрлайди, ўзим имзолайман»): the codes destroyed in the warehouse that Asl Belgisi has not written
   // off yet come out as a ready file; Alex uploads it in the Asl Belgisi cabinet and signs the write-off notice with E-IMZO.
   // The site still only reads Asl Belgisi: the code states are asked through the reader (200 codes per request).
@@ -8621,27 +8669,29 @@ document.addEventListener('click', e => {
   const destBar = () => { const l = destList(); if (!l.length) return ''; const pk = l.reduce((t, x) => t + recQ(x), 0);
     return `<div class="whwarn2 whdst"><span>🗑 ${H(L(`Омборда ҳисобдан чиқарилган: ${l.length} та код (${pk} та қадоқ). Asl Belgisi кабинетидаги «Ҳисобдан чиқариш хабарномаси» учун тайёр рўйхат:`, `Списано на складе: ${l.length} ${ruN(l.length, 'код', 'кода', 'кодов')} (${pk} ${ruN(pk, 'упаковка', 'упаковки', 'упаковок')}). Готовый список для «Уведомления о списании» в кабинете Asl Belgisi:`, `Written off in the warehouse: ${l.length} codes (${pk} packs). A ready list for the write-off notice in the Asl Belgisi cabinet:`))}</span>${destSt ? `<small>⏳ ${H(destSt)}</small>` : `<button type="button" class="copy" data-dstf="xlsx">⬇ Excel</button><button type="button" class="copy" data-dstf="txt">⬇ TXT (${H(L('фақат кодлар', 'только коды', 'codes only'))})</button>`}</div>`; };
   const matExcel = async () => {
-    const { f, t, R } = matTable(), wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(L('Маҳсулот ҳисоботи', 'Отчёт по продукции', 'Product report'));
-    ws.addRow([`BAYAN MEDICAL · ${L('Маҳсулот ҳисоботи', 'Отчёт по продукции', 'Product report')} · ${ymName(f)}${f !== t ? ' — ' + ymName(t) : ''}`]).font = { bold: true, size: 13 };
-    ws.addRow([L(matSrc === 'rc' ? 'Манба: омбор сканлари' : 'Манба: Asl Belgisi', matSrc === 'rc' ? 'Источник: сканы склада' : 'Источник: Asl Belgisi', matSrc === 'rc' ? 'Source: warehouse scans' : 'Source: Asl Belgisi')]); ws.addRow([]);
-    const h = ws.addRow(matHead()); h.font = { bold: true }; h.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0E7FF' } }; c.alignment = { wrapText: true, vertical: 'top' }; });
-    const RK = R.filter(r => !r.unk), RU = R.filter(r => r.unk), XR = r => ws.addRow([r.n, r.g, r.s, dmy(r.e) || r.e || '', r.op ?? '—', r.inn, r.sold, r.okk, r.out, r.outT, r.cl ?? '—', r.brak]);
-    RK.forEach(XR);
-    const S = (k, l = RK) => l.reduce((s, r) => s + (r[k] || 0), 0), tr2 = ws.addRow([L('ЖАМИ', 'ИТОГО', 'TOTAL'), '', '', '', S('op'), S('inn'), S('sold'), S('okk'), S('out'), S('outT'), S('cl'), S('brak')]); tr2.font = { bold: true };
-    if (RU.length) { ws.addRow([]); ws.addRow([L(`Asl Belgisi’да кирими тўлиқ бўлмаган эски сериялар: қолдиғи ҳисобланмайди, жамига қўшилмаган (${RU.length})`, `Старые серии с неполным приходом в Asl Belgisi: остаток не считается, в итог не входят (${RU.length})`, `Old batches with incomplete receipts in Asl Belgisi: no balance, not in the total (${RU.length})`)]).font = { bold: true }; RU.forEach(XR); ws.addRow([L('Улар бўйича жами', 'Итого по ним', 'Their total'), '', '', '', '—', S('inn', RU), S('sold', RU), S('okk', RU), S('out', RU), S('outT', RU), '—', S('brak', RU)]).font = { bold: true }; }
-    ws.columns.forEach((c, i) => { c.width = [44, 16, 12, 12, 12, 11, 11, 11, 9, 11, 11, 12][i]; }); ws.getColumn(2).numFmt = '@'; ws.views = [{ state: 'frozen', ySplit: h.number }];
+    const { f, t, R } = matTable(), wb = new ExcelJS.Workbook(), ws = wb.addWorksheet(MVN(MV()).replace(/[\\/?*[\]:]/g, ' ').slice(0, 30));
+    ws.addRow([`BAYAN MEDICAL · ${matTitle()} · ${ymName(f)}${f !== t ? ' — ' + ymName(t) : ''}`]).font = { bold: true, size: 13 };
+    ws.addRow([`${L('Кўриниш', 'Вид', 'View')}: ${MVN(MV())}`]); ws.addRow([]);
+    const hd = matHead(), h = ws.addRow(hd); h.font = { bold: true }; h.eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0E7FF' } }; c.alignment = { wrapText: true, vertical: 'top' }; });
+    const RK = R.filter(r => !r.unk), RA = R.filter(r => r.unk === 'asl'), RN = R.filter(r => r.unk === 'nr'), XR = r => ws.addRow([r.n, r.g, r.s, dmy(r.e) || r.e || '', ...matNums(r)]);
+    RK.forEach(XR); ws.addRow([L('ЖАМИ', 'ИТОГО', 'TOTAL'), '', '', '', ...matNums(null, matTot(RK, true))]).font = { bold: true };
+    if (RA.length) { ws.addRow([]); ws.addRow([L(`Asl Belgisi’да кирими тўлиқ бўлмаган эски сериялар: қолдиғи ҳисобланмайди, жамига қўшилмаган (${RA.length})`, `Старые серии с неполным приходом в Asl Belgisi: остаток не считается, в итог не входят (${RA.length})`, `Old batches with incomplete receipts in Asl Belgisi: no balance, not in the total (${RA.length})`)]).font = { bold: true }; RA.forEach(XR); ws.addRow([L('Улар бўйича жами', 'Итого по ним', 'Their total'), '', '', '', ...matNums(null, matTot(RA))]).font = { bold: true }; }
+    if (RN.length) { ws.addRow([]); ws.addRow([L(`Кирими сканер қилинмаган сериялар: чиқими бор, қолдиғи ҳисобланмайди, жамига қўшилмаган (${RN.length})`, `Серии без скана приёмки: расход есть, остаток не считается, в итог не входят (${RN.length})`, `Batches without a receipt scan: out only, no balance, not in the total (${RN.length})`)]).font = { bold: true }; RN.forEach(XR); ws.addRow([L('Улар бўйича жами', 'Итого по ним', 'Their total'), '', '', '', ...matNums(null, matTot(RN))]).font = { bold: true }; }
+    ws.columns.forEach((c, i) => { c.width = i === 0 ? 44 : i === 1 ? 16 : 12; }); ws.getColumn(2).numFmt = '@'; ws.views = [{ state: 'frozen', ySplit: h.number }];
     const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-    a.download = `Mahsulot-hisoboti-${f}${f !== t ? '_' + t : ''}.xlsx`; document.body.append(a); a.click(); a.remove();
+    a.download = `${matFile()}-${f}${f !== t ? '_' + t : ''}.xlsx`; document.body.append(a); a.click(); a.remove();
   };
   const matPrint = () => {
-    const { f, t, R } = matTable(), RK = R.filter(r => !r.unk), RU = R.filter(r => r.unk), S = (k, l = RK) => l.reduce((s, r) => s + (r[k] || 0), 0), hd = matHead();
-    const head = `<tr><th rowspan="2">${H(hd[0])}</th><th rowspan="2">${H(hd[2])}</th><th rowspan="2">${H(hd[3])}</th><th rowspan="2">${H(hd[4])}</th><th rowspan="2">${H(hd[5])}</th><th colspan="4">${H(L('Чиқим', 'Расход', 'Out'))}</th><th rowspan="2">${H(hd[11])}</th><th rowspan="2">${H(hd[12])}</th></tr><tr>${[6, 7, 8].map(i => `<th>${H(hd[i])}</th>`).join('')}<th>${H(L('Жами', 'Итого', 'Total'))}</th></tr>`;
-    const PR = r => `<tr><td>${H(r.n)}</td><td>${H(r.s)}</td><td>${H(dmy(r.e) || r.e || '')}</td>${[r.op, r.inn, r.sold, r.okk, r.out].map(v => `<td class="n">${v ?? '—'}</td>`).join('')}<td class="n b">${r.outT}</td><td class="n b">${r.cl ?? '—'}</td><td class="n">${r.brak || ''}</td></tr>`;
-    const body = RK.map(PR).join('')
-      + `<tr class="tot"><td colspan="3"><b>${H(L('ЖАМИ', 'ИТОГО', 'TOTAL'))}</b></td>${['op', 'inn', 'sold', 'okk', 'out', 'outT', 'cl', 'brak'].map(k => `<td class="n"><b>${S(k)}</b></td>`).join('')}</tr>`
-      + (RU.length ? `<tr class="tot"><td colspan="11"><b>${H(L(`Asl Belgisi’да кирими тўлиқ бўлмаган эски сериялар: қолдиғи ҳисобланмайди, жамига қўшилмаган (${RU.length})`, `Старые серии с неполным приходом в Asl Belgisi: остаток не считается, в итог не входят (${RU.length})`, `Old batches with incomplete receipts in Asl Belgisi: no balance, not in the total (${RU.length})`))}</b></td></tr>` + RU.map(PR).join('') + `<tr class="tot"><td colspan="3"><b>${H(L('Улар бўйича жами', 'Итого по ним', 'Their total'))}</b></td><td class="n">—</td>${['inn', 'sold', 'okk', 'out', 'outT'].map(k => `<td class="n"><b>${S(k, RU)}</b></td>`).join('')}<td class="n">—</td><td class="n"><b>${S('brak', RU)}</b></td></tr>` : '');
-    printWin(L('Маҳсулот ҳисоботи', 'Отчёт по продукции', 'Product report'), `<h1>BAYAN MEDICAL · ${H(L('Маҳсулот ҳисоботи', 'Отчёт по продукции', 'Product report'))}</h1><p>${H(ymName(f))}${f !== t ? ' — ' + H(ymName(t)) : ''} · ${H(L(matSrc === 'rc' ? 'манба: омбор сканлари' : 'манба: Asl Belgisi', matSrc === 'rc' ? 'источник: сканы склада' : 'источник: Asl Belgisi', matSrc === 'rc' ? 'source: warehouse scans' : 'source: Asl Belgisi'))} · ${H(fmt(Date.now()))}</p><table><thead>${head}</thead><tbody>${body}</tbody></table><p style="margin-top:24px">${H(L('Тузди', 'Составил', 'Prepared by'))}: ____________ ${H(me())}　　${H(L('Текширди', 'Проверил', 'Checked by'))}: ____________</p>`, '@page{size:A4 landscape;margin:10mm}body{margin:0;font-size:10.5px}td.n{text-align:right}td.b{font-weight:700}');
+    const { f, t, R } = matTable(), RK = R.filter(r => !r.unk), RA = R.filter(r => r.unk === 'asl'), RN = R.filter(r => r.unk === 'nr'), hd = matHead(), nc = hd.length - 2;
+    const head = `<tr>${[hd[0], ...hd.slice(3)].map(x => `<th>${H(x)}</th>`).join('')}</tr>`;
+    const PR = r => `<tr><td>${H(r.n)} · ${H(r.s)}</td><td>${H(dmy(r.e) || r.e || '')}</td>${matNums(r).map(x => `<td class="n">${x ?? '—'}</td>`).join('')}</tr>`;
+    const TT = (l, lab, bal) => `<tr class="tot"><td colspan="2"><b>${H(lab)}</b></td>${matNums(null, matTot(l, bal)).map(x => `<td class="n"><b>${x}</b></td>`).join('')}</tr>`;
+    const SUB = (l, lab) => l.length ? `<tr class="tot"><td colspan="${nc}"><b>${H(lab)}</b></td></tr>` + l.map(PR).join('') + TT(l, L('Улар бўйича жами', 'Итого по ним', 'Their total')) : '';
+    const body = RK.map(PR).join('') + TT(RK, L('ЖАМИ', 'ИТОГО', 'TOTAL'), true)
+      + SUB(RA, L(`Asl Belgisi’да кирими тўлиқ бўлмаган эски сериялар (${RA.length})`, `Старые серии с неполным приходом в Asl Belgisi (${RA.length})`, `Old batches with incomplete receipts in Asl Belgisi (${RA.length})`))
+      + SUB(RN, L(`Кирими сканер қилинмаган сериялар (${RN.length})`, `Серии без скана приёмки (${RN.length})`, `Batches without a receipt scan (${RN.length})`));
+    printWin(matTitle(), `<h1>BAYAN MEDICAL · ${H(matTitle())}</h1><p>${H(ymName(f))}${f !== t ? ' — ' + H(ymName(t)) : ''} · ${H(MVN(MV()))} · ${H(fmt(Date.now()))}</p><table><thead>${head}</thead><tbody>${body}</tbody></table><p style="margin-top:24px">${H(L('Тузди', 'Составил', 'Prepared by'))}: ____________ ${H(me())}　　${H(L('Текширди', 'Проверил', 'Checked by'))}: ____________</p>`, '@page{size:A4 landscape;margin:10mm}body{margin:0;font-size:10.5px}td.n{text-align:right}td.b{font-weight:700}');
   };
 
   // «📥 Қабул» (Alex 18.12): medicines from production come into the ГП warehouse by scan. A place (shelf label) is chosen first;
