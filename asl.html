@@ -49,7 +49,8 @@ td.tmpw { color: #9a5b16; background: #fdf6ec; font-weight: 600; min-width: 150p
 .fpop { position: absolute; z-index: 60; width: 290px; background: #fff; color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px -12px rgba(15,27,45,.45); padding: 10px; font-size: 13px; }
 .fpop .fq, .fpop .fr input { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
 .fpop .fa { display: block; margin: 8px 2px 4px; } .fpop .fl { max-height: 260px; overflow: auto; border-top: 1px solid var(--line); padding-top: 4px; }
-.fpop .fl label { display: flex; gap: 6px; align-items: center; padding: 3px 2px; cursor: pointer; } .fpop .fl label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fpop .fl i { font-style: normal; color: var(--muted); font-size: 11.5px; }
+.fpop .fl label { display: flex; gap: 6px; align-items: center; padding: 3px 2px; cursor: pointer; } .fpop .fl label span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fpop .fl label span small { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 11px; line-height: 1.2; } .fpop .fn { padding: 10px 2px; color: var(--muted); } .fpop .fl i { font-style: normal; color: var(--muted); font-size: 11.5px; }
 .fpop .fr { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 6px; margin-bottom: 6px; } .fpop .fq2 { display: flex; gap: 6px; margin: 4px 0; } .fpop .fq2 .chip { padding: 4px 10px; }
 .fpop .fb { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
 .k { position: relative; transition: transform .12s, box-shadow .12s; } .k:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgba(15,27,45,.5); }
@@ -550,7 +551,14 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     return vals.some(v => { const s = String(v || '').toLowerCase(); return s.includes(q) || (f && (fold(s).includes(f) || fold(s, 1).includes(fx))); }); };
   // The name in the other writing as well: the Uzbek (Latin) and the Russian (Cyrillic) names are shown together.
   const other = (n, a) => a && String(a).trim().toLowerCase() !== String(n).trim().toLowerCase() ? String(a).trim() : '';
-  const altOf = p => other(nameOf(p), UI === 'uz' ? p.ru : p.uz);
+  // Alex 28.12 «Asl Belgisi’дан ҳақиқий номини қўй, ҳам лотинча ҳам кирилча»: a barcode whose card has no name in the other
+  // writing takes it from the same medicine’s other barcode (the same name letter for letter); nothing is made up.
+  let twL = null, twM = null;
+  const twKey = v => String(v || '').toLowerCase().replace(/[\s.,]+/g, '');
+  const twin = (p, k) => { const l = data.products, o = k === 'uz' ? 'ru' : 'uz'; if (l !== twL || !twM) { twL = l; twM = { ru: new Map(), uz: new Map() };
+      for (const x of l) for (const [a, b] of [['uz', 'ru'], ['ru', 'uz']]) if (x[a] && x[b] && !twM[a].has(twKey(x[b]))) twM[a].set(twKey(x[b]), x[a]); }
+    return p[k] || (p[o] && twM[k].get(twKey(p[o]))) || ''; };
+  const altOf = p => other(nameOf(p), UI === 'uz' ? twin(p, 'ru') : twin(p, 'uz'));
   const an = a => a ? `<small class="an">${esc(a)}</small>` : '';
   // Alex 24.12 «куринишда хам кирил ва лотин куринсин тагма таг»: a company or line name is shown in the other writing under it
   // (Uzbek Cyrillic ⇄ Latin by the official letter table; a Russian-only name gets the nearest Uzbek Latin reading).
@@ -729,6 +737,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   const MXL = { code: L('код бор', 'код есть', 'has a code'), applied: L('ариза юборилган', 'заявка отправлена', 'applied'), none: L('олинмаган', 'не получен', 'none yet'), unk: L('текширилмаган', 'не проверен', 'not checked') };
   FX.p = { fil: {}, T: { gtin: 'set', name: 'set', ruNo: 'set', ruTo: 'date', rp: 'num', mx: 'set', status: 'set', updatedAt: 'date' },
     v: (p, k) => k === 'rp' ? rpOf(p)?.price ?? null : k === 'name' ? nameOf(p) || '—' : k === 'mx' ? MXL[mxSt(p)] || '' : k === 'status' ? (ST[p.status] || [p.status || ''])[0] : k === 'ruTo' || k === 'updatedAt' ? String(p[k] || '').slice(0, 10) : String(p[k] || '—'),
+    alt: (p, k) => k === 'name' ? altOf(p) : '',
     base: k => data.products.filter(p => FILTERS.find(x => x[0] === filter)[2](p) && fxOk(FX.p, p, k)), draw: () => draw() };
   const rows = () => { const f = FILTERS.find(x => x[0] === filter)[2], q = $('q').value.trim().toLowerCase();
     return data.products.filter(p => f(p) && fxOk(FX.p, p) && hit(q, [p.gtin, p.ru, p.uz, p.ruNo, p.atc, mxCode(p)]))
@@ -1327,7 +1336,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   };
   const kv = (k, v) => v === null || v === undefined || v === '' ? '' : `<div class="kv"><span>${esc(k)}</span><b>${v}</b></div>`;
   const codeLink = c => c ? `${cpv(c)} <a href="#c" data-c="${esc(c)}" class="cgo" title="${esc(L('Кодни текшириш', 'Проверить код', 'Look the code up'))}">🔎</a>` : '';
-  const gAlt = (g, alt) => { const q = g && pOf(g), o = q || (alt && typeof alt === 'object' ? alt : {}); return other(gName(g, alt), UI === 'uz' ? o.ru : o.uz); };
+  const gAlt = (g, alt) => { const q = g && pOf(g), o = q || (alt && typeof alt === 'object' ? alt : {}); return other(gName(g, alt), q ? twin(q, UI === 'uz' ? 'ru' : 'uz') : UI === 'uz' ? o.ru : o.uz); };
   const prodLink = (g, alt) => (g && pOf(g) ? `<a href="#" data-g="${esc(pOf(g).gtin)}">${esc(gName(g, alt))}</a>` : esc(gName(g, alt))) + an(gAlt(g, alt));
   // an invoice from Didox in the shape of Asl Belgisi's own answers
   const dxDoc = id => api(`didoxdoc/${id.slice(3)}.json`);
@@ -1899,7 +1908,7 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   // (medicine, batch) or a range (numbers, dates). Several columns combine; «✕ Фильтрларни тозалаш» clears them.
   const sFil = {}, SFT = { name: 'set', series: 'set', made: 'date', exp: 'date', last: 'date', marked: 'num', back: 'num', inn: 'num', sold: 'num', left: 'num', buyers: 'num' };
   const sFv = (r, k) => k === 'name' ? (sName(r) || '—') : k === 'series' ? String(r.series || '') : k === 'left' ? left(r) : k === 'inn' ? inn(r) : k === 'sold' ? outT(r) : SFT[k] === 'num' ? +r[k] || 0 : String(r[k] || '').slice(0, 10);
-  FX.s = { fil: sFil, T: SFT, v: sFv, base: k => (ser?.series || []).filter(r => SF.find(x => x[0] === sFilter)[2](r) && fxOk(FX.s, r, k)), draw: () => sDraw() };
+  FX.s = { fil: sFil, T: SFT, v: sFv, alt: (r, k) => k === 'name' ? sAlt(r) : '', base: k => (ser?.series || []).filter(r => SF.find(x => x[0] === sFilter)[2](r) && fxOk(FX.s, r, k)), draw: () => sDraw() };
   const sFok = (r, skip) => fxOk(FX.s, r, skip);
   let fpop = null;
   const fpClose = () => { fpop?.remove(); fpop = null; };
@@ -1909,8 +1918,11 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     if (t === 'set') {
       const cnt = new Map(); base.forEach(r => { const v = c.v(r, k); cnt.set(v, (cnt.get(v) || 0) + 1); });
       const vals = [...cnt.keys()].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+      // Alex 28.12 «бу рўйхатда ҳарф билан терилганда изласин»: a name is listed in both writings (c.alt) and found in either
+      const alt = new Map(); if (c.alt) base.forEach(r => { const v = c.v(r, k); if (!alt.get(v)) alt.set(v, c.alt(r, k) || ''); });
       fpop.innerHTML = `<input type="search" class="fq" placeholder="${esc(L('Қидириш…', 'Поиск…', 'Search…'))}"><label class="fa"><input type="checkbox" data-all checked> <b>${L('Ҳаммасини белгилаш', 'Выделить все', 'Select all')}</b></label><div class="fl">`
-        + vals.map(v => `<label><input type="checkbox" value="${esc(v)}"${!f.set || f.set.has(v) ? ' checked' : ''}> <span>${esc(v)}</span><i>${cnt.get(v)}</i></label>`).join('') + '</div>';
+        + vals.map(v => { const a = alt.get(v) || ''; return `<label data-h="${esc(a ? v + '\n' + a : v)}" title="${esc(a ? v + '\n' + a : v)}"><input type="checkbox" value="${esc(v)}"${!f.set || f.set.has(v) ? ' checked' : ''}> <span>${esc(v)}${a ? `<small>${esc(a)}</small>` : ''}</span><i>${cnt.get(v)}</i></label>`; }).join('')
+        + `</div><div class="fn" hidden>${L('Ҳеч нарса топилмади', 'Ничего не найдено', 'Nothing found')}</div>`;
     } else {
       const ty = t === 'num' ? 'number' : 'date', a = t === 'num' ? 'min' : 'from', b = t === 'num' ? 'max' : 'to';
       fpop.innerHTML = `<label class="fr"><span>${L('дан', 'от', 'from')}</span><input type="${ty}" name="a" value="${esc(f[a] ?? '')}"></label><label class="fr"><span>${L('гача', 'до', 'to')}</span><input type="${ty}" name="b" value="${esc(f[b] ?? '')}"></label>`
@@ -1923,7 +1935,11 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
   };
   const fpApply = () => {
     const k = fpop.dataset.k, c = FX[fpop.dataset.t], t = c.T[k], F = c.fil;
-    if (t === 'set') { const all = [...fpop.querySelectorAll('.fl input')], on = all.filter(i => i.checked).map(i => i.value); if (on.length === all.length) delete F[k]; else F[k] = { set: new Set(on) }; }
+    if (t === 'set') {   // with letters typed in the search box, only the found values that are ticked stay (as in Excel)
+      const q = fpop.querySelector('.fq').value.trim(), all = [...fpop.querySelectorAll('.fl label')];
+      const on = all.filter(l => !(q && l.hidden) && l.querySelector('input').checked).map(l => l.querySelector('input').value);
+      if (q && !on.length) return;   // nothing found, or nothing ticked among the found: the list stays open
+      if (on.length === all.length) delete F[k]; else F[k] = { set: new Set(on) }; }
     else { const a = fpop.querySelector('[name=a]').value, b = fpop.querySelector('[name=b]').value; if (!a && !b) delete F[k]; else F[k] = t === 'num' ? { min: a, max: b } : { from: a, to: b }; }
     fpClose(); c.draw();
   };
@@ -1937,7 +1953,11 @@ html.pdfm .btn, html.pdfm input.q, html.pdfm #q, html.pdfm .ssw, html.pdfm .dfol
     const q = e.target.closest('[data-q]'); if (q) { const a = fpop.querySelector('[name=a]'), b = fpop.querySelector('[name=b]'); a.value = q.dataset.q === 'pos' ? 1 : q.dataset.q === 'zero' ? 0 : ''; b.value = q.dataset.q === 'neg' ? -1 : q.dataset.q === 'zero' ? 0 : ''; return; }
     if (e.target.matches('[data-all]')) fpop.querySelectorAll('.fl label:not([hidden]) input').forEach(i => { i.checked = e.target.checked; });
   });
-  document.addEventListener('input', e => { if (!fpop || !e.target.matches('.fq')) return; const q = e.target.value.trim().toLowerCase(); fpop.querySelectorAll('.fl label').forEach(l => { l.hidden = !!q && !l.textContent.toLowerCase().includes(q); }); });
+  // the list narrows at each letter; Latin finds Cyrillic and the other way round (hit), in the name and in its other writing
+  const fpFind = () => { const q = fpop.querySelector('.fq').value.trim().toLowerCase(); let n = 0;
+    fpop.querySelectorAll('.fl label').forEach(l => { l.hidden = !hit(q, l.dataset.h.split('\n')); n += !l.hidden; });
+    fpop.querySelector('.fn').hidden = n > 0; fpop.querySelector('.fa').hidden = !n; };
+  ['input', 'search'].forEach(ev => document.addEventListener(ev, e => { if (fpop && e.target.matches('.fq')) fpFind(); }));
   document.addEventListener('keydown', e => { if (!fpop) return; if (e.key === 'Escape') fpClose(); else if (e.key === 'Enter') { e.preventDefault(); fpApply(); } });
   const sRows = () => { const f = SF.find(x => x[0] === sFilter)[2], q = $('sq').value.trim().toLowerCase();
     return (ser?.series || []).filter(r => f(r) && sFok(r) && hit(q, [sName(r), sAlt(r), r.series, r.gtin]))
